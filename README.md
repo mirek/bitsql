@@ -31,9 +31,7 @@ specs exposed two bugs, both fixed: a packet that could crash the server and a
 docker run --rm -p 1433:1433 mirek/bitsql --auto-create-databases
 ```
 
-Published image: `mirek/bitsql` (tags `X.Y.Z`, `X.Y`, `latest`). Release 0.1.31
-publishes native-validated amd64; inspect the tag’s manifest for availability.
-Other architectures require validation and publication on their native hosts.
+Docker tags `0.1.34`, `0.1` and `latest` include native Linux amd64 and arm64 images.
 `SELECT @@VERSION` returns `mirek/bitsql@X.Y.Z`, so you can tell which release
 you're connected to, and the image has `org.opencontainers.image.version` and
 `revision` labels.
@@ -203,76 +201,67 @@ See [usage, counter definitions and limitations](docs/design/query-diagnostics.m
 
 ## Benchmarks
 
-The 0.1.31 native amd64 release image, `mirek/bitsql:0.1.31` (a
-profile-guided build on the hardened Wolfi base), vs
-`mcr.microsoft.com/mssql/server:2025-latest` (Developer edition, default
-settings), linux/amd64, AMD Ryzen 9 7950X3D, Docker 29.1.3, 2026-11-04. Both
-containers ran one after the other on this shared host; the client is
-tedious over loopback with TLS. All metrics are lower-is-better. Query/DML
-shapes are medians of five checked runs after one warm-up; the total sums
-those medians. Point SELECTs are the median of five 1000-query batches after
-warm-up. Compressed download sizes come from the published amd64 registry
-manifests (SQL Server's from the 0.1.28 run of the same image digest).
+We measured the profile-guided 0.1.34 amd64 image against SQL Server 2025
+Developer Edition on November 28, 2026. Both ran on the same Ryzen 9 7950X3D
+host with Docker 29.1.3 and tedious over loopback with TLS. Cold start is the
+median of three starts per image. The client timings use the native build from linux.local.
+Compressed download sizes come from the published amd64 manifests.
 
 |  | bitsql | SQL Server | % of SQL Server | Factor |
 | --- | ---: | ---: | ---: | ---: |
-| Image download (compressed) | 13.0 MiB | 604.5 MiB | 2.2% | 46× better |
-| Image size on disk | 33.5 MiB | 1.64 GiB | 2.0% | 50× better |
-| Cold start: `docker run` → first query (median) | 129 ms | 2.71 s | 4.7% | 21× better |
-| CPU time until ready | 21.0 ms | 3.16 s | 0.7% | 151× better |
-| Memory idle after start | 4.2 MiB | 1.17 GiB | 0.4% | 283× better |
-| Memory after workload | 47.8 MiB | 1.22 GiB | 3.8% | 26× better |
-| Memory peak (incl. page cache) | 47.8 MiB | 1.24 GiB | 3.8% | 27× better |
-| Login (new connection, TLS, median) | 1.84 ms | 48.8 ms | 3.8% | 27× better |
-| `SELECT 1` round trip (median) | 0.09 ms | 0.14 ms | 60% | 1.7× better |
-| Drop + create 2-table schema (median) | 0.12 ms | 6.65 ms | 1.8% | 54× better |
-| 1000 parameterized INSERTs | 139 ms | 920 ms | 15% | 6.6× better |
-| 1000 parameterized point SELECTs (median of 5) | 108 ms | 122 ms | 88% | 1.1× better |
-| 200 transactions (INSERT + UPDATE) | 36.4 ms | 213 ms | 17% | 5.9× better |
-| Join + GROUP BY report (median) | 0.68 ms | 0.80 ms | 85% | 1.2× better |
-| Load 20000 + 20000 rows (GENERATE_SERIES) | 33.3 ms | 50.8 ms | 66% | 1.5× better |
-| 24 query/DML shapes over 20000 rows (total) | 216 ms | 635 ms | 34% | 2.9× better |
+| Image download (compressed) | 12.7 MiB | 454.1 MiB | 2.8% | 36× better |
+| Image size on disk | 32.0 MiB | 1.59 GiB | 2.0% | 51× better |
+| Cold start: `docker run` → first query (median) | 101 ms | 2.59 s | 3.9% | 26× better |
+| CPU time until ready | 20.7 ms | 2.93 s | 0.7% | 142× better |
+| Memory idle after start | 3.8 MiB | 1.17 GiB | 0.3% | 317× better |
+| Memory after workload | 46.3 MiB | 1.21 GiB | 3.7% | 27× better |
+| Memory peak (incl. page cache) | 46.4 MiB | 1.24 GiB | 3.7% | 27× better |
+| Login (new connection, TLS, median) | 2.10 ms | 42.5 ms | 4.9% | 20× better |
+| `SELECT 1` round trip (median) | 0.09 ms | 0.15 ms | 57% | 1.8× better |
+| Drop + create 2-table schema (median) | 0.12 ms | 6.53 ms | 1.8% | 55× better |
+| 1000 parameterized INSERTs | 132 ms | 943 ms | 14% | 7.2× better |
+| 1000 parameterized point SELECTs (median of 5) | 111 ms | 123 ms | 90% | 1.1× better |
+| 200 transactions (INSERT + UPDATE) | 36.6 ms | 228 ms | 16% | 6.2× better |
+| Join + GROUP BY report (median) | 0.66 ms | 0.94 ms | 70% | 1.4× better |
+| Load 20000 + 20000 rows (GENERATE_SERIES) | 33.4 ms | 56.2 ms | 59% | 1.7× better |
+| 24 query/DML shapes over 20000 rows (total) | 208 ms | 726 ms | 29% | 3.5× better |
 
 | Shape (20000 rows) | bitsql | SQL Server | % of SQL Server | Factor |
 | --- | ---: | ---: | ---: | ---: |
-| GROUP BY p (997 groups) | 1.06 ms | 2.63 ms | 40% | 2.5× better |
-| GROUP BY v (5003 groups) | 3.92 ms | 4.66 ms | 84% | 1.2× better |
-| SELECT DISTINCT v | 3.36 ms | 4.25 ms | 79% | 1.3× better |
-| COUNT(DISTINCT v) | 2.39 ms | 3.61 ms | 66% | 1.5× better |
-| UNION | 5.02 ms | 7.52 ms | 67% | 1.5× better |
-| EXCEPT | 5.62 ms | 6.34 ms | 89% | 1.1× better |
-| INTERSECT | 2.48 ms | 4.09 ms | 61% | 1.7× better |
-| IN (uncorrelated subquery) | 3.58 ms | 4.63 ms | 77% | 1.3× better |
-| NOT IN (uncorrelated subquery) | 2.04 ms | 2.94 ms | 70% | 1.4× better |
-| EXISTS (correlated, unindexed) | 4.31 ms | 4.66 ms | 93% | 1.1× better |
-| scalar subquery (correlated) | 3.07 ms | 4.53 ms | 68% | 1.5× better |
-| scalar subquery (uncorrelated) | 3.92 ms | 4.25 ms | 92% | 1.1× better |
-| equi-join | 1.41 ms | 4.61 ms | 31% | 3.3× better |
-| ORDER BY v | 2.00 ms | 2.45 ms | 82% | 1.2× better |
-| ORDER BY v after a shared non-ASCII prefix | 3.41 ms | 3.31 ms | 103% | same |
-| ORDER BY accented text | 2.41 ms | 2.96 ms | 81% | 1.2× better |
-| ROW_NUMBER over v | 4.21 ms | 5.46 ms | 77% | 1.3× better |
-| DELETE WHERE IN (subquery) | 11.8 ms | 97.1 ms | 12% | 8.2× better |
-| UPDATE FROM join | 19.6 ms | 28.5 ms | 69% | 1.5× better |
-| UPDATE all rows | 17.3 ms | 26.4 ms | 65% | 1.5× better |
-| INSERT with FOREIGN KEY | 20.1 ms | 39.5 ms | 51% | 2.0× better |
-| DELETE parent rows (FK checked) | 26.4 ms | 117 ms | 23% | 4.4× better |
-| DELETE with ON DELETE CASCADE | 46.5 ms | 223 ms | 21% | 4.8× better |
-| MERGE | 20.4 ms | 29.5 ms | 69% | 1.4× better |
+| GROUP BY p (997 groups) | 1.04 ms | 2.91 ms | 36% | 2.8× better |
+| GROUP BY v (5003 groups) | 3.66 ms | 5.24 ms | 70% | 1.4× better |
+| SELECT DISTINCT v | 3.18 ms | 4.79 ms | 66% | 1.5× better |
+| COUNT(DISTINCT v) | 2.33 ms | 4.16 ms | 56% | 1.8× better |
+| UNION | 5.44 ms | 8.26 ms | 66% | 1.5× better |
+| EXCEPT | 5.53 ms | 7.40 ms | 75% | 1.3× better |
+| INTERSECT | 2.38 ms | 4.29 ms | 55% | 1.8× better |
+| IN (uncorrelated subquery) | 2.98 ms | 6.17 ms | 48% | 2.1× better |
+| NOT IN (uncorrelated subquery) | 1.98 ms | 3.21 ms | 62% | 1.6× better |
+| EXISTS (correlated, unindexed) | 4.09 ms | 6.18 ms | 66% | 1.5× better |
+| scalar subquery (correlated) | 2.97 ms | 6.04 ms | 49% | 2.0× better |
+| scalar subquery (uncorrelated) | 3.84 ms | 4.64 ms | 83% | 1.2× better |
+| equi-join | 1.27 ms | 6.36 ms | 20% | 5.0× better |
+| ORDER BY v | 1.59 ms | 2.68 ms | 59% | 1.7× better |
+| ORDER BY v after a shared non-ASCII prefix | 2.20 ms | 3.11 ms | 71% | 1.4× better |
+| ORDER BY accented text | 2.21 ms | 3.29 ms | 67% | 1.5× better |
+| ROW_NUMBER over v | 3.95 ms | 7.12 ms | 55% | 1.8× better |
+| DELETE WHERE IN (subquery) | 11.1 ms | 107 ms | 10% | 9.6× better |
+| UPDATE FROM join | 18.8 ms | 38.1 ms | 49% | 2.0× better |
+| UPDATE all rows | 16.9 ms | 35.3 ms | 48% | 2.1× better |
+| INSERT with FOREIGN KEY | 20.1 ms | 45.7 ms | 44% | 2.3× better |
+| DELETE parent rows (FK checked) | 26.4 ms | 129 ms | 21% | 4.9× better |
+| DELETE with ON DELETE CASCADE | 44.8 ms | 247 ms | 18% | 5.5× better |
+| MERGE | 19.1 ms | 38.4 ms | 50% | 2.0× better |
 
 Query/DML shapes: median of 5 timed runs after one warm-up; total is the sum of those medians.
 
-images: bitsql=mirek/bitsql:0.1.31, mssql=mcr.microsoft.com/mssql/server:2025-latest@sha256:2b5b581621126574f3d1f75e78d3eebe8d05aedb59ad0cfdf9aa42cb0634d726
+images: bitsql=mirek/bitsql:0.1.34-amd64, mssql=mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9
 Point SELECTs: median of five 1000-query batches after one full warm-up batch; all executions check SQL errors.
 
-Every row but one is better than SQL Server in this run. ORDER BY after a
-shared non-ASCII prefix tied (3.41 vs 3.31 ms; 2.16 vs 2.82 ms in the 0.1.29
-run). Point SELECTs won again (108 vs 122 ms), though both sides ran slower
-than in the 0.1.29 run, so the host was busier. Shared-host measurements
-vary between runs. These measurements include native statement-history
-collection but do not isolate its overhead or benchmark Query Store capture
-mode ALL. See [the measurements and methodology](docs/design/performance.md)
-and the [raw samples](website/public/benchmark-0.1.31.json).
+The 24 query and DML shapes took 208 ms in total on bitsql and 726 ms on
+SQL Server. The closest timing was 1,000 parameterized point reads at 111 ms
+and 123 ms. See the [methodology](docs/design/performance.md) and
+[raw samples](website/public/benchmark-0.1.34.json).
 
 To reproduce (pulls both images; uses containers `bitsql-bench-*` on ports
 47340/47341 and removes them afterwards):

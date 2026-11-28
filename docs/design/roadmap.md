@@ -613,3 +613,10 @@ project: the breadth of transaction and error semantics in phases 5–6.
   17.0.5065.9 using the refreshed clients. Only the two documented TypeORM
   differences remained. The oracle capture in `orm/rpc-stream-errors.sql`
   records the changed max-length binary binding from tedious 20.4.3.
+- [x] Publish 0.1.34 (2026-11-28). Release workflow 46127515600 published
+  npm with provenance and native Docker images for amd64 and arm64. The
+  version, minor and latest Docker tags resolve to the same pair of digests.
+  Each native image and the npm Wasm package passed 23,731 client checks
+  with three skips. The published npm package also passed a fresh install,
+  server startup and shutdown. The README and website use the new amd64
+  measurements from linux.local.
