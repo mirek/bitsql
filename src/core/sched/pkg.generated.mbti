@@ -11,65 +11,71 @@ pub fn compatible(LockMode, LockMode) -> Bool
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum Bound[K] {
   Unbounded
   Inclusive(K)
   Exclusive(K)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Duration {
   Statement
   Transaction
   Session
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Interval[K] {
   lo : Bound[K]
   hi : Bound[K]
-} derive(Eq, @debug.Debug)
+}
 pub fn[K] Interval::all() -> Self[K]
-pub fn[K] Interval::overlaps(Self[K], Self[K], (K, K) -> Int) -> Bool
+pub fn[K] Interval::overlaps(Self[K], Self[K], (K, K) -> Int32) -> Bool
 pub fn[K] Interval::point(K) -> Self[K]
 
 pub struct LockManager[K] {
-  cmp : (K, K) -> Int
-  cost : (Int) -> Int64
+  cmp : (K, K) -> Int32
+  cost : (Int32) -> Int64
   // private fields
 }
-pub fn[K] LockManager::can_grant(Self[K], Int, Resource[K], LockMode) -> Bool
-pub fn[K] LockManager::cancel(Self[K], Int) -> Array[(Int, Int)]
-pub fn[K] LockManager::held(Self[K], Int) -> Int
-pub fn[K] LockManager::new((K, K) -> Int, cost? : (Int) -> Int64) -> Self[K]
-pub fn[K] LockManager::release_all(Self[K], Int) -> Array[(Int, Int)]
-pub fn[K] LockManager::release_resource(Self[K], Int, Resource[K]) -> Array[(Int, Int)]
-pub fn[K] LockManager::release_session(Self[K], Int) -> Array[(Int, Int)]
-pub fn[K] LockManager::release_statement(Self[K], Int) -> Array[(Int, Int)]
-pub fn[K] LockManager::request(Self[K], Int, Resource[K], LockMode, Duration) -> Outcome
-pub fn[K] LockManager::waiting_on(Self[K], Int) -> (LockMode, Array[Int])?
+pub fn[K] LockManager::can_grant(Self[K], Int32, Resource[K], LockMode) -> Bool
+pub fn[K] LockManager::cancel(Self[K], Int32) -> Array[(Int32, Int32)]
+pub fn[K] LockManager::held(Self[K], Int32) -> Int32
+pub fn[K] LockManager::new((K, K) -> Int32, cost? : (Int32) -> Int64) -> Self[K]
+pub fn[K] LockManager::release_all(Self[K], Int32) -> Array[(Int32, Int32)]
+pub fn[K] LockManager::release_resource(Self[K], Int32, Resource[K]) -> Array[(Int32, Int32)]
+pub fn[K] LockManager::release_session(Self[K], Int32) -> Array[(Int32, Int32)]
+pub fn[K] LockManager::release_statement(Self[K], Int32) -> Array[(Int32, Int32)]
+pub fn[K] LockManager::request(Self[K], Int32, Resource[K], LockMode, Duration) -> Outcome
+pub fn[K] LockManager::waiting_on(Self[K], Int32) -> (LockMode, Array[Int32])?
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LockMode {
   IS
   IX
   S
   U
   X
-} derive(Eq, @debug.Debug)
+}
 pub fn LockMode::max(Self, Self) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Outcome {
   Granted
-  Waiting(request~ : Int)
-  Deadlock(victim~ : Int, request~ : Int?)
-} derive(Eq, @debug.Debug)
+  Waiting(request~ : Int32)
+  Deadlock(victim~ : Int32, request~ : Int32?)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Resource[K] {
-  Key(table~ : Int, index~ : Int, K)
-  KeyRange(table~ : Int, index~ : Int, Interval[K])
-  WholeTable(Int)
-} derive(Eq, @debug.Debug)
-pub fn[K] Resource::overlaps(Self[K], Self[K], (K, K) -> Int) -> Bool
-pub fn[K] Resource::same(Self[K], Self[K], (K, K) -> Int) -> Bool
-pub fn[K] Resource::table(Self[K]) -> Int
+  Key(table~ : Int32, index~ : Int32, K)
+  KeyRange(table~ : Int32, index~ : Int32, Interval[K])
+  WholeTable(Int32)
+}
+pub fn[K] Resource::overlaps(Self[K], Self[K], (K, K) -> Int32) -> Bool
+pub fn[K] Resource::same(Self[K], Self[K], (K, K) -> Int32) -> Bool
+pub fn[K] Resource::table(Self[K]) -> Int32
 
 // Type aliases
 

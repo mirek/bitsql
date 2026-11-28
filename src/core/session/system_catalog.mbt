@@ -8,8 +8,8 @@
 /// One system object.
 priv struct SysObject {
   name : String
-  id : Int
-  schema_id : Int
+  id : Int32
+  schema_id : Int32
   code : String
   desc : String
   created : @types.Value
@@ -19,20 +19,20 @@ priv struct SysObject {
 ///|
 /// One system column.
 priv struct SysColumn {
-  object_id : Int
+  object_id : Int32
   name : String
-  column_id : Int
-  ty : Int
-  flags : Int
+  column_id : Int32
+  ty : Int32
+  flags : Int32
 }
 
 ///|
 priv struct SystemCatalog {
   objects : Array[SysObject]
   columns : Array[SysColumn]
-  by_id : Map[Int, Int]
+  by_id : Map[Int32, Int32]
   /// "<schema id>|<lower-case name>" → index into `objects`
-  by_name : Map[String, Int]
+  by_name : Map[String, Int32]
   mut loaded : Bool
 }
 
@@ -46,14 +46,14 @@ let system_catalog : SystemCatalog = {
 }
 
 ///|
-fn int_of(s : StringView) -> Int {
+fn int_of(s : StringView) -> Int32 {
   @string.parse_int(s) catch {
     _ => 0
   }
 }
 
 ///|
-fn sys_datetime(units : Int) -> @types.Value {
+fn sys_datetime(units : Int32) -> @types.Value {
   let day = 25920000
   DateTime(system_objects_base_day + units / day, units % day)
 }
@@ -90,7 +90,7 @@ fn system_catalog_loaded() -> SystemCatalog {
   let mut next = 1
   for line in system_columns_text.split("\n") {
     if line.has_prefix("@") {
-      owner = int_of(line.view(start_offset=1))
+      owner = int_of(line.clamped_view(start=1))
       next = 1
       continue
     }
@@ -129,12 +129,12 @@ fn sys_object_row(o : SysObject) -> VRow {
 }
 
 ///|
-let system_column_type_rows : Ref[Array[(Int, Int, Int, Int, Int, String)]?] = Ref(
-  None,
-)
+let system_column_type_rows : Ref[
+  Array[(Int32, Int32, Int32, Int32, Int32, String)]?,
+] = Ref(None)
 
 ///|
-fn system_column_types() -> Array[(Int, Int, Int, Int, Int, String)] {
+fn system_column_types() -> Array[(Int32, Int32, Int32, Int32, Int32, String)] {
   if system_column_type_rows.val is Some(rows) {
     return rows
   }
@@ -185,7 +185,7 @@ fn system_columns_rows() -> Array[VRow] {
 ///|
 /// A system object (sys.system_objects or one of the seeded system tables
 /// of sys.objects) by schema id and name, compared case-insensitively.
-fn system_object_named(schema_id : Int, name : String) -> CatObj? {
+fn system_object_named(schema_id : Int32, name : String) -> CatObj? {
   let lower = name.to_lower()
   // indexed: OBJECT_ID(N'sys.x') can run once per row of a large scan
   let c = system_catalog_loaded()
@@ -206,7 +206,7 @@ fn system_object_named(schema_id : Int, name : String) -> CatObj? {
 
 ///|
 /// A system object by id.
-fn system_object_by_id(id : Int) -> CatObj? {
+fn system_object_by_id(id : Int32) -> CatObj? {
   let c = system_catalog_loaded()
   match c.by_id.get(id) {
     Some(k) => return Some(sys_cat_obj(c.objects[k]))
@@ -236,7 +236,7 @@ fn sys_cat_obj(o : SysObject) -> CatObj {
 
 ///|
 fn seed_cat_obj(r : Array[@types.Value]) -> CatObj {
-  let text = (k : Int) => {
+  let text = (k : Int32) => {
     match r[k] {
       String(x) => x
       _ => ""
@@ -274,13 +274,13 @@ fn database_file_rows(
   files : Array[(String, String)],
 ) -> Array[VRow] {
   let file = (
-    id : Int,
-    kind : Int,
+    id : Int32,
+    kind : Int32,
     name : String,
     path : String,
-    size : Int,
-    max_size : Int,
-    growth : Int,
+    size : Int32,
+    max_size : Int32,
+    growth : Int32,
     percent : Bool,
     guid : @types.Value,
   ) => {
@@ -324,7 +324,7 @@ fn database_file_rows(
 
 ///|
 /// A stable pseudo-random GUID for a name (FNV-1a over its code units).
-fn name_guid(name : String, salt : Int) -> @types.Value {
+fn name_guid(name : String, salt : Int32) -> @types.Value {
   let buf = FixedArray::make(16, b'\x00')
   let mut h = 0xcbf29ce484222325UL ^ salt.to_uint64()
   for k in 0..<16 {

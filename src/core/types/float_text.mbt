@@ -15,7 +15,7 @@
 /// is rounded (half away from zero) to `p`: the exact value
 /// 1.2345749999999999779... prints as `1.23458` (grid row 3ff3c0d1b71758e2),
 /// which neither exact rounding nor a 15/16-digit intermediate reproduces.
-fn significant_digits(d : Double, p : Int) -> (String, Int) {
+fn significant_digits(d : Double, p : Int32) -> (String, Int32) {
   let (d17, e17) = round_sig(
     Decimal::from_double_exact(if d < 0.0 { -d } else { d }),
     17,
@@ -24,7 +24,7 @@ fn significant_digits(d : Double, p : Int) -> (String, Int) {
     return (d17, e17)
   }
   let (digits, e) = round_sig(
-    Decimal::new(@bigint.BigInt::from_string(d17), 0),
+    Decimal::new(try! @string.parse_bigint(d17), 0),
     p,
   )
   (digits, e + e17 - 16)
@@ -32,7 +32,7 @@ fn significant_digits(d : Double, p : Int) -> (String, Int) {
 
 ///|
 /// Round a positive decimal to `p` significant digits, half away from zero.
-fn round_sig(exact : Decimal, p : Int) -> (String, Int) {
+fn round_sig(exact : Decimal, p : Int32) -> (String, Int32) {
   let coef = exact.coef()
   let n = coef.to_string().length()
   let mut e = n - 1 - exact.scale()
@@ -58,7 +58,7 @@ fn round_sig(exact : Decimal, p : Int) -> (String, Int) {
 }
 
 ///|
-fn exponent_text(e : Int) -> String {
+fn exponent_text(e : Int32) -> String {
   let sign = if e < 0 { "-" } else { "+" }
   let a = if e < 0 { -e } else { e }
   let s = a.to_string()
@@ -88,7 +88,7 @@ fn is_negative(d : Double) -> Bool {
 
 ///|
 /// `%.<p>g` with SQL Server's exponent form.
-pub fn format_float_general(d : Double, p? : Int = 6) -> String {
+pub fn format_float_general(d : Double, p~ : Int32 = 6) -> String {
   let sign = if is_negative(d) { "-" } else { "" }
   if d == 0.0 {
     return sign + "0"
@@ -115,7 +115,7 @@ pub fn format_float_general(d : Double, p? : Int = 6) -> String {
 
 ///|
 /// `%.<p-1>e` (p significant digits, trailing zeros kept).
-pub fn format_float_scientific(d : Double, p : Int) -> String {
+pub fn format_float_scientific(d : Double, p : Int32) -> String {
   let sign = if is_negative(d) { "-" } else { "" }
   let (digits, e) = if d == 0.0 {
     (String::make(p, '0'), 0)

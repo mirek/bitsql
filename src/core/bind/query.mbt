@@ -1,12 +1,13 @@
 ///|
 /// A bound query: its plan and the result-set description.
+#derive(Debug)
 pub(all) struct BoundQuery {
   plan : @ir.Plan
   columns : Array[@ir.ResultColumn]
   /// ORDER token ordinals (1-based projected positions, 0 = hidden key);
   /// empty when no ORDER BY.
-  order : Array[Int]
-} derive(Debug)
+  order : Array[Int32]
+}
 
 ///|
 /// Column name of the FOR JSON / FOR XML result.
@@ -210,7 +211,7 @@ fn derived_columns(
   alias_ : String,
   qualifier : String,
   names : Array[@ast.Ident],
-  deferred? : Array[@types.SqlError]? = None,
+  deferred~ : Array[@types.SqlError]? = None,
 ) -> Array[ColumnRef] raise @types.SqlError {
   let n = bq.columns.length()
   if !names.is_empty() && names.length() < n {
@@ -534,7 +535,7 @@ fn legacy_hint_ref(
       [{ kind: Column([w]), span, }],
       openjson_with=None,
       alias_~,
-      columns=[]
+      columns=[],
     ) else {
     return None
   }
@@ -962,7 +963,7 @@ fn bind_clause(
   e : @ast.Expr,
   clause : Clause,
   grouped : Bool,
-  written? : Map[String, String] = Map([]),
+  written~ : Map[String, String] = Map([]),
 ) -> @ir.Expr raise @types.SqlError {
   // a name ambiguous among the FROM sources is 209 even when the grouped
   // row has only one of them (captured: tail5/b1-ungrouped-name)
@@ -1062,7 +1063,7 @@ priv struct Grouping {
   key_text : Array[String]
   aggs : Array[@ir.AggCall]
   agg_text : Array[String]
-  mut sets : Array[Array[Int]]
+  mut sets : Array[Array[Int32]]
   /// WITHIN GROUP ordering of the first ordered aggregate (8711 check)
   mut ordering : String?
 }
@@ -1071,7 +1072,7 @@ priv struct Grouping {
 fn Grouping::add_key(
   self : Grouping,
   e : @ast.Expr,
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   if any_expr(e, is_aggregate, subqueries=true) || has_window(e) {
     raise err(
       144,
@@ -1126,7 +1127,7 @@ fn Grouping::add_key(
 fn Grouping::item_sets(
   self : Grouping,
   item : @ast.GroupItem,
-) -> Array[Array[Int]] raise @types.SqlError {
+) -> Array[Array[Int32]] raise @types.SqlError {
   let tuple = (es : Array[@ast.Expr]) => {
     let out = []
     for e in es {
@@ -1307,9 +1308,9 @@ fn Grouping::columns(self : Grouping) -> Array[ColumnRef] {
 
 ///|
 fn cross_sets(
-  a : Array[Array[Int]],
-  b : Array[Array[Int]],
-) -> Array[Array[Int]] {
+  a : Array[Array[Int32]],
+  b : Array[Array[Int32]],
+) -> Array[Array[Int32]] {
   let out = []
   for x in a {
     for y in b {
@@ -1330,7 +1331,7 @@ fn cross_sets(
 ///|
 /// True when `e` reads no column at or after position `k` of the current
 /// row and runs no subquery or user function.
-fn reads_only_below(e : @ir.Expr, k : Int) -> Bool {
+fn reads_only_below(e : @ir.Expr, k : Int32) -> Bool {
   match e.kind {
     Lit(_) | Var(_) | OuterCol(_, _) | Global(_) => true
     Col(i) => i < k
@@ -1381,7 +1382,7 @@ fn conjuncts(e : @ir.Expr, out : Array[@ir.Expr]) -> Unit {
 /// right side never sees rows the WHERE removes (captured: captured-runs
 /// apply-full-join#014, an OPENJSON conversion error of another row).
 /// `width` is the source's row width.
-fn push_filter(source : @ir.Plan, pred : @ir.Expr, width : Int) -> @ir.Plan {
+fn push_filter(source : @ir.Plan, pred : @ir.Expr, width : Int32) -> @ir.Plan {
   guard source is Apply(left, right, outer~, right_width~) else {
     return Filter(source, pred)
   }
@@ -1437,7 +1438,7 @@ fn bind_select_query(
   order_by : Array[@ast.OrderItem],
   offset : @ast.Expr?,
   fetch : @ast.Expr?,
-  assign? : Array[(Int, @types.SqlType)]? = None,
+  assign~ : Array[(Int32, @types.SqlType)]? = None,
 ) -> BoundQuery raise @types.SqlError {
   if s.into is Some(_) {
     raise @types.not_supported("SELECT INTO here")
@@ -1497,7 +1498,7 @@ fn bind_select_query(
       sets: [],
       ordering: None,
     }
-    let mut sets : Array[Array[Int]] = [[]]
+    let mut sets : Array[Array[Int32]] = [[]]
     let mut plain = true
     for item in s.group_by {
       if !(item is GroupExpr(_)) {
@@ -1535,7 +1536,7 @@ fn bind_select_query(
   // NEXT VALUE FOR ... OVER: one window per sequence (same OVER shares
   // values; captured: tail5/b1-next-value-over)
   check_next_value_overs(env, items)
-  let seq_wins : Map[String, Int] = Map([])
+  let seq_wins : Map[String, Int32] = Map([])
   let win_rewrite = (e : @ast.Expr) => {
     map_expr(e, x => {
       if x.kind is NextValueFor(name, Some(over)) {
@@ -1600,7 +1601,7 @@ fn bind_select_query(
   let exprs : Array[@ir.Expr] = []
   let result : Array[@ir.ResultColumn] = []
   // output position of each select item's first column (wildcards expand)
-  let item_pos : Array[Int] = []
+  let item_pos : Array[Int32] = []
   for idx, item in s.items {
     if !order_by.is_empty() {
       item_pos.push(exprs.length())
@@ -1703,7 +1704,7 @@ fn bind_select_query(
   }
   // ORDER BY
   let keys : Array[@ir.SortKey] = []
-  let order : Array[Int] = []
+  let order : Array[Int32] = []
   for i, o in order_by {
     // captured: a bare variable is 1008 (captured-runs/order-token-expanded #076)
     if o.expr.kind is Var(_) {
@@ -1886,12 +1887,12 @@ fn order_key(
   original : @ast.Expr,
   rewritten : @ast.Expr,
   items : Array[@ast.SelectItem],
-  item_pos : Array[Int],
+  item_pos : Array[Int32],
   result : Array[@ir.ResultColumn],
   exprs : Array[@ir.Expr],
   grouped : Bool,
   written : Map[String, String],
-) -> (@ir.Expr, Int) raise @types.SqlError {
+) -> (@ir.Expr, Int32) raise @types.SqlError {
   match original.kind {
     IntLit(n) => {
       let i = parse_style(n)
@@ -1913,7 +1914,7 @@ fn order_key(
       )
     Column([name]) => {
       let lower = name.name.to_lower()
-      let mut found : Int? = None
+      let mut found : Int32? = None
       for i, c in result {
         if c.name != "" && c.name.to_lower() == lower {
           // captured: two output columns of that name is 209, even for
@@ -1967,7 +1968,7 @@ fn order_key(
 fn bind_query_inner(
   env : Env,
   q : @ast.Query,
-  top_level? : Bool = false,
+  top_level~ : Bool = false,
 ) -> BoundQuery raise @types.SqlError {
   if q.for_clause is Some(_) {
     return bind_for_subquery(env, q)
@@ -2243,7 +2244,7 @@ fn flatten_union_all(b : @ast.QueryBody, out : Array[@ast.QueryBody]) -> Unit {
         fetch: None,
         for_clause: None,
         ..
-      }
+      },
     ) => flatten_union_all(body, out)
     other => out.push(other)
   }
@@ -2251,7 +2252,7 @@ fn flatten_union_all(b : @ast.QueryBody, out : Array[@ast.QueryBody]) -> Unit {
 
 ///|
 /// OPTION (MAXRECURSION n); other hints are ignored.
-fn max_recursion(hints : Array[@ast.QueryHint], default : Int) -> Int {
+fn max_recursion(hints : Array[@ast.QueryHint], default : Int32) -> Int32 {
   for h in hints {
     let t = h.text.to_upper()
     if t.has_prefix("MAXRECURSION") {
@@ -2274,7 +2275,7 @@ fn max_recursion(hints : Array[@ast.QueryHint], default : Int) -> Int {
 pub fn bind_query(
   env : Env,
   q : @ast.Query,
-  result_columns? : Bool = true,
+  result_columns~ : Bool = true,
 ) -> BoundQuery raise @types.SqlError {
   check_next_value_context(q, false)
   let env = { ..env, maxrecursion: max_recursion(q.options, env.maxrecursion), }
@@ -2307,7 +2308,7 @@ pub fn bind_query(
 pub fn bind_assignment_select(
   env : Env,
   q : @ast.Query,
-) -> (BoundQuery, Array[(Int, @types.SqlType)]) raise @types.SqlError {
+) -> (BoundQuery, Array[(Int32, @types.SqlType)]) raise @types.SqlError {
   guard q.body is Select(s) else {
     raise @types.not_supported("assignment SELECT with set operations")
   }
@@ -2320,7 +2321,7 @@ pub fn bind_assignment_select(
   let env = { ..env, maxrecursion: max_recursion(q.options, env.maxrecursion), }
   // CTEs bind like any other query's (they are inlined at reference sites)
   let env = with_ctes(env, q.ctes)
-  let targets : Array[(Int, @types.SqlType)] = []
+  let targets : Array[(Int32, @types.SqlType)] = []
   if s.top is Some(_) && (q.offset is Some(_) || q.fetch is Some(_)) {
     raise err(
       10741,
@@ -2378,7 +2379,7 @@ fn unify_non_null(
 /// grouping, joins, VALUES and set operations whose every branch is one
 /// (captured: query/derived-untyped-null). References to such columns of
 /// derived tables bind as the untyped literal, so nesting needs no walk.
-pub fn untyped_null_column(plan : @ir.Plan, j : Int) -> Bool {
+pub fn untyped_null_column(plan : @ir.Plan, j : Int32) -> Bool {
   match plan {
     Project(_, exprs) => j < exprs.length() && is_untyped_null(exprs[j])
     Top(p, _, ..)

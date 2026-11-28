@@ -1,28 +1,30 @@
 ///|
 /// Versioned, bounded logical-plan output. Physical execution choices belong
 /// to the execution report, since the executor can fuse or specialize nodes.
+#derive(ToJson)
 pub(all) struct ExplainedPlan {
-  schema_version : Int
+  schema_version : Int32
   kind : String
   truncated : Bool
   nodes : Array[ExplainedNode]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct ExplainedNode {
-  id : Int
-  parent : Int
-  depth : Int
+  id : Int32
+  parent : Int32
+  depth : Int32
   operator : String
   detail : String
-} derive(ToJson)
+}
 
 ///|
 /// Does not execute expressions or access table rows. At most 256 nodes,
 /// 64 levels and 4096 expression visits; truncation is visible in the result.
 pub fn explain_plan(
   plan : Plan,
-  table_name : (Int, Int) -> String,
+  table_name : (Int32, Int32) -> String,
 ) -> ExplainedPlan {
   let builder : ExplainBuilder = {
     nodes: [],
@@ -43,16 +45,16 @@ pub fn explain_plan(
 priv struct ExplainBuilder {
   nodes : Array[ExplainedNode]
   mut truncated : Bool
-  mut expressions : Int
-  table_name : (Int, Int) -> String
+  mut expressions : Int32
+  table_name : (Int32, Int32) -> String
 }
 
 ///|
 fn ExplainBuilder::expression(
   self : ExplainBuilder,
   e : Expr,
-  parent : Int,
-  depth : Int,
+  parent : Int32,
+  depth : Int32,
 ) -> Unit {
   self.expressions += 1
   if self.expressions > 4096 || depth > 64 || self.nodes.length() >= 256 {
@@ -110,8 +112,8 @@ fn ExplainBuilder::expression(
 fn ExplainBuilder::visit(
   self : ExplainBuilder,
   p : Plan,
-  parent : Int,
-  depth : Int,
+  parent : Int32,
+  depth : Int32,
 ) -> Unit {
   if self.nodes.length() >= 256 || depth > 64 {
     self.truncated = true

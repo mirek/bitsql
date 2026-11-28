@@ -162,7 +162,7 @@ fn bound_nondeterministic(e : @ir.Expr) -> Bool {
 /// CONVERT styles that read and write dates the same way under every
 /// language and DATEFORMAT: 20 and 21 below 100, everything from 100 up
 /// except 106, 107, 109 and 113 (month names).
-fn deterministic_style(style : Int?) -> Bool {
+fn deterministic_style(style : Int32?) -> Bool {
   match style {
     Some(20 | 21) => true
     Some(106 | 107 | 109 | 113) => false

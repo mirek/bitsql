@@ -1,21 +1,24 @@
 ///|
 /// Captured graph nodes include both pruned and pending reciprocal edges.
 pub(all) struct VectorNode {
-  key : Int
+  key : Int32
   vector : @types.VectorData
-  neighbors : Array[Int]
+  neighbors : Array[Int32]
 }
 
 ///|
 /// Immutable graph lookup shared by searches and database snapshots.
 pub struct VectorGraph {
-  priv nodes : PMap[Int, VectorNode]
-  priv start : Int
+  priv nodes : PMap[Int32, VectorNode]
+  priv start : Int32
 }
 
 ///|
-pub fn VectorGraph::new(nodes : Array[VectorNode], start : Int) -> VectorGraph {
-  let mut lookup = PMap::empty((a : Int, b : Int) => a.compare(b))
+pub fn VectorGraph::new(
+  nodes : Array[VectorNode],
+  start : Int32,
+) -> VectorGraph {
+  let mut lookup = PMap::empty((a : Int32, b : Int32) => a.compare(b))
   for node in nodes {
     lookup = lookup.add(node.key, { ..node, neighbors: node.neighbors.copy(), })
   }
@@ -34,7 +37,7 @@ pub fn VectorGraph::nodes(self : VectorGraph) -> Array[VectorNode] {
 }
 
 ///|
-fn vector_candidate_order(a : VectorCandidate, b : VectorCandidate) -> Int {
+fn vector_candidate_order(a : VectorCandidate, b : VectorCandidate) -> Int32 {
   let order = a.distance.compare(b.distance)
   if order == 0 {
     a.key.compare(b.key)
@@ -50,14 +53,14 @@ fn VectorGraph::walk(
   self : VectorGraph,
   query : @types.VectorData,
   metric : VectorMetric,
-  width : Int,
-  expansion : Int,
+  width : Int32,
+  expansion : Int32,
   for_build : Bool,
 ) -> Array[VectorCandidate] raise @types.SqlError {
   let batch_size = @cmp.minimum(self.nodes.size(), expansion)
   let limit = @cmp.minimum(self.nodes.size(), width)
-  let distances : Map[Int, Double] = Map([])
-  let visited : Map[Int, VectorCandidate] = Map([])
+  let distances : Map[Int32, Double] = Map([])
+  let visited : Map[Int32, VectorCandidate] = Map([])
   let mut pool : Array[VectorCandidate] = []
   if self.nodes.get(self.start) is Some(node) {
     let distance = query.distance(node.vector, metric.text())
@@ -73,9 +76,9 @@ fn VectorGraph::walk(
     if batch.is_empty() {
       break
     }
-    let present : Set[Int] = Set([])
+    let present : Set[Int32] = Set([])
     for candidate in pool {
-      present.add(candidate.key) |> ignore
+      present.insert(candidate.key) |> ignore
     }
     for candidate in batch {
       visited[candidate.key] = candidate
@@ -94,7 +97,7 @@ fn VectorGraph::walk(
               }
             }
             pool.push({ key, vector: neighbor.vector, distance, })
-            present.add(key) |> ignore
+            present.insert(key) |> ignore
           }
         }
       }
@@ -103,9 +106,9 @@ fn VectorGraph::walk(
     pool = pool.iter().take(limit).collect()
   }
   if for_build {
-    let present : Set[Int] = Set([])
+    let present : Set[Int32] = Set([])
     for candidate in pool {
-      present.add(candidate.key) |> ignore
+      present.insert(candidate.key) |> ignore
     }
     for key, candidate in visited {
       if !present.contains(key) {
@@ -123,7 +126,7 @@ pub fn VectorGraph::search(
   self : VectorGraph,
   query : @types.VectorData,
   metric : VectorMetric,
-  top : Int,
+  top : Int32,
 ) -> Array[VectorCandidate] raise @types.SqlError {
   if top <= 0 || self.nodes.is_empty() {
     return []
@@ -142,10 +145,10 @@ pub fn VectorGraph::search(
 /// VectorGraph so queries share its immutable lookup instead of rebuilding it.
 pub fn vector_search(
   nodes : Array[VectorNode],
-  start : Int,
+  start : Int32,
   query : @types.VectorData,
   metric : VectorMetric,
-  top : Int,
+  top : Int32,
 ) -> Array[VectorCandidate] raise @types.SqlError {
   VectorGraph::new(nodes, start).search(query, metric, top)
 }

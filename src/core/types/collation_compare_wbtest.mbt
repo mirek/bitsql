@@ -1,6 +1,6 @@
 ///|
 /// All strings of up to `max_len` units over `alphabet`.
-fn all_strings(alphabet : Array[String], max_len : Int) -> Array[String] {
+fn all_strings(alphabet : Array[String], max_len : Int32) -> Array[String] {
   let strings : Array[String] = [""]
   let mut start = 0
   for _ in 0..<max_len {
@@ -22,7 +22,7 @@ fn all_strings(alphabet : Array[String], max_len : Int) -> Array[String] {
 fn fast_path_mismatches(
   strings : Array[String],
   cases : Array[(String, Bool)],
-) -> (Int, Int) {
+) -> (Int32, Int32) {
   let mut checked = 0
   let mut mismatches = 0
   for case_ in cases {
@@ -102,7 +102,7 @@ test "shared prefix skip agrees with compare_linguistic" {
 /// Latin Extended-A/B start, combining marks, Greek and basic Cyrillic
 /// case pairs, fullwidth ASCII, katakana/hiragana, surrogates, ignorables
 /// (version 0 and 100) and a few unknown code points.
-fn element_test_units() -> Array[Int] {
+fn element_test_units() -> Array[Int32] {
   let units = []
   for u in 0..<0x460 {
     if u < 0x250 || u >= 0x300 {
@@ -147,7 +147,7 @@ let element_test_collations : Array[String] = [
 
 ///|
 /// A unit as a one-unit string (lone surrogates included).
-fn unit_string(u : Int) -> String {
+fn unit_string(u : Int32) -> String {
   let sb = StringBuilder()
   sb.write_char(u.unsafe_to_char())
   sb.to_string()
@@ -167,8 +167,8 @@ test "packed elements decode to the reference elements" {
         let ch = unit_string(u)
         for s in [ch, "A" + ch + "b", ch + " -x", "x" + ch + ch + "'"] {
           let (re, rw) = ref_collation_elements(s, c, ansi)
-          let es : Array[Int] = []
-          let ws : Array[Int] = []
+          let es : Array[Int32] = []
+          let ws : Array[Int32] = []
           collation_elements_into(s, 0, c, ansi, es, ws)
           let decoded = es.map(e => {
             [
@@ -182,7 +182,7 @@ test "packed elements decode to the reference elements" {
           let expected = re.map(e => {
             [e.primary, e.secondary, e.tertiary, e.kana, e.width]
           })
-          let flat_ws : Array[Int] = []
+          let flat_ws : Array[Int32] = []
           for w in rw {
             flat_ws.push(w.0)
             flat_ws.push(w.1)

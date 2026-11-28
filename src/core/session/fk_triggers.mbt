@@ -11,15 +11,15 @@
 ///|
 /// One child table changed by a referential action of a statement.
 priv struct CascadeNode {
-  table : Int
+  table : Int32
   /// The foreign key whose action changed the table (sibling order).
-  fk : Int
+  fk : Int32
   /// The node of the table whose change triggered this one (-1: the
   /// statement's own table).
-  parent : Int
+  parent : Int32
   changes : Array[RowChange]
   /// Columns set by the action (the foreign key columns).
-  updated : Array[Int]
+  updated : Array[Int32]
 }
 
 ///|
@@ -74,9 +74,9 @@ fn Session::check_cascade_triggers(
 /// statement's table with children by foreign key creation order,
 /// reversed (captured: cascade-delete, grandchildren before children,
 /// later foreign keys first).
-fn cascade_fire_order(nodes : Array[CascadeNode]) -> Array[Int] {
-  let pre : Array[Int] = []
-  let stack : Array[Int] = [-1]
+fn cascade_fire_order(nodes : Array[CascadeNode]) -> Array[Int32] {
+  let pre : Array[Int32] = []
+  let stack : Array[Int32] = [-1]
   while stack.pop() is Some(n) {
     if n >= 0 {
       pre.push(n)
@@ -102,7 +102,7 @@ fn cascade_fire_order(nodes : Array[CascadeNode]) -> Array[Int] {
 /// referential actions. `pre` is the state before the statement.
 fn Session::fire_cascade_triggers(
   self : Session,
-  scope : Int,
+  scope : Int32,
   nodes : Array[CascadeNode],
   pre : @store.Db,
 ) -> Unit raise {

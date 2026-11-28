@@ -607,3 +607,9 @@ project: the breadth of transaction and error semantics in phases 5–6.
   `0.1` and `latest` carry both. npm's "package is being processed" lag
   makes the script's post-publish `npm view` 404 for a few minutes; harmless.
   Per-query latency unchanged (local probe), benchmarks not re-measured.
+- [x] Upgrade the build to MoonBit 1.0.0-rc1 and async 0.22.11 (2026-11-28).
+  The browser and npm Wasm entry points use explicit foreign-library exports.
+  Knex, Sequelize, TypeORM and Prisma were compared with SQL Server
+  17.0.5065.9 using the refreshed clients. Only the two documented TypeORM
+  differences remained. The oracle capture in `orm/rpc-stream-errors.sql`
+  records the changed max-length binary binding from tedious 20.4.3.

@@ -18,8 +18,8 @@ fn Parser::on_filegroup(self : Parser) -> @ast.Ident? raise @ast.SyntaxError {
 /// `WITH ( name = value, ... )` or legacy `WITH FILLFACTOR = n`.
 fn Parser::with_options(
   self : Parser,
-  json_index? : Bool = false,
-  alter_index? : Bool = false,
+  json_index~ : Bool = false,
+  alter_index~ : Bool = false,
 ) -> Array[@ast.OptionKV] raise @ast.SyntaxError {
   let out = []
   if !self.is_kw("WITH") {
@@ -273,7 +273,7 @@ fn Parser::at_constraint_start(self : Parser) -> Bool {
 fn Parser::table_elements(
   self : Parser,
   body : @ast.TableBody,
-  trailing_comma? : Bool = false,
+  trailing_comma~ : Bool = false,
 ) -> Unit raise @ast.SyntaxError {
   while true {
     if self.at_constraint_start() {
@@ -313,7 +313,7 @@ fn Parser::table_elements(
 ///|
 fn Parser::table_body(
   self : Parser,
-  trailing_comma? : Bool = false,
+  trailing_comma~ : Bool = false,
 ) -> @ast.TableBody raise @ast.SyntaxError {
   self.expect_punct("(")
   let body : @ast.TableBody = { columns: [], constraints: [], indexes: [], }

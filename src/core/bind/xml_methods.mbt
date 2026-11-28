@@ -69,7 +69,7 @@ fn bind_xml_target(env : Env, e : @ast.Expr) -> @ir.Expr raise @types.SqlError {
 fn xml_literal_arg(
   meth : String,
   args : Array[@ast.Expr],
-  i : Int,
+  i : Int32,
 ) -> String raise @types.SqlError {
   match args[i].kind {
     StrLit(s, ..) => s
@@ -336,7 +336,7 @@ fn xml_not_comparable() -> @types.SqlError {
 
 ///|
 /// 13636: json in a comparison (state 1) or a sort / grouping key (state 2).
-fn json_not_comparable(state : Int) -> @types.SqlError {
+fn json_not_comparable(state : Int32) -> @types.SqlError {
   err(
     13636,
     "The JSON data type cannot be compared or sorted, except when using the IS NULL operator.",
@@ -416,7 +416,7 @@ fn json_arg_check(
   env : Env,
   name : String,
   args : Array[@ast.Expr],
-  i : Int,
+  i : Int32,
 ) -> Unit raise @types.SqlError {
   match name {
     "JSON_VALUE"

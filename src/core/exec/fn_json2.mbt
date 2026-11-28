@@ -75,7 +75,7 @@ fn json_modify_value(
 /// fail with 1007 instead).
 fn json_float_check(
   v : @types.Value,
-  state : Int,
+  state : Int32,
 ) -> Unit raise @types.SqlError {
   if v is Float(d) && @types.json_type_decimal(d) is None {
     raise @types.sql_error(

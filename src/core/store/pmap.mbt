@@ -8,22 +8,22 @@
 /// compare under column collations: 'a' and 'A' are the same key under CI.
 enum Node[K, V] {
   Leaf
-  Node(Node[K, V], K, V, Node[K, V], Int, Int) // left, key, value, right, height, size
+  Node(Node[K, V], K, V, Node[K, V], Int32, Int32) // left, key, value, right, height, size
 }
 
 ///|
 pub struct PMap[K, V] {
   priv root : Node[K, V]
-  priv cmp : (K, K) -> Int
+  priv cmp : (K, K) -> Int32
 }
 
 ///|
-pub fn[K, V] PMap::empty(cmp : (K, K) -> Int) -> PMap[K, V] {
+pub fn[K, V] PMap::empty(cmp : (K, K) -> Int32) -> PMap[K, V] {
   { root: Leaf, cmp, }
 }
 
 ///|
-fn[K, V] height(n : Node[K, V]) -> Int {
+fn[K, V] height(n : Node[K, V]) -> Int32 {
   match n {
     Leaf => 0
     Node(_, _, _, _, h, _) => h
@@ -31,7 +31,7 @@ fn[K, V] height(n : Node[K, V]) -> Int {
 }
 
 ///|
-fn[K, V] size(n : Node[K, V]) -> Int {
+fn[K, V] size(n : Node[K, V]) -> Int32 {
   match n {
     Leaf => 0
     Node(_, _, _, _, _, s) => s
@@ -76,7 +76,7 @@ fn[K, V] balance(l : Node[K, V], k : K, v : V, r : Node[K, V]) -> Node[K, V] {
 }
 
 ///|
-pub fn[K, V] PMap::size(self : PMap[K, V]) -> Int {
+pub fn[K, V] PMap::size(self : PMap[K, V]) -> Int32 {
   size(self.root)
 }
 
@@ -178,8 +178,8 @@ pub fn[K, V] PMap::range(
   self : PMap[K, V],
   lo? : K,
   hi? : K,
-  lo_incl? : Bool = true,
-  hi_incl? : Bool = true,
+  lo_incl~ : Bool = true,
+  hi_incl~ : Bool = true,
 ) -> Iter[(K, V)] {
   let cmp = self.cmp
   fn above_lo(k : K) -> Bool {
@@ -277,9 +277,9 @@ pub fn[K, V] PMap::check_invariants(self : PMap[K, V]) -> Bool {
 /// built in O(n) (bulk rebuilds after large deletes).
 pub fn[K, V] PMap::from_sorted(
   entries : Array[(K, V)],
-  cmp : (K, K) -> Int,
+  cmp : (K, K) -> Int32,
 ) -> PMap[K, V] {
-  fn build(lo : Int, hi : Int) -> Node[K, V] {
+  fn build(lo : Int32, hi : Int32) -> Node[K, V] {
     if lo >= hi {
       return Leaf
     }

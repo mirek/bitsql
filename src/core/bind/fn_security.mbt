@@ -8,7 +8,7 @@ fn bind_call_security(
   call : @ast.FuncCall,
 ) -> @ir.Expr? raise @types.SqlError {
   let sysname : @types.SqlType = NVarChar(Some(128), @types.default_collation)
-  let (lo, hi, ty) : (Int, Int, @types.SqlType) = match name {
+  let (lo, hi, ty) : (Int32, Int32, @types.SqlType) = match name {
     "USER_NAME" => (0, 1, sysname)
     "USER_ID" => (0, 1, SmallInt)
     "SUSER_NAME" | "SUSER_SNAME" => (0, 1, sysname)

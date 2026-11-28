@@ -23,7 +23,7 @@ fn bind_string_fn(
   call : @ast.FuncCall,
 ) -> @ir.Expr? raise @types.SqlError {
   let args = call.args
-  let b = (i : Int) => bind_expr(env, args[i])
+  let b = (i : Int32) => bind_expr(env, args[i])
   let r = match name {
     "LEN" | "DATALENGTH" => {
       arity_n(name, args, 1)

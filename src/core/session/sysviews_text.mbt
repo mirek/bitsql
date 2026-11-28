@@ -14,7 +14,7 @@ priv enum SvExpr {
 ///|
 priv struct SvReader {
   text : String
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -99,8 +99,7 @@ fn SvReader::expr(self : SvReader) -> SvExpr {
     return Blob(
       Bytes::makei(hex.length() / 3, i => {
         @tabletext.int(
-          "0x" +
-          hex.view(start_offset=3 * i + 1, end_offset=3 * i + 3).to_owned(),
+          "0x" + hex.clamped_view(start=3 * i + 1, end=3 * i + 3).to_owned(),
         ).to_byte()
       }),
     )
@@ -111,22 +110,20 @@ fn SvReader::expr(self : SvReader) -> SvExpr {
     while self.peek() >= '0' && self.peek() <= '9' {
       self.pos += 1
     }
-    let n = @tabletext.int64(
-      self.text.view(start_offset=start, end_offset=self.pos),
-    )
+    let n = @tabletext.int64(self.text.clamped_view(start~, end=self.pos))
     if self.peek() == 'L' {
       self.pos += 1
     }
     return Num(n)
   }
   let start = self.pos
-  while self.peek() is ('a'..='z' | 'A'..='Z' | '0'..='9' | '_' | '@' | '.') {
+  while self.peek() is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_' | '@' | '.') {
     self.pos += 1
   }
   guard self.pos > start else {
     abort("sysviews text: unexpected \{c} at \{self.pos} in \{self.text}")
   }
-  let name = self.text.view(start_offset=start, end_offset=self.pos).to_owned()
+  let name = self.text.clamped_view(start~, end=self.pos).to_owned()
   let args = if self.peek() == '(' {
     self.pos += 1
     self.list(')')
@@ -134,7 +131,7 @@ fn SvReader::expr(self : SvReader) -> SvExpr {
     []
   }
   // `@types.parse_guid("…").unwrap()`
-  if self.text.view(start_offset=self.pos).has_prefix(".unwrap()") {
+  if self.text.clamped_view(start=self.pos).has_prefix(".unwrap()") {
     self.pos += 9
   }
   Call(name, args)
@@ -152,7 +149,7 @@ fn sv_parse(line : StringView) -> SvExpr {
 }
 
 ///|
-fn sv_int(e : SvExpr) -> Int {
+fn sv_int(e : SvExpr) -> Int32 {
   guard e is Num(n) else { abort("sysviews text: expected a number") }
   n.to_int()
 }
@@ -168,7 +165,7 @@ fn sv_collation(e : SvExpr) -> @types.Collation {
 }
 
 ///|
-fn sv_len(e : SvExpr) -> Int? {
+fn sv_len(e : SvExpr) -> Int32? {
   match e {
     Call("None", []) => None
     Call("Some", [n]) => Some(sv_int(n))

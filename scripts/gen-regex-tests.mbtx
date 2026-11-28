@@ -1,3 +1,11 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/json",
+}
+----
+
 ///|
 // Generate pure regex engine tests from SQL Server corpus captures.
 //
@@ -5,12 +13,6 @@
 // Expected values and error details are always read from the oracle artifacts.
 //
 //   moon run scripts/gen-regex-tests.mbtx    (from the repo root; then moon fmt)
-
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/json",
-}
 
 ///|
 const CORPUS = "harness/corpus/sql2025"
@@ -28,7 +30,7 @@ async fn read_text(path : String) -> String {
 async fn captured(
   cache : Map[String, Json],
   name : String,
-  step : Int,
+  step : Int32,
 ) -> Map[String, Json] {
   let doc = match cache.get(name) {
     Some(doc) => doc
@@ -87,7 +89,7 @@ fn py_str(v : Json) -> String raise {
 
 ///|
 fn is_int_literal(r : String) -> Bool {
-  let digits = if r.has_prefix("-") { r.view(start_offset=1) } else { r[:] }
+  let digits = if r.has_prefix("-") { r.clamped_view(start=1) } else { r[:] }
   !digits.is_empty() &&
   digits.iter().all(c => c >= '0' && c <= '9') &&
   r != "-0"
@@ -107,7 +109,7 @@ suberror NoMatch
 /// Code unit at `i` as an Int, -1 past the end. Every literal and delimiter in
 /// the patterns below is ASCII, so scanning UTF-16 code units matches Python's
 /// code-point regex exactly (surrogate pairs never contain ASCII).
-fn unit(s : String, i : Int) -> Int {
+fn unit(s : String, i : Int32) -> Int32 {
   if i < s.length() {
     s.at(i).to_int()
   } else {
@@ -117,7 +119,7 @@ fn unit(s : String, i : Int) -> Int {
 
 ///|
 /// The literal `p` at `i`: the position after it.
-fn lit(s : String, i : Int, p : String) -> Int raise NoMatch {
+fn lit(s : String, i : Int32, p : String) -> Int32 raise NoMatch {
   for k in 0..<p.length() {
     if unit(s, i + k) != p.at(k).to_int() {
       raise NoMatch
@@ -128,7 +130,7 @@ fn lit(s : String, i : Int, p : String) -> Int raise NoMatch {
 
 ///|
 /// `'([^']*)'` at `i`: the quoted text and the position after it.
-fn quoted(s : String, i : Int) -> (String, Int) raise NoMatch {
+fn quoted(s : String, i : Int32) -> (String, Int32) raise NoMatch {
   let start = lit(s, i, "'")
   let mut j = start
   while j < s.length() && unit(s, j) != '\''.to_int() {
@@ -141,7 +143,7 @@ fn quoted(s : String, i : Int) -> (String, Int) raise NoMatch {
 /// Python `re.findall` with a matcher returning the groups and the end.
 fn findall(
   s : String,
-  try_at : (String, Int) -> (Array[String], Int) raise NoMatch,
+  try_at : (String, Int32) -> (Array[String], Int32) raise NoMatch,
 ) -> Array[Array[String]] {
   let out = []
   let mut i = 0
@@ -161,7 +163,7 @@ fn findall(
 ///|
 /// `SELECT REGEXP_COUNT\(N'([^']*)', N'([^']*)'(?:,1,'([^']*)')?\)`; an
 /// absent optional group is '' as in Python.
-fn property_call(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
+fn property_call(s : String, i : Int32) -> (Array[String], Int32) raise NoMatch {
   let i = lit(s, i, "SELECT REGEXP_COUNT(N")
   let (text, i) = quoted(s, i)
   let i = lit(s, i, ", N")
@@ -177,7 +179,7 @@ fn property_call(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
 
 ///|
 /// `REGEXP_MATCHES\('([^']*)', '([^']*)'\)`
-fn matches_call(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
+fn matches_call(s : String, i : Int32) -> (Array[String], Int32) raise NoMatch {
   let i = lit(s, i, "REGEXP_MATCHES(")
   let (text, i) = quoted(s, i)
   let i = lit(s, i, ", ")
@@ -191,7 +193,7 @@ async fn main {
     fail("run from the repo root: moon run scripts/gen-regex-tests.mbtx")
   }
   let cache : Map[String, Json] = Map([])
-  let counts : Array[(String, Int, Int, String, String, String)] = [
+  let counts : Array[(String, Int32, Int32, String, String, String)] = [
     ("functions", 0, 0, "Ab12cd34", "[0-9]+", ""),
     ("functions", 3, 0, "aaa", "a*", ""),
     ("functions", 5, 0, "abc", "", ""),
@@ -217,7 +219,7 @@ async fn main {
     ("unicode", 7, 1, "a\n", "a$", "m"),
     ("unicode", 8, 0, "aaa", "a*?", ""),
   ]
-  let errors : Array[(String, Int, String, String)] = [
+  let errors : Array[(String, Int32, String, String)] = [
     ("functions", 6, "(", ""),
     ("functions", 8, "a", "x"),
     ("boundaries", 0, "[", ""),

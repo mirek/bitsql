@@ -1,5 +1,5 @@
 ///|
-fn external_option_error(name : String, state : Int) -> @types.SqlError {
+fn external_option_error(name : String, state : Int32) -> @types.SqlError {
   @types.sql_error(
     46504,
     "External option '\{name}' is not valid.  Ensure that the length and range are appropriate.",

@@ -74,7 +74,7 @@ fn decimal_literal(text : String) -> @ir.Expr raise @types.SqlError {
 /// warning 337 at parse time), 2 too large (error 168). Captured: 
 /// captured-runs/percentile-numeric-rounding-v2 (1e-308 and 5e-324 are 0 with 337,
 /// 0e309 is 0, 1e309 is 168). None when the text is not a float literal.
-pub fn float_literal_class(text : String) -> (Double, Int)? {
+pub fn float_literal_class(text : String) -> (Double, Int32)? {
   let mut mantissa_zero = true
   let mut exp_negative = false
   let mut in_exp = false
@@ -82,7 +82,7 @@ pub fn float_literal_class(text : String) -> (Double, Int)? {
     match c {
       'e' | 'E' => in_exp = true
       '-' => if in_exp { exp_negative = true }
-      '1'..='9' => if !in_exp { mantissa_zero = false }
+      '1'..<='9' => if !in_exp { mantissa_zero = false }
       _ => ()
     }
   }
@@ -137,17 +137,17 @@ fn money_literal(text : String) -> @ir.Expr raise @types.SqlError {
 }
 
 ///|
-fn hex_value(c : Char) -> Int {
+fn hex_value(c : Char) -> Int32 {
   match c {
-    '0'..='9' => c.to_int() - '0'.to_int()
-    'a'..='f' => c.to_int() - 'a'.to_int() + 10
-    'A'..='F' => c.to_int() - 'A'.to_int() + 10
+    '0'..<='9' => c.to_int() - '0'.to_int()
+    'a'..<='f' => c.to_int() - 'a'.to_int() + 10
+    'A'..<='F' => c.to_int() - 'A'.to_int() + 10
     _ => 0
   }
 }
 
 ///|
-fn binary_literal(text : String, params? : Bool = false) -> @ir.Expr {
+fn binary_literal(text : String, params~ : Bool = false) -> @ir.Expr {
   let hex = text.unsafe_substring(start=2, end=text.length())
   let odd = hex.length() % 2
   let n = (hex.length() + odd) / 2

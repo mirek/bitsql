@@ -161,7 +161,7 @@ fn dateadd_bigint(
 fn dateadd_big_ticks(
   ticks : Int64,
   delta : @bigint.BigInt,
-  scale : Int,
+  scale : Int32,
   t : @types.SqlType,
 ) -> Int64 raise @types.SqlError {
   let result = date_big(ticks) + delta

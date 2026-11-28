@@ -34,7 +34,7 @@
 // sql_variant.
 
 ///|
-fn fold_units(units : Iter[Int]) -> Int {
+fn fold_units(units : Iter[Int32]) -> Int32 {
   let mut h = 0
   for u in units {
     h = rotl4(h) ^ u
@@ -43,12 +43,12 @@ fn fold_units(units : Iter[Int]) -> Int {
 }
 
 ///|
-fn hi_lo(n : Int64) -> Int {
+fn hi_lo(n : Int64) -> Int32 {
   n.to_int() ^ (n >> 32).to_int()
 }
 
 ///|
-fn signed_char(b : Byte) -> Int {
+fn signed_char(b : Byte) -> Int32 {
   let c = b.to_int()
   if c >= 128 {
     c - 256
@@ -58,8 +58,12 @@ fn signed_char(b : Byte) -> Int {
 }
 
 ///|
-fn checksum_value(v : @types.Value, ty : @types.SqlType, binary : Bool) -> Int? {
-  let days1900 = (d : Int) => d - @types.DAYS_TO_1900
+fn checksum_value(
+  v : @types.Value,
+  ty : @types.SqlType,
+  binary : Bool,
+) -> Int32? {
+  let days1900 = (d : Int32) => d - @types.DAYS_TO_1900
   match v {
     Null => Some(0x7FFFFFFF)
     Bit(b) => Some(if b { 1 } else { 0 })
@@ -122,7 +126,7 @@ fn checksum_value(v : @types.Value, ty : @types.SqlType, binary : Bool) -> Int? 
       if coll.utf8() && !ty.is_unicode() && coll.kind is Linguistic {
         return None
       }
-      let weighted = (table : FixedArray[Int]) => {
+      let weighted = (table : FixedArray[Int32]) => {
         fold_units(@types.cp1252_bytes(s).iter().map(b => table[b.to_int()]))
       }
       match coll.kind {
@@ -146,7 +150,7 @@ fn checksum_value(v : @types.Value, ty : @types.SqlType, binary : Bool) -> Int? 
 }
 
 ///|
-fn decimal_checksum(d : @types.Decimal) -> Int {
+fn decimal_checksum(d : @types.Decimal) -> Int32 {
   let coef = d.coef()
   let c = if coef.compare_int(0) < 0 { -coef } else { coef }
   if c.is_zero() {
@@ -164,17 +168,17 @@ fn decimal_checksum(d : @types.Decimal) -> Int {
 }
 
 ///|
-fn rotl3(x : Int) -> Int {
+fn rotl3(x : Int32) -> Int32 {
   (x << 3) | (x.reinterpret_as_uint() >> 29).reinterpret_as_int()
 }
 
 ///|
-let checksum_key_run_rows : Ref[Array[(Int, Int, Int, Int, Int, Int)]?] = Ref(
-  None,
-)
+let checksum_key_run_rows : Ref[
+  Array[(Int32, Int32, Int32, Int32, Int32, Int32)]?,
+] = Ref(None)
 
 ///|
-fn checksum_key_runs() -> Array[(Int, Int, Int, Int, Int, Int)] {
+fn checksum_key_runs() -> Array[(Int32, Int32, Int32, Int32, Int32, Int32)] {
   if checksum_key_run_rows.val is Some(rows) {
     return rows
   }
@@ -186,10 +190,10 @@ fn checksum_key_runs() -> Array[(Int, Int, Int, Int, Int, Int)] {
 }
 
 ///|
-let checksum_key4_rows : Ref[Array[(Int, Int64)]?] = Ref(None)
+let checksum_key4_rows : Ref[Array[(Int32, Int64)]?] = Ref(None)
 
 ///|
-fn checksum_key4() -> Array[(Int, Int64)] {
+fn checksum_key4() -> Array[(Int32, Int64)] {
   if checksum_key4_rows.val is Some(rows) {
     return rows
   }
@@ -206,7 +210,7 @@ fn checksum_key4() -> Array[(Int, Int64)] {
 
 ///|
 /// Primary sort key bytes of one UTF-16 unit; None when not captured.
-fn unicode_key(u : Int, out : Array[Int]) -> Bool {
+fn unicode_key(u : Int32, out : Array[Int32]) -> Bool {
   // binary search the run containing u
   let runs = checksum_key_runs()
   let mut lo = 0
@@ -238,13 +242,13 @@ fn unicode_key(u : Int, out : Array[Int]) -> Bool {
 }
 
 ///|
-fn unicode_checksum(s : String) -> Int? {
+fn unicode_checksum(s : String) -> Int32? {
   let mut n = s.length()
   while n > 0 &&
         (s.code_unit_at(n - 1) == ' ' || s.code_unit_at(n - 1) == '\u{3000}') {
     n -= 1
   }
-  let key : Array[Int] = []
+  let key : Array[Int32] = []
   for i in 0..<n {
     if !unicode_key(s.code_unit_at(i).to_int(), key) {
       return None

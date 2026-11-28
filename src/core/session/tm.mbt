@@ -1,6 +1,6 @@
 ///|
 /// Isolation level names by TM code (MS-TDS 2.2.6.9).
-fn tm_isolation(level : Int) -> String? {
+fn tm_isolation(level : Int32) -> String? {
   match level {
     1 => Some("READ UNCOMMITTED")
     2 => Some("READ COMMITTED")
@@ -21,8 +21,8 @@ fn tm_isolation(level : Int) -> String? {
 /// corpus orm/rpc-stream-errors).
 pub fn Session::stream_error(
   self : Session,
-  number : Int,
-  state : Int,
+  number : Int32,
+  state : Int32,
   message : String,
   now : Int64,
 ) -> Array[@reply.Item] {
@@ -54,7 +54,7 @@ pub fn Session::run_tm(
   self.rpc = false
   self.frames.clear()
   self.frames.push(Frame::new())
-  let begin = (level : Int, name : String) => {
+  let begin = (level : Int32, name : String) => {
     match tm_isolation(level) {
       Some(l) => self.isolation = l
       None => ()

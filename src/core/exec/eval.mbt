@@ -272,7 +272,7 @@ pub fn eval(ctx : Ctx, e : @ir.Expr) -> @types.Value raise @types.SqlError {
 }
 
 ///|
-fn cmp_holds(op : @ir.CmpOp, c : Int) -> Bool {
+fn cmp_holds(op : @ir.CmpOp, c : Int32) -> Bool {
   match op {
     Eq => c == 0
     Ne => c != 0

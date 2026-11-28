@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum TokenKind {
   /// Identifier or keyword (raw text; includes `#temp`, `##global`,
   /// `$action`).
@@ -27,14 +28,15 @@ pub(all) enum TokenKind {
   Punct
   /// End of input; its span is zero-width at the end of the source.
   Eof
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Token {
   kind : TokenKind
   text : String
   span : @ast.Span
-} derive(Eq, Debug)
+}
 
 ///|
 /// True when the token is a `Word` equal to `kw` (ASCII case-insensitive;

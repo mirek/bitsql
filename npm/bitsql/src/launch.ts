@@ -58,7 +58,7 @@ export async function launch(
           break
       }
     })
-    worker.once('error', error => { if (listening) log(`bitsql: ${error.message}`); else reject(error) })
+    worker.once('error', error => { if (listening) log(`bitsql: ${error instanceof Error ? error.message : String(error)}`); else reject(error) })
     worker.once('exit', code => { if (!listening) reject(new Error(`bitsql: server exited (${code}) before listening`)) })
   })
 }

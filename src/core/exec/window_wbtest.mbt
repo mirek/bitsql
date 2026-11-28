@@ -11,7 +11,7 @@ test "row number scan agrees with partition materialization" {
       for np in [0, 1, 2] {
         // Arbitrary key runs also cover boundaries whose equality differs
         // from the sort's ANSI key semantics. Positions are a permutation.
-        let keyed : Array[(Array[@types.Value], Int)] = Array::makei(n, i => {
+        let keyed : Array[(Array[@types.Value], Int32)] = Array::makei(n, i => {
           let v : @types.Value = if i % 13 == 0 {
             Null
           } else {
@@ -21,7 +21,7 @@ test "row number scan agrees with partition materialization" {
         })
         let collations = [Some(collation), None]
         let expected = Array::make(n, @types.Value::Null)
-        let parts : Array[(Int, Int)] = []
+        let parts : Array[(Int32, Int32)] = []
         let mut start = 0
         for j in 1..<=n {
           if j == n || !same_prefix(keyed[j - 1].0, keyed[j].0, np, collations) {
@@ -161,7 +161,7 @@ test "normalized row numbers reject mixed and inexact keys before rank writes" {
 ///|
 test "row number prefix reuse preserves expression evaluation and failures" {
   let coll = @types.default_collation
-  let trace : Array[(Int, @types.Value)] = []
+  let trace : Array[(Int32, @types.Value)] = []
   let ctx : Ctx = {
     rt: Runtime::new(database="master", spid=51, now=0L, seed=1L),
     vars: [],

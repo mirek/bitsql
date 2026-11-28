@@ -12,9 +12,9 @@
 pub fn compare(
   a : Value,
   b : Value,
-  collation? : Collation = default_collation,
-  ansi? : Bool = false,
-) -> Int? raise SqlError {
+  collation~ : Collation = default_collation,
+  ansi~ : Bool = false,
+) -> Int32? raise SqlError {
   if a is Null || b is Null {
     return None
   }
@@ -96,7 +96,7 @@ fn absolute_ticks(v : Value) -> @bigint.BigInt? {
 ///|
 /// Binary comparison: byte-wise, the shorter operand padded with 0x00
 /// (unverified: mirrors the space padding of strings).
-pub fn compare_binary(a : Bytes, b : Bytes) -> Int {
+pub fn compare_binary(a : Bytes, b : Bytes) -> Int32 {
   let n = if a.length() > b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     let x = if i < a.length() { a[i].to_int() } else { 0 }
@@ -113,8 +113,8 @@ pub fn compare_binary(a : Bytes, b : Bytes) -> Int {
 pub fn sql_equal(
   a : Value,
   b : Value,
-  collation? : Collation = default_collation,
-  ansi? : Bool = false,
+  collation~ : Collation = default_collation,
+  ansi~ : Bool = false,
 ) -> Bool? raise SqlError {
   match compare(a, b, collation~, ansi~) {
     Some(c) => Some(c == 0)

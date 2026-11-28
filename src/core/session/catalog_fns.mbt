@@ -12,15 +12,15 @@ fn Session::catalog_fn(
   if name == "AI_GENERATE_EMBEDDINGS" {
     return Some(self.embedding(args))
   }
-  let arg = (k : Int) => if k < args.length() { args[k] } else { Null }
-  let text = (k : Int) => {
+  let arg = (k : Int32) => if k < args.length() { args[k] } else { Null }
+  let text = (k : Int32) => {
     match arg(k) {
       String(t) => Some(t)
       Null => None
       v => Some(value_text(v))
     }
   }
-  let num = (k : Int) => arg(k).as_int64().map(x => x.to_int())
+  let num = (k : Int32) => arg(k).as_int64().map(x => x.to_int())
   match self.trigger_fn(name, args) {
     Some(v) => return Some(v)
     None => ()
@@ -278,7 +278,7 @@ fn value_text(v : @types.Value) -> String {
 
 ///|
 /// database_id of the session database (sys.databases rows).
-fn Session::db_id(self : Session) -> Int {
+fn Session::db_id(self : Session) -> Int32 {
   let cur = self.rt.database.to_lower()
   for d in self.databases() {
     if d.0.to_lower() == cur {
@@ -291,7 +291,7 @@ fn Session::db_id(self : Session) -> Int {
 ///|
 /// (name, database_id) as sys.databases lists them.
 /// Server-wide: every database of the server, in database_id order.
-fn Session::databases(self : Session) -> Array[(String, Int)] {
+fn Session::databases(self : Session) -> Array[(String, Int32)] {
   let out = []
   for k, id in self.server.db_ids {
     out.push((self.server.database_name(k), id))
@@ -353,8 +353,8 @@ fn split_name_text(n : String) -> Array[String] {
 fn Session::name_target(
   self : Session,
   n : String,
-  other_db? : Bool = false,
-) -> (Int, String, String)? {
+  other_db~ : Bool = false,
+) -> (Int32, String, String)? {
   let parts = split_name_text(n)
   let k = parts.length()
   if k > 3 || parts.iter().any(p => p.length() > 128) {
@@ -445,7 +445,7 @@ fn Session::resolve_object(
 ///|
 /// Object and schema name by object id (user objects and seeded system
 /// objects of the session database).
-fn Session::object_by_id(self : Session, id : Int) -> (CatObj, String)? {
+fn Session::object_by_id(self : Session, id : Int32) -> (CatObj, String)? {
   let db = self.db_of(0)
   for o in user_objects(db) {
     if o.id == id {
@@ -468,8 +468,8 @@ fn Session::object_by_id(self : Session, id : Int) -> (CatObj, String)? {
 fn Session::resolve_table_text(
   self : Session,
   n : String,
-  other_db? : Bool = false,
-) -> (Int, @store.Table)? {
+  other_db~ : Bool = false,
+) -> (Int32, @store.Table)? {
   guard self.name_target(n, other_db~) is Some((scope, schema, base)) else {
     return None
   }
@@ -508,7 +508,7 @@ fn Session::resolve_columns(
 
 ///|
 /// Columns of a table or view by object id (also temp tables).
-fn Session::columns_of(self : Session, id : Int) -> Array[@store.Column]? {
+fn Session::columns_of(self : Session, id : Int32) -> Array[@store.Column]? {
   let db = self.db_of(0)
   match db.table(id) {
     Some(t) => Some(t.columns)
@@ -578,7 +578,7 @@ fn column_property(col : @store.Column, p : String) -> @types.Value {
 ///|
 fn Session::object_property(
   self : Session,
-  id : Int,
+  id : Int32,
   p : String,
 ) -> @types.Value {
   let db = self.db_of(0)
@@ -678,7 +678,7 @@ fn Session::object_property(
 
 ///|
 /// OBJECT_DEFINITION: module source, or normalized constraint expression.
-fn Session::object_definition(self : Session, id : Int) -> @types.Value {
+fn Session::object_definition(self : Session, id : Int32) -> @types.Value {
   // 0 is the default_object_id of a column without a default: NULL, not
   // the definition of the first default-less column (captured: corpus
   // orm/prisma-introspection; Prisma's db pull panicked on "")
@@ -707,7 +707,7 @@ fn Session::object_definition(self : Session, id : Int) -> @types.Value {
 
 ///|
 /// Emits messages SQL Server sends before a statement-ending error.
-fn Session::flush_pending(self : Session, line : Int) -> Unit {
+fn Session::flush_pending(self : Session, line : Int32) -> Unit {
   for e in self.pending {
     self.message(e, line)
   }
@@ -715,7 +715,7 @@ fn Session::flush_pending(self : Session, line : Int) -> Unit {
 }
 
 ///|
-fn Session::flush_trailing(self : Session, line : Int) -> Unit {
+fn Session::flush_trailing(self : Session, line : Int32) -> Unit {
   for e in self.trailing {
     self.message(e, line)
   }

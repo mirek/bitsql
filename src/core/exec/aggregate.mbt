@@ -57,7 +57,7 @@ fn count_inputs(
   ctx : Ctx,
   call : @ir.AggCall,
   rows : ArrayView[Row],
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   guard call.arg is Some(arg) else { return rows.length() }
   let ca = compile(arg)
   let values : Array[@types.Value] = []
@@ -452,7 +452,7 @@ fn compare_keys(
   a : Array[@types.Value],
   b : Array[@types.Value],
   keys : Array[@ir.SortKey],
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   for i, k in keys {
     let c = compare_for_sort(a[i], b[i], k.collation, ansi=ansi_key(k))
     if c != 0 {
@@ -470,7 +470,7 @@ fn run_aggregate(
   rows : Array[Row],
   keys : Array[@ir.Expr],
   aggs : Array[@ir.AggCall],
-  sets : Array[Array[Int]],
+  sets : Array[Array[Int32]],
 ) -> Array[Row] raise @types.SqlError {
   if sets.is_empty() && fast_aggregates(aggs) {
     return run_aggregate_fast(ctx, rows, keys, aggs)
@@ -538,7 +538,7 @@ fn run_aggregate(
   // orders are plan-dependent and unverified)
   let n = keys.length()
   let gid_at = n + aggs.length()
-  let active = (r : Row, i : Int) => {
+  let active = (r : Row, i : Int32) => {
     match r[gid_at] {
       BigInt(g) => ((g >> (n - 1 - i)) & 1L) == 0L
       _ => true

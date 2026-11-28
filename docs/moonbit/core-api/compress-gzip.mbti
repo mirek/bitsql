@@ -1,0 +1,85 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitlang/core/compress/gzip"
+
+import {
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/compress/flate",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn compress(BytesView, strategy? : @flate.Strategy, fast_store? : Bool) -> Bytes
+
+#label_migration(max_output_bytes, alias=max_output, msg="Use max_output_bytes= instead")
+pub fn decompress(BytesView, max_output_bytes? : Int32, cancelled? : () -> Bool) -> Bytes raise GzipError
+
+// Errors
+#derive(@debug.Debug)
+pub suberror GzipError {
+  GzipError(GzipErrorKind, String)
+}
+pub fn GzipError::to_string(Self) -> String
+pub impl Show for GzipError
+
+// Types and methods
+type Decoder
+pub fn Decoder::Decoder() -> Self
+pub fn Decoder::check_end(Self) -> @flate.Status raise GzipError
+pub fn Decoder::is_finished(Self) -> Bool
+pub fn Decoder::reset(Self) -> Unit
+pub fn Decoder::step(Self, BytesView, MutArrayView[Byte]) -> @flate.StepResult raise GzipError
+
+type Encoder
+pub fn Encoder::Encoder(level? : Int32, fast_store? : Bool) -> Self
+pub fn Encoder::is_finished(Self) -> Bool
+pub fn Encoder::reset(Self) -> Unit
+pub fn Encoder::step(Self, BytesView, MutArrayView[Byte], action? : @flate.DeflateAction) -> @flate.StepResult
+
+#non_exhaustive
+#derive(Eq, @debug.Debug)
+pub(all) enum GzipErrorKind {
+  Truncated
+  InvalidHeader
+  InvalidDeflate
+  ChecksumMismatch
+  LengthMismatch
+  OutputLimitExceeded(limit~ : UInt64, observed~ : UInt64)
+  Cancelled
+  InvalidArgument
+}
+pub fn GzipErrorKind::equal(Self, Self) -> Bool
+
+type StreamDecoder[R]
+pub fn[R] StreamDecoder::StreamDecoder(R, multistream? : Bool) -> Self[R]
+pub async fn[R : @io.BinaryReader] StreamDecoder::drop_all(Self[R]) -> Int64 raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::drop_exactly(Self[R], Int32) -> Unit raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::peek(Self[R]) -> BytesView? raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::peek_at_least(Self[R], Int32) -> BytesView raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::peek_exactly(Self[R], Int32) -> BytesView raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::peek_until(Self[R], BytesView, include_delimiter? : Bool) -> BytesView? raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::read(Self[R]) -> Bytes? raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::read_all(Self[R]) -> Bytes raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::read_at_least(Self[R], Int32) -> Bytes raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::read_exactly(Self[R], Int32) -> Bytes raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::read_into(Self[R], MutArrayView[Byte]) -> Int32 raise @io.ReaderError
+pub async fn[R : @io.BinaryReader] StreamDecoder::read_until(Self[R], BytesView, include_delimiter? : Bool) -> Bytes? raise @io.ReaderError
+pub impl[R : @io.BinaryReader] @io.BinaryReader for StreamDecoder[R]
+
+type StreamEncoder[W]
+pub fn[W] StreamEncoder::StreamEncoder(W, level? : Int32, fast_store? : Bool) -> Self[W]
+pub async fn[W : @io.BinaryWriter] StreamEncoder::end(Self[W]) -> Unit
+pub async fn[W : @io.BinaryWriter] StreamEncoder::flush_partial_data(Self[W]) -> Unit
+pub async fn[W : @io.BinaryWriter] StreamEncoder::write(Self[W], BytesView) -> Unit raise @io.WriterError
+pub async fn[W : @io.BinaryWriter] StreamEncoder::write_reader(Self[W], &@io.BinaryReader) -> Unit
+pub impl[W : @io.BinaryWriter] @io.BinaryWriter for StreamEncoder[W]
+
+// Type aliases
+pub using @flate {type DeflateAction}
+
+pub using @flate {type Status}
+
+pub using @flate {type StepResult}
+
+pub using @flate {type Strategy}
+
+// Traits

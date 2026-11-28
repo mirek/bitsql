@@ -3,17 +3,17 @@
 // oracle (corpus properties/*.sql; docs/reference/sql-variant.md).
 
 ///|
-fn prop_string(s : String, len? : Int = 128) -> @types.Value {
+fn prop_string(s : String, len~ : Int32 = 128) -> @types.Value {
   Variant(String(s), NVarChar(Some(len), @types.default_collation))
 }
 
 ///|
-fn prop_int(n : Int) -> @types.Value {
+fn prop_int(n : Int32) -> @types.Value {
   Variant(Int(n), Int)
 }
 
 ///|
-fn prop_tinyint(n : Int) -> @types.Value {
+fn prop_tinyint(n : Int32) -> @types.Value {
   Variant(TinyInt(n), TinyInt)
 }
 
@@ -24,7 +24,7 @@ fn Session::property_fn(
   name : String,
   args : Array[@types.Value],
 ) -> @types.Value? raise @types.SqlError {
-  let text = (k : Int) => {
+  let text = (k : Int32) => {
     match args.get(k) {
       Some(String(t)) => Some(t)
       _ => None

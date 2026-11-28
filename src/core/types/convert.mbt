@@ -15,8 +15,8 @@ pub fn cast(
   v : Value,
   from : SqlType,
   to : SqlType,
-  style? : Int,
-  dates? : DateSettings = default_date_settings,
+  style? : Int32,
+  dates~ : DateSettings = default_date_settings,
 ) -> Value raise SqlError {
   if !can_convert_explicitly(from, to) {
     raise explicit_conversion_error(from, to)
@@ -125,8 +125,8 @@ pub fn try_cast(
   v : Value,
   from : SqlType,
   to : SqlType,
-  style? : Int,
-  dates? : DateSettings = default_date_settings,
+  style? : Int32,
+  dates~ : DateSettings = default_date_settings,
 ) -> Value raise SqlError {
   cast(v, from, to, style?, dates~) catch {
     SqlError(_) as e if e.is_try_convertible() ||
@@ -220,7 +220,7 @@ pub fn double_to_decimal17(d : Double) -> Decimal {
     return Decimal::zero()
   }
   let (digits, e) = significant_digits(d, 17)
-  let coef = @bigint.BigInt::from_string(digits)
+  let coef = try! @string.parse_bigint(digits)
   let signed = if d < 0.0 { -coef } else { coef }
   // value = digits * 10^(e - 16)
   if e - 16 >= 0 {
@@ -293,7 +293,11 @@ fn conversion_failed(from : SqlType, text : String, to : SqlType) -> SqlError {
 
 ///|
 /// 8114: Error converting data type varchar to numeric. (captured; state 5)
-fn error_converting(from : SqlType, to : SqlType, state? : Int = 5) -> SqlError {
+fn error_converting(
+  from : SqlType,
+  to : SqlType,
+  state~ : Int32 = 5,
+) -> SqlError {
   sql_error(
     8114,
     "Error converting data type \{source_name(from)} to \{to.message_name()}.",
@@ -304,7 +308,7 @@ fn error_converting(from : SqlType, to : SqlType, state? : Int = 5) -> SqlError 
 ///|
 /// 8115 "Arithmetic overflow error converting expression to data type X."
 /// (captured with state 2 for arithmetic and string → bigint).
-pub fn overflow_expression(to : SqlType, state? : Int = 2) -> SqlError {
+pub fn overflow_expression(to : SqlType, state~ : Int32 = 2) -> SqlError {
   sql_error(
     8115,
     "Arithmetic overflow error converting expression to data type \{to.message_name()}.",
@@ -314,7 +318,7 @@ pub fn overflow_expression(to : SqlType, state? : Int = 2) -> SqlError {
 
 ///|
 /// 8115 "Arithmetic overflow error converting <source> to data type X."
-fn overflow_from(from : SqlType, to : SqlType, state? : Int = 1) -> SqlError {
+fn overflow_from(from : SqlType, to : SqlType, state~ : Int32 = 1) -> SqlError {
   sql_error(
     8115,
     "Arithmetic overflow error converting \{source_name(from)} to data type \{to.message_name()}.",
@@ -360,7 +364,7 @@ pub fn parse_int_text(text : String) -> @bigint.BigInt? {
   if start == n {
     return Some(@bigint.BigInt::from_int(0))
   }
-  let v = @bigint.BigInt::from_string(s.unsafe_substring(start~, end=n))
+  let v = try! @string.parse_bigint(s.unsafe_substring(start~, end=n))
   Some(if negative { -v } else { v })
 }
 

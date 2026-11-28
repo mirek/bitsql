@@ -10,7 +10,7 @@ fn rowversion_bytes(v : Int64) -> Bytes {
 }
 
 ///|
-fn table_target(scope : Int, t : @store.Table, qualifier : String) -> Target {
+fn table_target(scope : Int32, t : @store.Table, qualifier : String) -> Target {
   {
     scope,
     table: t,
@@ -168,7 +168,7 @@ fn dml_source(
 fn output_extra(
   src : @bind.DmlSource,
   from : Array[@ast.TableRef],
-) -> (Array[@bind.ColumnRef], Array[Int]) {
+) -> (Array[@bind.ColumnRef], Array[Int32]) {
   let cols = []
   let idx = []
   if from.is_empty() {
@@ -212,7 +212,7 @@ fn Session::dml_top(self : Session, top : @ast.Top?) -> @ir.Expr? raise {
 fn Session::dml_scan(
   self : Session,
   src : @bind.DmlSource,
-  n : Int,
+  n : Int32,
   where_ : @ir.Expr?,
   top : @ir.Expr?,
 ) -> (Array[(Int64, Array[@types.Value], Array[@types.Value])], Error?) raise {
@@ -250,7 +250,7 @@ fn Session::dml_scan(
   // frame's array, and callbacks still resolve live session state.
   let ctx = self.ctx()
   let out = []
-  let at : Map[Int64, Int] = Map([])
+  let at : Map[Int64, Int32] = Map([])
   for r in rows {
     match where_ {
       Some(w) => {
@@ -328,7 +328,7 @@ fn apply_images(
   target : Target,
   db : @store.Db,
   images : Array[(Int64, Array[@types.Value], Array[@types.Value])],
-  deleted? : Array[Int64] = [],
+  deleted~ : Array[Int64] = [],
 ) -> @store.Db raise {
   let t = target.table
   let keep = images.map(im => @store.same_index_entries(t, im.1, im.2))
@@ -362,7 +362,7 @@ fn unique_failure(
   target : Target,
   db : @store.Db,
   images : Array[(Int64, Array[@types.Value], Array[@types.Value])],
-) -> (Int, Error)? {
+) -> (Int32, Error)? {
   let t = target.table
   let mut d = db
   for im in images {
@@ -708,12 +708,12 @@ fn Session::update_row(
   target : Target,
   view : ViewTarget?,
   src : @bind.DmlSource,
-  sets : Array[(Int, @ast.AssignOp, @ir.Expr?)],
+  sets : Array[(Int32, @ast.AssignOp, @ir.Expr?)],
   old : Array[@types.Value],
   full : Array[@types.Value],
   row : Array[@types.Value],
   check : Bool,
-  touched : Array[Int],
+  touched : Array[Int32],
 ) -> Unit raise {
   let t = target.table
   let ctx = self.ctx().with_row(full)
@@ -763,7 +763,7 @@ fn Session::update_output_row(
   self : Session,
   view : ViewTarget?,
   src : @bind.DmlSource,
-  extra_idx : Array[Int],
+  extra_idx : Array[Int32],
   old : Array[@types.Value],
   full : Array[@types.Value],
   row : Array[@types.Value],
@@ -936,7 +936,7 @@ fn Session::exec_insert(self : Session, ins : @ast.Insert) -> Unit raise {
   let identity_insert = self.identity_insert == Some(t.id)
   let outputs = self.bind_output(ins.output, target, view, false, true, [])
   // target columns
-  let cols : Array[Int] = match view {
+  let cols : Array[Int32] = match view {
     Some(v) => {
       let names = if ins.columns.is_empty() {
         v.result.map(c => c.name.to_lower())
@@ -1099,7 +1099,7 @@ fn Session::exec_insert(self : Session, ins : @ast.Insert) -> Unit raise {
         }
       }
       // a column given only untyped NULLs takes any type
-      let all_null = (j : Int) => {
+      let all_null = (j : Int32) => {
         bound
         .iter()
         .all(r => {
@@ -1418,7 +1418,7 @@ fn Session::exec_insert(self : Session, ins : @ast.Insert) -> Unit raise {
 /// Columns an UPDATE changes: its SET columns plus the computed columns
 /// over them (a CHECK on a computed column is checked when a column it
 /// uses is set, captured: ck_t over `s AS a + b`).
-fn touched_columns(t : @store.Table, set : Array[Int]) -> Array[Int] {
+fn touched_columns(t : @store.Table, set : Array[Int32]) -> Array[Int32] {
   let out = set.copy()
   for i, c in t.columns {
     match c.computed {
@@ -1437,7 +1437,7 @@ fn touched_columns(t : @store.Table, set : Array[Int]) -> Array[Int] {
 /// increment's direction.
 fn Session::bump_identity(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   v : Int64,
 ) -> Unit {

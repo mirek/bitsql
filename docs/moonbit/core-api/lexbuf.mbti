@@ -6,23 +6,51 @@ package "moonbitlang/core/lexbuf"
 // Errors
 
 // Types and methods
-pub struct AsyncLexbuf {
-  // private fields
-}
-pub fn AsyncLexbuf::from_fn(async () -> String?) -> Self
+type AsyncBytesLexbuf
+#alias(from_fn)
+pub fn AsyncBytesLexbuf::AsyncBytesLexbuf(async () -> Bytes?) -> Self
 
-pub struct Lexbuf {
-  // private fields
+type AsyncLexbuf
+#alias(from_fn)
+pub fn AsyncLexbuf::AsyncLexbuf(async () -> String?) -> Self
+pub async fn AsyncLexbuf::read_line(Self) -> StringView?
+
+type BytesLexbuf
+#alias(from_fn)
+pub fn BytesLexbuf::BytesLexbuf(() -> Bytes?) -> Self
+
+pub struct BytesScanner {
+  data : BytesView
+  mut cursor : Int32
 }
-pub fn Lexbuf::from_fn(() -> String?) -> Self
+pub fn BytesScanner::BytesScanner(BytesView, cursor? : Int32) -> Self
+pub impl BytesScannable for BytesScanner
+
+type Lexbuf
+#alias(from_fn)
+pub fn Lexbuf::Lexbuf(() -> String?) -> Self
 #deprecated
 pub fn Lexbuf::from_string(String) -> Self
+pub fn Lexbuf::read_line(Self) -> StringView?
 
-pub(all) struct StringScanner {
+pub struct StringScanner {
   data : StringView
-  mut cursor : Int
+  mut cursor : Int32
 }
+pub fn StringScanner::StringScanner(StringView, cursor? : Int32) -> Self
+pub impl Scannable for StringScanner
 
 // Type aliases
 
 // Traits
+pub(open) trait BytesScannable {
+  fn scan_input(Self) -> BytesView
+  fn scan_cursor(Self) -> Int32
+  fn set_scan_cursor(Self, Int32) -> Unit
+}
+
+pub(open) trait Scannable {
+  fn scan_input(Self) -> StringView
+  fn scan_cursor(Self) -> Int32
+  fn set_scan_cursor(Self, Int32) -> Unit
+}

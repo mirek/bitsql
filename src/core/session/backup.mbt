@@ -13,17 +13,17 @@
 /// Pages SQL Server reports for a fresh, empty database's data and log
 /// files (captured on 17.0.5005: "Processed 360 pages … file 'x'", 2 for
 /// 'x_log'). bitsql has no pages; every backup reports these.
-const BACKUP_DATA_PAGES : Int = 360
+const BACKUP_DATA_PAGES : Int32 = 360
 
 ///|
-const BACKUP_LOG_PAGES : Int = 2
+const BACKUP_LOG_PAGES : Int32 = 2
 
 ///|
 /// One backup set: header facts and the database it holds.
 priv struct BackupSet {
-  backup_set_id : Int
-  media_set_id : Int
-  position : Int
+  backup_set_id : Int32
+  media_set_id : Int32
+  position : Int32
   name : String?
   description : String?
   database : String
@@ -42,14 +42,14 @@ priv struct BackupSet {
   // payload (cleared in the msdb history copy)
   db : @store.Db
   procs : Array[Proc]
-  idents : Array[(Int, Int64)]
-  seqs : Array[(Int, SeqState)]
+  idents : Array[(Int32, Int64)]
+  seqs : Array[(Int32, SeqState)]
 }
 
 ///|
 /// A backup file: its media set and the sets in position order.
 priv struct BackupMedia {
-  media_set_id : Int
+  media_set_id : Int32
   media_guid : Bytes
   family_guid : Bytes
   /// The path as first written (msdb backupmediafamily).
@@ -63,11 +63,11 @@ priv struct BackupMedia {
 ///|
 /// One msdb restorehistory row (plus its restorefile rows).
 priv struct RestoreRecord {
-  id : Int
+  id : Int32
   date : Int64
   database : String
   user : String
-  backup_set_id : Int
+  backup_set_id : Int32
   replace : Bool
   files : Array[String]
 }
@@ -81,9 +81,9 @@ priv struct BackupStore {
   /// msdb.dbo.backupmediaset / backupmediafamily rows by media set.
   media_history : Array[BackupMedia]
   restores : Array[RestoreRecord]
-  mut next_set_id : Int
-  mut next_media_id : Int
-  mut next_restore_id : Int
+  mut next_set_id : Int32
+  mut next_media_id : Int32
+  mut next_restore_id : Int32
   mut next_lsn : Int64
 }
 
@@ -151,7 +151,7 @@ fn Server::db_files(self : Server, name : String) -> Array[(String, String)] {
 
 ///|
 /// The object id after `prefix` in a "database:id" key.
-fn key_id(k : String, prefix : String) -> Int? {
+fn key_id(k : String, prefix : String) -> Int32? {
   guard k.has_prefix(prefix) else { return None }
   let mut n = 0
   let mut neg = false
@@ -228,7 +228,7 @@ fn Session::backup_int(
   self : Session,
   e : @ast.Expr,
   what : String,
-) -> Int raise {
+) -> Int32 raise {
   match self.eval(e) {
     (TinyInt(n) | SmallInt(n) | Int(n), _) => n
     (BigInt(n), _) if n >= 0L && n <= 2147483647L => n.to_int()
@@ -259,7 +259,7 @@ fn Session::backup_device(
 /// statement. SQL Server reports the percentages it actually reached
 /// (STATS=10 printed 11, 20, 32, …); bitsql prints exact multiples of n
 /// and 100 (decisions.md).
-fn Session::backup_stats(self : Session, step : Int?, cmd : Int) -> Unit {
+fn Session::backup_stats(self : Session, step : Int32?, cmd : Int32) -> Unit {
   guard step is Some(n) && n > 0 else { return }
   let mut p = n
   let mut last = 0
@@ -278,7 +278,7 @@ fn Session::backup_stats(self : Session, step : Int?, cmd : Int) -> Unit {
 ///|
 /// "… in 0.001 seconds (x MB/sec)." for `pages` pages (bitsql's backups
 /// take no measurable time; the rate follows from the page count).
-fn backup_rate_text(pages : Int) -> String {
+fn backup_rate_text(pages : Int32) -> String {
   // pages * 8192 bytes / 2^20 / 0.001 s = pages * 7.8125 MB/s
   let milli = pages.to_int64() * 15625L / 2L
   let frac = (milli % 1000L).to_string()
@@ -296,8 +296,8 @@ fn Session::backup_report(
   what : String,
   database : String,
   files : Array[(String, String)],
-  position : Int,
-  cmd : Int,
+  position : Int32,
+  cmd : Int32,
   restore : Bool,
 ) -> Unit {
   let pages = [BACKUP_DATA_PAGES, BACKUP_LOG_PAGES]
@@ -637,7 +637,7 @@ fn Session::exec_restore(
       ),
     ])
   }
-  let pick = (n : Int) => if n >= 1 { media.sets.get(n - 1) } else { None }
+  let pick = (n : Int32) => if n >= 1 { media.sets.get(n - 1) } else { None }
   match kind {
     "HEADERONLY" => {
       let sets = match file {
@@ -711,7 +711,7 @@ fn Session::restore_database(
   set : BackupSet,
   replace : Bool,
   moves : Array[(String, String)],
-  stats : Int?,
+  stats : Int32?,
   path : String,
 ) -> Unit raise {
   let what = "RESTORE DATABASE"
@@ -932,7 +932,7 @@ fn backup_size(set : BackupSet) -> Int64 {
 ///|
 /// Flags of a backup set: 512, +16 with CHECKSUM, +1024 COPY_ONLY
 /// (captured: 512, 528, 1536, 1552).
-fn backup_flags(set : BackupSet) -> Int {
+fn backup_flags(set : BackupSet) -> Int32 {
   512 +
   (if set.checksum { 16 } else { 0 }) +
   (if set.copy_only { 1024 } else { 0 })

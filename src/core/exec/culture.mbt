@@ -16,28 +16,28 @@ priv struct CultureData {
   name : String
   n_dec : String
   n_group : String
-  n_sizes : Array[Int]
+  n_sizes : Array[Int32]
   /// negative number pattern, '#' = the number
   n_neg : String
-  n_digits : Int
+  n_digits : Int32
   c_symbol : String
   c_dec : String
   c_group : String
-  c_sizes : Array[Int]
+  c_sizes : Array[Int32]
   c_pos : String
   c_neg : String
-  c_digits : Int
+  c_digits : Int32
   p_dec : String
   p_group : String
-  p_sizes : Array[Int]
+  p_sizes : Array[Int32]
   p_pos : String
   p_neg : String
-  p_digits : Int
+  p_digits : Int32
   neg_sign : String
   percent : String
   permille : String
   /// 0 Gregorian, 1 Thai Buddhist (year + 543), 2 Hijri (not emulated)
-  calendar : Int
+  calendar : Int32
   months : Array[String]
   months_abbr : Array[String]
   months_gen : Array[String]
@@ -72,7 +72,7 @@ fn culture_of_json(item : Json) -> CultureData {
     s
   }
 
-  fn int(o : Map[String, Json], key : String) -> Int {
+  fn int(o : Map[String, Json], key : String) -> Int32 {
     guard o.get(key) is Some(Number(n, ..)) else {
       abort("culture_json: \{key}")
     }
@@ -84,7 +84,7 @@ fn culture_of_json(item : Json) -> CultureData {
     a
   }
 
-  fn ints(o : Map[String, Json], key : String) -> Array[Int] {
+  fn ints(o : Map[String, Json], key : String) -> Array[Int32] {
     list(o, key).map(v => {
       if v is Number(n, ..) {
         n.to_int()
@@ -167,17 +167,17 @@ priv enum CultureLookup {
 }
 
 ///|
-fn is_ascii_letter(c : Int) -> Bool {
+fn is_ascii_letter(c : Int32) -> Bool {
   (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A)
 }
 
 ///|
-fn is_ascii_alnum(c : Int) -> Bool {
+fn is_ascii_alnum(c : Int32) -> Bool {
   is_ascii_letter(c) || (c >= 0x30 && c <= 0x39)
 }
 
 ///|
-fn all_units(s : String, f : (Int) -> Bool) -> Bool {
+fn all_units(s : String, f : (Int32) -> Bool) -> Bool {
   for i in 0..<s.length() {
     if !f(s.code_unit_at(i).to_int()) {
       return false
@@ -320,7 +320,7 @@ fn culture_not_supported(name : String) -> @types.SqlError {
 fn resolve_culture(
   name : String,
   feature : String,
-  number~ : Int,
+  number~ : Int32,
 ) -> CultureData raise @types.SqlError {
   match find_culture(name) {
     Found(c) => c
@@ -335,7 +335,7 @@ fn resolve_culture(
 fn session_culture(
   ctx : Ctx,
   feature : String,
-  number~ : Int,
+  number~ : Int32,
 ) -> CultureData raise @types.SqlError {
   let lang = match global(ctx, Language) {
     String(s) => s

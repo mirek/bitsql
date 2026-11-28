@@ -1,15 +1,18 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Generate seed selection assertions from captured build_parameters.
 //
 //   moon run scripts/gen-vector-seed-tests.mbtx
 //
 // Writes src/core/store/vector_seed_test.mbt; run `moon fmt` afterwards.
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
-}
 
 ///|
 const CORPUS = "harness/corpus/sql2025"
@@ -91,7 +94,7 @@ fn key(j : Json, name : String) -> Json raise {
 }
 
 ///|
-fn idx(j : Json, i : Int) -> Json raise {
+fn idx(j : Json, i : Int32) -> Json raise {
   guard j is Array(items) && items.get(i) is Some(v) else {
     fail("missing index \{i}")
   }
@@ -111,7 +114,7 @@ fn str(j : Json) -> String raise {
 }
 
 ///|
-fn rows(step : Json, set : Int) -> Array[Json] raise {
+fn rows(step : Json, set : Int32) -> Array[Json] raise {
   arr(key(idx(key(step, "sets"), set), "rows"))
 }
 

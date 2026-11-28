@@ -14,7 +14,7 @@
 // different kinds in one column use the general comparison instead.
 
 ///|
-fn push_int64(out : Array[Int], x : Int64) -> Unit {
+fn push_int64(out : Array[Int32], x : Int64) -> Unit {
   out.push((x >> 32).to_int())
   // low half as unsigned, shifted into Int order
   out.push(((x & 0xFFFFFFFFL) - 0x80000000L).to_int())
@@ -26,9 +26,9 @@ fn push_int64(out : Array[Int], x : Int64) -> Unit {
 fn normalized_keys(
   values : Array[Array[@types.Value]],
   keys : Array[@ir.SortKey],
-  prefix? : (Int, Array[Int])? = None,
-  columns? : Array[Int]? = None,
-) -> Array[Array[Int]]? {
+  prefix~ : (Int32, Array[Int32])? = None,
+  columns~ : Array[Int32]? = None,
+) -> Array[Array[Int32]]? {
   let ansi = keys.map(ansi_key)
   let prefix_columns = match prefix {
     Some((n, _)) => n
@@ -50,7 +50,7 @@ fn normalized_keys(
   let kinds = Array::make(keys.length(), 0)
   let out = []
   for at, row in values {
-    let buf : Array[Int] = Array(capacity=keys.length() * 4)
+    let buf : Array[Int32] = Array(capacity=keys.length() * 4)
     let mut prefix_end = 0
     let width = match columns {
       Some(cs) => cs.length()
@@ -134,7 +134,11 @@ fn normalized_keys(
 }
 
 ///|
-fn compare_normalized(a : Array[Int], b : Array[Int], start? : Int = 0) -> Int {
+fn compare_normalized(
+  a : Array[Int32],
+  b : Array[Int32],
+  start~ : Int32 = 0,
+) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in start..<n {
     let x = a[i]
@@ -152,7 +156,7 @@ fn compare_normalized(a : Array[Int], b : Array[Int], start? : Int = 0) -> Int {
 fn sort_order(
   values : Array[Array[@types.Value]],
   keys : Array[@ir.SortKey],
-) -> Array[Int]? {
+) -> Array[Int32]? {
   guard normalized_keys(values, keys) is Some(ks) else { return None }
   let order = Array::makei(values.length(), i => i)
   let prefix = normalized_common_prefix(ks)
@@ -163,7 +167,7 @@ fn sort_order(
 ///|
 /// Every key shares these leading elements, so omitting them from comparisons
 /// preserves the exact lexicographic order, including variable lengths/ties.
-fn normalized_common_prefix(keys : Array[Array[Int]]) -> Int {
+fn normalized_common_prefix(keys : Array[Array[Int32]]) -> Int32 {
   guard !keys.is_empty() else { return 0 }
   let first = keys[0]
   let mut n = first.length()

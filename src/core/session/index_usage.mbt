@@ -3,16 +3,16 @@
 priv struct IndexUsage {
   counts : Array[Int64]
   times : Array[Int64?]
-  seen : Array[(Int, Int64)]
+  seen : Array[(Int32, Int64)]
 }
 
 ///|
 fn Session::index_access(
   self : Session,
-  scope : Int,
-  id : Int,
-  index : Int,
-  kind : Int,
+  scope : Int32,
+  id : Int32,
+  index : Int32,
+  kind : Int32,
 ) -> Unit {
   if scope is (1 | 2 | 3) {
     return
@@ -42,7 +42,7 @@ fn Session::index_access(
 ///|
 fn Session::index_updates(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
 ) -> Unit {
   if !t.indexes.any(ix => ix.clustered) {

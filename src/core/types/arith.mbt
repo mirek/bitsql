@@ -351,7 +351,7 @@ pub fn negate(v : Value, t : SqlType) -> Value raise SqlError {
 }
 
 ///|
-fn string_arith_limit(rt : SqlType) -> Int? {
+fn string_arith_limit(rt : SqlType) -> Int32? {
   match rt {
     VarChar(Some(n), _) | NVarChar(Some(n), _) | Char(n, _) | NChar(n, _) =>
       Some(n)
@@ -365,7 +365,7 @@ fn string_arith(
   b : Value,
   unicode : Bool,
   collation : Collation,
-  limit : Int?,
+  limit : Int32?,
 ) -> Value raise SqlError {
   match (a, b) {
     (String(x), String(y)) => {

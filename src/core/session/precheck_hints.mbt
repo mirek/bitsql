@@ -14,7 +14,7 @@
 fn Session::precheck_hints(
   self : Session,
   stmts : Array[@ast.Stmt],
-) -> Result[Array[(String, Int)], Array[(@types.SqlError, Int)]] {
+) -> Result[Array[(String, Int32)], Array[(@types.SqlError, Int32)]] {
   let warnings = []
   for phase in 1..<=2 {
     let c : HintCheck = {
@@ -37,15 +37,15 @@ fn Session::precheck_hints(
 ///|
 priv struct HintCheck {
   session : Session
-  phase : Int
-  mut failure : (@types.SqlError, Int)?
+  phase : Int32
+  mut failure : (@types.SqlError, Int32)?
   /// errors sent before `failure` (207s before 215)
-  before : Array[(@types.SqlError, Int)]
-  warnings : Array[(String, Int)]
+  before : Array[(@types.SqlError, Int32)]
+  warnings : Array[(String, Int32)]
 }
 
 ///|
-fn HintCheck::fail(self : HintCheck, e : @types.SqlError, line : Int) -> Unit {
+fn HintCheck::fail(self : HintCheck, e : @types.SqlError, line : Int32) -> Unit {
   if self.failure is None {
     self.failure = Some((e, line))
   }
@@ -95,7 +95,7 @@ fn HintCheck::stmt(self : HintCheck, s : @ast.Stmt) -> Unit {
 }
 
 ///|
-fn HintCheck::query(self : HintCheck, q : @ast.Query, line : Int) -> Unit {
+fn HintCheck::query(self : HintCheck, q : @ast.Query, line : Int32) -> Unit {
   for c in q.ctes {
     self.query(c.query, line)
   }
@@ -106,7 +106,7 @@ fn HintCheck::query(self : HintCheck, q : @ast.Query, line : Int) -> Unit {
 fn HintCheck::body(
   self : HintCheck,
   b : @ast.QueryBody,
-  line : Int,
+  line : Int32,
   ctes : Array[String],
 ) -> Unit {
   match b {
@@ -131,7 +131,7 @@ fn HintCheck::body(
 }
 
 ///|
-fn HintCheck::expr(self : HintCheck, e : @ast.Expr, line : Int) -> Unit {
+fn HintCheck::expr(self : HintCheck, e : @ast.Expr, line : Int32) -> Unit {
   walk_expr(e, x => {
     match x.kind {
       Subquery(q) | Exists(q) | InQuery(_, q, ..) => self.query(q, line)
@@ -147,8 +147,8 @@ fn HintCheck::from_list(
   self : HintCheck,
   from : Array[@ast.TableRef],
   where_ : @ast.Expr?,
-  line : Int,
-  ctes? : Array[String] = [],
+  line : Int32,
+  ctes~ : Array[String] = [],
 ) -> Unit {
   let preds : Array[@ast.Expr] = []
   if where_ is Some(w) {
@@ -198,7 +198,7 @@ fn HintCheck::legacy_hints(
   self : HintCheck,
   name : @ast.ObjectName,
   args : Array[@ast.Expr],
-  line : Int,
+  line : Int32,
 ) -> Unit {
   if self.failure is Some(_) {
     return
@@ -302,7 +302,7 @@ fn HintCheck::table_hints(
   alias_ : @ast.Ident?,
   hints : Array[@ast.TableHint],
   preds : Array[@ast.Expr],
-  line : Int,
+  line : Int32,
   is_cte : Bool,
 ) -> Unit {
   if self.failure is Some(_) {
@@ -407,7 +407,7 @@ fn HintCheck::table_hints(
   let is_view = table is None &&
     self.session.find_module(name) is Some(m) &&
     m.kind is View
-  let plan_error = (state : Int) => {
+  let plan_error = (state : Int32) => {
     self.fail(
       @types.sql_error(
         8622,
@@ -602,7 +602,7 @@ fn HintCheck::table_hints(
 fn HintCheck::disabled_target(
   self : HintCheck,
   target : @ast.TableRef,
-  line : Int,
+  line : Int32,
 ) -> Unit {
   if self.phase == 2 &&
     target.kind is Table(name, ..) &&

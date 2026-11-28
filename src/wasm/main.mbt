@@ -15,23 +15,24 @@
 let engine : Ref[@engine.Engine?] = Ref(None)
 
 ///|
-extern "wasm" fn load8(addr : Int) -> Int =
+extern "wasm" fn load8(addr : Int32) -> Int32 =
   #|(func (param i32) (result i32) (i32.load8_u (local.get 0)))
 
 ///|
-extern "wasm" fn store8(addr : Int, value : Int) =
+extern "wasm" fn store8(addr : Int32, value : Int32) =
   #|(func (param i32) (param i32) (i32.store8 (local.get 0) (local.get 1)))
 
 ///|
-extern "wasm" fn memory_pages() -> Int =
+extern "wasm" fn memory_pages() -> Int32 =
   #|(func (result i32) (memory.size))
 
 ///|
-extern "wasm" fn memory_grow(pages : Int) -> Int =
+extern "wasm" fn memory_grow(pages : Int32) -> Int32 =
   #|(func (param i32) (result i32) (memory.grow (local.get 0)))
 
 ///|
-pub fn reserve(n : Int) -> Unit {
+#export_name("reserve")
+pub fn reserve(n : Int32) -> Unit {
   let pages = (n + 65535) / 65536
   let have = memory_pages()
   if pages > have && memory_grow(pages - have) < 0 {
@@ -40,12 +41,12 @@ pub fn reserve(n : Int) -> Unit {
 }
 
 ///|
-fn input(n : Int) -> Bytes {
+fn input(n : Int32) -> Bytes {
   Bytes::makei(n, i => load8(i).to_byte())
 }
 
 ///|
-fn output(b : Bytes) -> Int {
+fn output(b : Bytes) -> Int32 {
   reserve(b.length())
   for i, byte in b {
     store8(i, byte.to_int())
@@ -57,7 +58,8 @@ fn output(b : Bytes) -> Int {
 /// Config: seed i64, max_request_work i64 (negative: the default), flags u8 (1 auto-create
 /// databases, 2 TLS), u32 database count, then each name as u32 length +
 /// UTF-8.
-pub fn create(n : Int) -> Unit {
+#export_name("create")
+pub fn create(n : Int32) -> Unit {
   let r = @tds.Reader::new(input(n))
   let config = (fn() raise @tds.TdsError {
     let seed = r.u64le().reinterpret_as_int64()
@@ -88,7 +90,8 @@ pub fn create(n : Int) -> Unit {
 }
 
 ///|
-pub fn handle(n : Int) -> Int {
+#export_name("handle")
+pub fn handle(n : Int32) -> Int32 {
   guard engine.val is Some(e) else { abort("bitsql: create() first") }
   let event = @engine.decode_event(@tds.Reader::new(input(n))) catch {
     _ => abort("bitsql: bad event")
@@ -101,12 +104,14 @@ pub fn handle(n : Int) -> Int {
 }
 
 ///|
-pub fn version() -> Int {
+#export_name("version")
+pub fn version() -> Int32 {
   output(@utf8.encode(@engine.version()))
 }
 
 ///|
-pub fn tls_identity() -> Int {
+#export_name("tls_identity")
+pub fn tls_identity() -> Int32 {
   let w = @tds.Writer::new()
   string(w, @tlscert.builtin_private_key)
   string(w, @tlscert.builtin_certificate)

@@ -56,7 +56,7 @@ fn[K, V] merge3(
   base : PMap[K, V],
   mine : PMap[K, V],
   onto : PMap[K, V],
-  same? : (V?, V?) -> Bool = same_opt,
+  same~ : (V?, V?) -> Bool = same_opt,
 ) -> PMap[K, V]? {
   let mut out = onto
   for ch in base.changes(mine) {

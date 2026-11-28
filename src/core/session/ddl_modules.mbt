@@ -6,7 +6,7 @@
 /// sys.sql_modules.definition: the whole batch text, with ALTER rewritten to
 /// CREATE and `CREATE OR ALTER` to `CREATE` (captured: `CREATE OR ALTER
 /// PROCEDURE` is stored as `CREATE   PROCEDURE`).
-fn Session::module_definition(self : Session, start : Int) -> String {
+fn Session::module_definition(self : Session, start : Int32) -> String {
   let text = self.text
   if start < 0 || start >= text.length() {
     return text
@@ -52,15 +52,15 @@ fn Session::define_module(
   mode : @ast.CreateMode,
   name : @ast.ObjectName,
   kind : @store.ObjectKind,
-  cmd : Int,
-  start : Int,
-  parent? : Int? = None,
-  instead_of? : Bool = false,
-  columns? : Array[@store.Column] = [],
-  schema_bound? : Bool = false,
-  check_option? : Bool = false,
-  returns? : @types.SqlType? = None,
-  done? : Bool = true,
+  cmd : Int32,
+  start : Int32,
+  parent~ : Int32? = None,
+  instead_of~ : Bool = false,
+  columns~ : Array[@store.Column] = [],
+  schema_bound~ : Bool = false,
+  check_option~ : Bool = false,
+  returns~ : @types.SqlType? = None,
+  done~ : Bool = true,
 ) -> @store.Module raise {
   let (schema, base) = split_name(name)
   let db = self.db_of(0)
@@ -226,7 +226,7 @@ fn Session::view_columns(
 fn Session::exec_create_view(
   self : Session,
   cv : @ast.CreateView,
-  start : Int,
+  start : Int32,
 ) -> Unit raise {
   let columns = self.view_columns(cv)
   ignore(
@@ -247,7 +247,7 @@ fn Session::exec_create_view(
 fn Session::exec_create_procedure(
   self : Session,
   p : @ast.CreateProcedure,
-  start : Int,
+  start : Int32,
 ) -> Unit raise {
   self.check_module_params(p.params, p.body)
   // compiled at CREATE (captured: gaps-procedures #133-#136)
@@ -283,7 +283,7 @@ fn Session::exec_create_procedure(
 fn Session::exec_create_function(
   self : Session,
   f : @ast.CreateFunction,
-  start : Int,
+  start : Int32,
 ) -> Unit raise {
   self.check_module_params(
     f.params,
@@ -344,7 +344,7 @@ fn Session::exec_create_function(
 fn Session::exec_create_trigger(
   self : Session,
   tr : @ast.CreateTrigger,
-  start : Int,
+  start : Int32,
 ) -> Unit raise {
   let t = match self.find_table(tr.table) {
     Some((0, t)) => t

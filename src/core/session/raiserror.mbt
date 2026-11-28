@@ -4,7 +4,7 @@
 pub fn format_raiserror(
   fmt : String,
   args : Array[@types.Value],
-  types? : Array[@types.SqlType?] = [],
+  types~ : Array[@types.SqlType?] = [],
 ) -> String raise @types.SqlError {
   let out = StringBuilder()
   let mut ai = 0
@@ -14,7 +14,7 @@ pub fn format_raiserror(
   // captured/raiserror-format-types/-extra): None marks an untyped NULL literal.
   // Without `types` (tests), nothing is checked.
   let checked = !types.is_empty()
-  let mismatch = (k : Int) => {
+  let mismatch = (k : Int32) => {
     @types.sql_error(
       2786,
       "The data type of substitution parameter \{k + 1} does not match the expected type of the format specification.",
@@ -25,7 +25,7 @@ pub fn format_raiserror(
     ai += 1
     v
   }
-  let type_at = (k : Int) => if k < types.length() { types[k] } else { None }
+  let type_at = (k : Int32) => if k < types.length() { types[k] } else { None }
   // `*` width/precision: a non-NULL tinyint/smallint/int
   let next_star = () => {
     let k = ai

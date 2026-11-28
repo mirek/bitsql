@@ -11,20 +11,23 @@ fn new_session() -> @session.Session {
 }
 
 ///|
+#export_name("reset")
 pub fn reset() -> Unit {
   current.val = new_session()
 }
 
 ///|
+#derive(ToJson)
 struct ResultSet {
   columns : Array[String]
   types : Array[String]
   rows : Array[Array[Json]]
-} derive(ToJson)
+}
 
 ///|
 /// A display adapter over the real session executor, with no SQL semantics of
 /// its own. Strings retain exact bigint/decimal values across the JS boundary.
+#export_name("execute")
 pub fn execute(sql : String, now : Double) -> String {
   let session = current.val
   let items : Array[@reply.Item] = session.run_batch(
@@ -53,10 +56,10 @@ pub fn execute(sql : String, now : Double) -> String {
         }
       Message(m) =>
         messages.push({
-          "number": m.number.to_json(),
-          "severity": m.class.to_json(),
-          "line": m.line.to_json(),
-          "text": m.message.to_json(),
+          "number": @stdjson.to_json(m.number),
+          "severity": @stdjson.to_json(m.class),
+          "line": @stdjson.to_json(m.line),
+          "text": @stdjson.to_json(m.message),
         })
       StatementDone(count=Some(n), ..)
       | InProcDone(count=Some(n), ..)
@@ -71,10 +74,10 @@ pub fn execute(sql : String, now : Double) -> String {
     reset()
   }
   let result : Json = {
-    "sets": sets.to_json(),
-    "messages": messages.to_json(),
-    "counts": counts.to_json(),
-    "interrupted": interrupted.to_json(),
+    "sets": @stdjson.to_json(sets),
+    "messages": @stdjson.to_json(messages),
+    "counts": @stdjson.to_json(counts),
+    "interrupted": @stdjson.to_json(interrupted),
   }
   result.stringify()
 }
@@ -101,7 +104,7 @@ fn display_cell(ti : @tds.TypeInfo, value : @tds.WireValue) -> Json {
       let text = @types.render(v, ty, style) catch {
         _ => "Display unavailable: " + @debug.to_string(value)
       }
-      text.to_json()
+      @stdjson.to_json(text)
     }
   }
 }

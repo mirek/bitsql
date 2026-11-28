@@ -4,7 +4,7 @@
 pub fn contains_values(
   doc : String,
   path : String,
-  ordered? : Bool = false,
+  ordered~ : Bool = false,
 ) -> Array[OpenJsonRow]? raise JsonError {
   let p = parse_path(path, native=true)
   let scanner = root_scanner(doc, 1, false)
@@ -67,7 +67,7 @@ pub fn contains_values(
         }
       }
       let mut matched = false
-      let positions : Array[Int] = []
+      let positions : Array[Int32] = []
       if ordered && step is Elements(ranges) {
         for r in ranges {
           let count = children.length().to_int64()

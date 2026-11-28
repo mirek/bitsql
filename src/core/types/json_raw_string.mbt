@@ -2,7 +2,7 @@
 /// Native scalar decoding truncates an incomplete final scalar. An invalid
 /// byte run fails unless a subsequent complete scalar restores conversion.
 /// The returned offset excludes an incomplete tail; None is error 9833.
-fn json_raw_prefix(bytes : Bytes) -> Int? {
+fn json_raw_prefix(bytes : Bytes) -> Int32? {
   let mut at = 0
   let mut invalid = false
   while at < bytes.length() {

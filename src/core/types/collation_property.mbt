@@ -1,10 +1,10 @@
 ///|
-let collation_property_rows : Ref[Array[(String, Int, Int, Int, Int)]?] = Ref(
+let collation_property_rows : Ref[Array[(String, Int32, Int32, Int32, Int32)]?] = Ref(
   None,
 )
 
 ///|
-fn collation_property_data() -> Array[(String, Int, Int, Int, Int)] {
+fn collation_property_data() -> Array[(String, Int32, Int32, Int32, Int32)] {
   if collation_property_rows.val is Some(rows) {
     return rows
   }
@@ -28,7 +28,7 @@ fn collation_property_data() -> Array[(String, Int, Int, Int, Int)] {
 ///|
 /// Metadata is available for every captured server collation, independently
 /// of whether its comparison rules are implemented.
-pub fn collation_properties(name : String) -> (Int, Int, Int, Int)? {
+pub fn collation_properties(name : String) -> (Int32, Int32, Int32, Int32)? {
   let key = name.trim_end(chars=" ").to_owned().to_upper()
   let data = collation_property_data()
   let mut lo = 0

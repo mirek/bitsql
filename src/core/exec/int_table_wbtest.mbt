@@ -1,7 +1,7 @@
 ///|
 test "IntTable agrees with Map over inserts, overwrites and growth" {
   let t = IntTable::new(0)
-  let m : Map[Int64, Int] = Map([])
+  let m : Map[Int64, Int32] = Map([])
   let mut x = 12345L
   for i in 0..<20000 {
     // LCG keys: repeats, negatives and extremes

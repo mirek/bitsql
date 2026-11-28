@@ -5,7 +5,7 @@
 // whitespace survives a re-parse).
 
 ///|
-fn hex2(c : Int) -> String {
+fn hex2(c : Int32) -> String {
   let digits = "0123456789ABCDEF"
   let sb = StringBuilder()
   let h = c.to_string(radix=16).to_upper()

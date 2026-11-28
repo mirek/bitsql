@@ -94,11 +94,11 @@ async fn main {
     Some(path) => CustomPemFile(path)
     None => SystemRoot
   }
-  let http_tasks : Map[Int, @async.Task[Unit]] = Map([])
+  let http_tasks : Map[Int32, @async.Task[Unit]] = Map([])
   let queue : @aqueue.Queue[@engine.Input] = @aqueue.Queue(kind=Unbounded)
-  let conns : Map[Int, Conn] = Map([])
+  let conns : Map[Int32, Conn] = Map([])
   // pending timers: id → generation (a re-set or cancel invalidates it)
-  let timers : Map[Int, Int] = Map([])
+  let timers : Map[Int32, Int32] = Map([])
   let mut timer_gen = 0
   // Waking a sleeping thread from an idle core costs tens of µs per
   // request; a client's next request usually follows within that window.

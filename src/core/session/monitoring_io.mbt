@@ -11,8 +11,8 @@ fn Session::charge_reads(self : Session, pages : Int64) -> Unit {
 ///|
 fn Session::read_pages(
   self : Session,
-  scope : Int,
-  id : Int,
+  scope : Int32,
+  id : Int32,
   rows : Array[(Int64, Array[@types.Value])],
 ) -> Int64 {
   if !self.server.monitoring || rows.is_empty() {

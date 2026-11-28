@@ -11,7 +11,7 @@
 
 ///|
 /// Unicode code points of bytes 0x80..0x9F (0 = maps to the same value).
-let cp1252_high : FixedArray[Int] = [
+let cp1252_high : FixedArray[Int32] = [
   0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
   0x2039, 0x0152, 0, 0x017D, 0, 0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013,
   0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178,
@@ -19,7 +19,7 @@ let cp1252_high : FixedArray[Int] = [
 
 ///|
 /// CP1252 byte → UTF-16 code unit.
-pub fn cp1252_decode(byte : Int) -> Int {
+pub fn cp1252_decode(byte : Int32) -> Int32 {
   if byte >= 0x80 && byte <= 0x9F {
     let u = cp1252_high[byte - 0x80]
     if u == 0 {
@@ -34,7 +34,7 @@ pub fn cp1252_decode(byte : Int) -> Int {
 
 ///|
 /// UTF-16 code unit → CP1252 byte, or None if there is no exact mapping.
-pub fn cp1252_encode(unit : Int) -> Int? {
+pub fn cp1252_encode(unit : Int32) -> Int32? {
   if unit < 0x80 || (unit >= 0xA0 && unit <= 0xFF) {
     return Some(unit)
   }
@@ -47,10 +47,10 @@ pub fn cp1252_encode(unit : Int) -> Int? {
 }
 
 ///|
-let cp1252_best_fit_rows : Ref[Array[(Int, Int)]?] = Ref(None)
+let cp1252_best_fit_rows : Ref[Array[(Int32, Int32)]?] = Ref(None)
 
 ///|
-fn cp1252_best_fit() -> Array[(Int, Int)] {
+fn cp1252_best_fit() -> Array[(Int32, Int32)] {
   if cp1252_best_fit_rows.val is Some(rows) {
     return rows
   }
@@ -62,7 +62,7 @@ fn cp1252_best_fit() -> Array[(Int, Int)] {
 ///|
 /// The CP1252 byte SQL Server stores for one UTF-16 code unit: exact
 /// mapping, best fit, else '?'.
-pub fn cp1252_byte_of(unit : Int) -> Int {
+pub fn cp1252_byte_of(unit : Int32) -> Int32 {
   match cp1252_encode(unit) {
     Some(b) => b
     None => {

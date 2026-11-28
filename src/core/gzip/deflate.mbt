@@ -6,130 +6,130 @@
 // Names follow deflate.c / trees.c so the two can be compared line by line.
 
 ///|
-const WSIZE : Int = 32768
+const WSIZE : Int32 = 32768
 
 ///|
-const WMASK : Int = 32767
+const WMASK : Int32 = 32767
 
 ///|
 
 ///|
-const HASH_SIZE : Int = 32768
+const HASH_SIZE : Int32 = 32768
 
 ///|
-const HASH_MASK : Int = 32767
+const HASH_MASK : Int32 = 32767
 
 ///|
 /// (HASH_BITS + MIN_MATCH - 1) / MIN_MATCH
-const HASH_SHIFT : Int = 5
+const HASH_SHIFT : Int32 = 5
 
 ///|
-const MIN_MATCH : Int = 3
+const MIN_MATCH : Int32 = 3
 
 ///|
-const MAX_MATCH : Int = 258
+const MAX_MATCH : Int32 = 258
 
 ///|
-const MIN_LOOKAHEAD : Int = 262
+const MIN_LOOKAHEAD : Int32 = 262
 
 ///|
-const MAX_DIST : Int = 32506
+const MAX_DIST : Int32 = 32506
 
 ///|
-const WIN_INIT : Int = 258
+const WIN_INIT : Int32 = 258
 
 ///|
-const TOO_FAR : Int = 4096
+const TOO_FAR : Int32 = 4096
 
 ///|
 /// 1 << (memLevel + 6)
-const LIT_BUFSIZE : Int = 16384
+const LIT_BUFSIZE : Int32 = 16384
 
 // level 6 configuration
 
 ///|
-const GOOD_MATCH : Int = 8
+const GOOD_MATCH : Int32 = 8
 
 ///|
-const MAX_LAZY : Int = 16
+const MAX_LAZY : Int32 = 16
 
 ///|
-const NICE_MATCH : Int = 128
+const NICE_MATCH : Int32 = 128
 
 ///|
-const MAX_CHAIN : Int = 128
+const MAX_CHAIN : Int32 = 128
 
 // trees.c
 
 ///|
-const LENGTH_CODES : Int = 29
+const LENGTH_CODES : Int32 = 29
 
 ///|
-const LITERALS : Int = 256
+const LITERALS : Int32 = 256
 
 ///|
-const L_CODES : Int = 286
+const L_CODES : Int32 = 286
 
 ///|
-const D_CODES : Int = 30
+const D_CODES : Int32 = 30
 
 ///|
-const BL_CODES : Int = 19
+const BL_CODES : Int32 = 19
 
 ///|
-const HEAP_SIZE : Int = 573
+const HEAP_SIZE : Int32 = 573
 
 ///|
-const MAX_BITS : Int = 15
+const MAX_BITS : Int32 = 15
 
 ///|
-const MAX_BL_BITS : Int = 7
+const MAX_BL_BITS : Int32 = 7
 
 ///|
-const END_BLOCK : Int = 256
+const END_BLOCK : Int32 = 256
 
 ///|
-const REP_3_6 : Int = 16
+const REP_3_6 : Int32 = 16
 
 ///|
-const REPZ_3_10 : Int = 17
+const REPZ_3_10 : Int32 = 17
 
 ///|
-const REPZ_11_138 : Int = 18
+const REPZ_11_138 : Int32 = 18
 
 ///|
-let extra_lbits : FixedArray[Int] = [
+let extra_lbits : FixedArray[Int32] = [
   0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5,
   5, 0,
 ]
 
 ///|
-let extra_dbits : FixedArray[Int] = [
+let extra_dbits : FixedArray[Int32] = [
   0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11,
   12, 12, 13, 13,
 ]
 
 ///|
-let extra_blbits : FixedArray[Int] = [
+let extra_blbits : FixedArray[Int32] = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7,
 ]
 
 ///|
-let bl_order : FixedArray[Int] = [
+let bl_order : FixedArray[Int32] = [
   16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
 ]
 
 ///|
 /// Huffman tree storage (zlib's ct_data with the unions split).
 priv struct Tree {
-  freq : FixedArray[Int]
-  code : FixedArray[Int]
-  len : FixedArray[Int]
-  dad : FixedArray[Int]
+  freq : FixedArray[Int32]
+  code : FixedArray[Int32]
+  len : FixedArray[Int32]
+  dad : FixedArray[Int32]
 }
 
 ///|
-fn Tree::new(n : Int) -> Tree {
+fn Tree::new(n : Int32) -> Tree {
   {
     freq: FixedArray::make(n, 0),
     code: FixedArray::make(n, 0),
@@ -142,14 +142,14 @@ fn Tree::new(n : Int) -> Tree {
 priv struct StaticTables {
   ltree : Tree
   dtree : Tree
-  length_code : FixedArray[Int]
-  dist_code : FixedArray[Int]
-  base_length : FixedArray[Int]
-  base_dist : FixedArray[Int]
+  length_code : FixedArray[Int32]
+  dist_code : FixedArray[Int32]
+  base_length : FixedArray[Int32]
+  base_dist : FixedArray[Int32]
 }
 
 ///|
-fn bi_reverse(code : Int, len : Int) -> Int {
+fn bi_reverse(code : Int32, len : Int32) -> Int32 {
   let mut c = code
   let mut res = 0
   for _ in 0..<len {
@@ -160,7 +160,11 @@ fn bi_reverse(code : Int, len : Int) -> Int {
 }
 
 ///|
-fn gen_codes(tree : Tree, max_code : Int, bl_count : FixedArray[Int]) -> Unit {
+fn gen_codes(
+  tree : Tree,
+  max_code : Int32,
+  bl_count : FixedArray[Int32],
+) -> Unit {
   let next_code = FixedArray::make(MAX_BITS + 1, 0)
   let mut code = 0
   for bits in 1..<=MAX_BITS {
@@ -238,7 +242,7 @@ let static_tables : StaticTables = {
 }
 
 ///|
-fn d_code(dist : Int) -> Int {
+fn d_code(dist : Int32) -> Int32 {
   if dist < 256 {
     static_tables.dist_code[dist]
   } else {
@@ -251,12 +255,16 @@ fn d_code(dist : Int) -> Int {
 /// produces the same byte stream).
 priv struct BitWriter {
   out : @buffer.Buffer
-  mut bits : Int
-  mut count : Int
+  mut bits : Int32
+  mut count : Int32
 }
 
 ///|
-fn BitWriter::send_bits(self : BitWriter, value : Int, length : Int) -> Unit {
+fn BitWriter::send_bits(
+  self : BitWriter,
+  value : Int32,
+  length : Int32,
+) -> Unit {
   self.bits = self.bits | ((value & ((1 << length) - 1)) << self.count)
   self.count += length
   while self.count >= 8 {
@@ -280,42 +288,42 @@ fn BitWriter::windup(self : BitWriter) -> Unit {
 priv struct Desc {
   tree : Tree
   stree : Tree?
-  extra : FixedArray[Int]
-  extra_base : Int
-  elems : Int
-  max_length : Int
-  mut max_code : Int
+  extra : FixedArray[Int32]
+  extra_base : Int32
+  elems : Int32
+  max_length : Int32
+  mut max_code : Int32
 }
 
 ///|
 priv struct Deflater {
   input : BytesView
-  mut next_in : Int
-  window : FixedArray[Int]
-  prev : FixedArray[Int]
-  head : FixedArray[Int]
-  mut ins_h : Int
-  mut strstart : Int
-  mut block_start : Int
-  mut lookahead : Int
-  mut insert : Int
-  mut match_length : Int
-  mut prev_match : Int
+  mut next_in : Int32
+  window : FixedArray[Int32]
+  prev : FixedArray[Int32]
+  head : FixedArray[Int32]
+  mut ins_h : Int32
+  mut strstart : Int32
+  mut block_start : Int32
+  mut lookahead : Int32
+  mut insert : Int32
+  mut match_length : Int32
+  mut prev_match : Int32
   mut match_available : Bool
-  mut match_start : Int
-  mut prev_length : Int
-  mut high_water : Int
+  mut match_start : Int32
+  mut prev_length : Int32
+  mut high_water : Int32
   // trees
   l_desc : Desc
   d_desc : Desc
   bl_desc : Desc
-  bl_count : FixedArray[Int]
-  heap : FixedArray[Int]
-  mut heap_len : Int
-  mut heap_max : Int
-  depth : FixedArray[Int]
-  sym_buf : FixedArray[Int]
-  mut sym_next : Int
+  bl_count : FixedArray[Int32]
+  heap : FixedArray[Int32]
+  mut heap_len : Int32
+  mut heap_max : Int32
+  depth : FixedArray[Int32]
+  sym_buf : FixedArray[Int32]
+  mut sym_next : Int32
   mut opt_len : Int64
   mut static_len : Int64
   bw : BitWriter
@@ -405,13 +413,13 @@ fn Deflater::init_block(self : Deflater) -> Unit {
 // ------------------------------------------------------------- deflate.c
 
 ///|
-fn Deflater::update_hash(self : Deflater, c : Int) -> Unit {
+fn Deflater::update_hash(self : Deflater, c : Int32) -> Unit {
   self.ins_h = ((self.ins_h << HASH_SHIFT) ^ c) & HASH_MASK
 }
 
 ///|
 /// INSERT_STRING: returns the previous head of the hash chain.
-fn Deflater::insert_string(self : Deflater, str : Int) -> Int {
+fn Deflater::insert_string(self : Deflater, str : Int32) -> Int32 {
   self.update_hash(self.window[str + (MIN_MATCH - 1)])
   let h = self.head[self.ins_h]
   self.prev[str & WMASK] = h
@@ -507,7 +515,7 @@ fn Deflater::fill_window(self : Deflater) -> Unit {
 }
 
 ///|
-fn Deflater::longest_match(self : Deflater, cur_match0 : Int) -> Int {
+fn Deflater::longest_match(self : Deflater, cur_match0 : Int32) -> Int32 {
   let w = self.window
   let mut chain_length = MAX_CHAIN
   let strstart = self.strstart
@@ -571,7 +579,7 @@ fn Deflater::longest_match(self : Deflater, cur_match0 : Int) -> Int {
 }
 
 ///|
-fn Deflater::tally_lit(self : Deflater, c : Int) -> Bool {
+fn Deflater::tally_lit(self : Deflater, c : Int32) -> Bool {
   self.sym_buf[self.sym_next] = 0
   self.sym_buf[self.sym_next + 1] = 0
   self.sym_buf[self.sym_next + 2] = c
@@ -581,7 +589,7 @@ fn Deflater::tally_lit(self : Deflater, c : Int) -> Bool {
 }
 
 ///|
-fn Deflater::tally_dist(self : Deflater, dist0 : Int, len : Int) -> Bool {
+fn Deflater::tally_dist(self : Deflater, dist0 : Int32, len : Int32) -> Bool {
   self.sym_buf[self.sym_next] = dist0 & 0xFF
   self.sym_buf[self.sym_next + 1] = (dist0 >> 8) & 0xFF
   self.sym_buf[self.sym_next + 2] = len
@@ -686,13 +694,18 @@ fn Deflater::deflate_slow(self : Deflater) -> Unit {
 // --------------------------------------------------------------- trees.c
 
 ///|
-fn Deflater::smaller(self : Deflater, tree : Tree, n : Int, m : Int) -> Bool {
+fn Deflater::smaller(
+  self : Deflater,
+  tree : Tree,
+  n : Int32,
+  m : Int32,
+) -> Bool {
   tree.freq[n] < tree.freq[m] ||
   (tree.freq[n] == tree.freq[m] && self.depth[n] <= self.depth[m])
 }
 
 ///|
-fn Deflater::pqdownheap(self : Deflater, tree : Tree, k0 : Int) -> Unit {
+fn Deflater::pqdownheap(self : Deflater, tree : Tree, k0 : Int32) -> Unit {
   let mut k = k0
   let v = self.heap[k]
   let mut j = k << 1
@@ -856,7 +869,7 @@ fn Deflater::build_tree(self : Deflater, desc : Desc) -> Unit {
 }
 
 ///|
-fn Deflater::scan_tree(self : Deflater, tree : Tree, max_code : Int) -> Unit {
+fn Deflater::scan_tree(self : Deflater, tree : Tree, max_code : Int32) -> Unit {
   let bl = self.bl_desc.tree
   let mut prevlen = -1
   let mut nextlen = tree.len[0]
@@ -902,12 +915,12 @@ fn Deflater::scan_tree(self : Deflater, tree : Tree, max_code : Int) -> Unit {
 }
 
 ///|
-fn Deflater::send_code(self : Deflater, c : Int, tree : Tree) -> Unit {
+fn Deflater::send_code(self : Deflater, c : Int32, tree : Tree) -> Unit {
   self.bw.send_bits(tree.code[c], tree.len[c])
 }
 
 ///|
-fn Deflater::send_tree(self : Deflater, tree : Tree, max_code : Int) -> Unit {
+fn Deflater::send_tree(self : Deflater, tree : Tree, max_code : Int32) -> Unit {
   let bl = self.bl_desc.tree
   let mut prevlen = -1
   let mut nextlen = tree.len[0]
@@ -962,7 +975,7 @@ fn Deflater::send_tree(self : Deflater, tree : Tree, max_code : Int) -> Unit {
 }
 
 ///|
-fn Deflater::build_bl_tree(self : Deflater) -> Int {
+fn Deflater::build_bl_tree(self : Deflater) -> Int32 {
   self.scan_tree(self.l_desc.tree, self.l_desc.max_code)
   self.scan_tree(self.d_desc.tree, self.d_desc.max_code)
   self.build_tree(self.bl_desc)
@@ -980,9 +993,9 @@ fn Deflater::build_bl_tree(self : Deflater) -> Int {
 ///|
 fn Deflater::send_all_trees(
   self : Deflater,
-  lcodes : Int,
-  dcodes : Int,
-  blcodes : Int,
+  lcodes : Int32,
+  dcodes : Int32,
+  blcodes : Int32,
 ) -> Unit {
   self.bw.send_bits(lcodes - 257, 5)
   self.bw.send_bits(dcodes - 1, 5)
@@ -1031,8 +1044,8 @@ fn Deflater::compress_block(
 ///|
 fn Deflater::tr_flush_block(
   self : Deflater,
-  buf : Int?,
-  stored_len : Int,
+  buf : Int32?,
+  stored_len : Int32,
   last : Bool,
 ) -> Unit {
   self.build_tree(self.l_desc)
@@ -1080,7 +1093,7 @@ fn Deflater::tr_flush_block(
 ///|
 /// Raw deflate of `data` exactly as zlib 1.3.1 deflate() at level 6.
 pub fn deflate_raw(data : BytesView) -> Bytes {
-  let out = @buffer.Buffer(size_hint=data.length() / 2 + 64)
+  let out = @buffer.Buffer(capacity=data.length() / 2 + 64)
   let s = Deflater::new(data, out)
   s.deflate_slow()
   out.to_bytes()
@@ -1094,11 +1107,11 @@ pub fn gzip_compress(data : BytesView) -> Bytes {
   if data.length() == 0 {
     return b""
   }
-  let out = @buffer.Buffer(size_hint=data.length() / 2 + 64)
+  let out = @buffer.Buffer(capacity=data.length() / 2 + 64)
   for b in [0x1F, 0x8B, 0x08, 0, 0, 0, 0, 0, 0x04, 0] {
     out.write_byte(b.to_byte())
   }
-  out.write_bytes(deflate_raw(data))
+  out.write_bytesview(deflate_raw(data))
   let crc = crc32(data)
   let size = data.length()
   for k in 0..<4 {

@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProcRef {
   Name(String)
-  Id(Int) // 10 sp_executesql, 11 sp_prepare, 12 sp_execute, 13 sp_prepexec, 15 sp_unprepare
-} derive(Debug, Eq)
+  Id(Int32) // 10 sp_executesql, 11 sp_prepare, 12 sp_execute, 13 sp_prepexec, 15 sp_unprepare
+}
 
 ///|
+#derive(Debug)
 pub(all) struct RpcParam {
   name : String // includes '@', may be empty for positional
   by_ref : Bool // OUTPUT
@@ -14,20 +16,22 @@ pub(all) struct RpcParam {
   /// Table-valued parameter (TVP_TYPE 0xF3); `type_info` is then `Null`
   /// and `value` Null.
   tvp : Tvp?
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct RpcCall {
   proc : ProcRef
-  option_flags : Int
+  option_flags : Int32
   params : Array[RpcParam]
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct RpcRequest {
   headers : Headers
   calls : Array[RpcCall]
-} derive(Debug)
+}
 
 ///|
 /// Canonical lowercase name for well-known procedure ids, so dispatch can
@@ -50,7 +54,7 @@ pub fn ProcRef::canonical_name(self : ProcRef) -> String {
 /// The state names the type (captured, corpus orm/rpc-stream-errors).
 fn check_param_type_info(
   ti : TypeInfo,
-  ordinal : Int,
+  ordinal : Int32,
   name : String,
 ) -> Unit raise TdsError {
   let state = match ti {

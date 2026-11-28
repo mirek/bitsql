@@ -20,7 +20,7 @@ pub enum SortKey {
   /// date / datetime2 as 100 ns ticks since 0001-01-01
   KeyTicks(Int64, Value)
   /// linguistic collation levels (see `text_key`)
-  KeyText(FixedArray[Int], Value)
+  KeyText(FixedArray[Int32], Value)
   KeyValue(Value)
 }
 
@@ -28,8 +28,8 @@ pub enum SortKey {
 /// The sort key of `v` under `collation` (`ansi`: char/varchar operand).
 pub fn sort_key(
   v : Value,
-  collation? : Collation = default_collation,
-  ansi? : Bool = false,
+  collation~ : Collation = default_collation,
+  ansi~ : Bool = false,
 ) -> SortKey {
   match v {
     Null => KeyNull
@@ -60,9 +60,9 @@ fn SortKey::value(self : SortKey) -> Value {
 pub fn compare_sort_keys(
   a : SortKey,
   b : SortKey,
-  collation? : Collation = default_collation,
-  ansi? : Bool = false,
-) -> Int raise SqlError {
+  collation~ : Collation = default_collation,
+  ansi~ : Bool = false,
+) -> Int32 raise SqlError {
   match (a, b) {
     (KeyNull, KeyNull) => 0
     (KeyNull, _) => -1
@@ -75,7 +75,7 @@ pub fn compare_sort_keys(
 }
 
 ///|
-fn compare_int_arrays(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
+fn compare_int_arrays(a : FixedArray[Int32], b : FixedArray[Int32]) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     let x = a[i]
@@ -96,7 +96,11 @@ fn compare_int_arrays(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
 /// descending, unit) pairs. None where `compare_strings` takes another
 /// route: binary collations (space padding is not a prefix order) and the
 /// SQL sort order on varchar data (its NUL padding rule).
-fn text_key(s : String, collation : Collation, ansi : Bool) -> FixedArray[Int]? {
+fn text_key(
+  s : String,
+  collation : Collation,
+  ansi : Bool,
+) -> FixedArray[Int32]? {
   let ansi = ansi && !collation.utf8()
   if !(collation.kind is Linguistic) || (ansi && collation.sql_collation) {
     return None
@@ -170,7 +174,7 @@ fn text_key(s : String, collation : Collation, ansi : Bool) -> FixedArray[Int]? 
 /// `compare_sort_keys` exactly when they are equal under `Eq` (and then
 /// hash alike), so rows can be grouped by hashing. 0 NULL, 1 integer,
 /// 2 ticks, 3 text; -1 for keys that only `compare` can order.
-pub fn SortKey::exact_kind(self : SortKey) -> Int {
+pub fn SortKey::exact_kind(self : SortKey) -> Int32 {
   match self {
     KeyNull => 0
     KeyInt(_, _) => 1
@@ -223,7 +227,7 @@ fn ascii_text_key(
   s : String,
   collation : Collation,
   word_sort : Bool,
-) -> FixedArray[Int] {
+) -> FixedArray[Int32] {
   let mut n = s.length()
   while n > 0 && (s[n - 1] == ' ' || (word_sort && s[n - 1].to_int() == 0)) {
     n -= 1

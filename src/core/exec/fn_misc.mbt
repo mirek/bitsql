@@ -2,12 +2,12 @@
 // (bound in bind/fn_misc.mbt).
 
 ///|
-fn is_space_unit(c : Int) -> Bool {
+fn is_space_unit(c : Int32) -> Bool {
   c == 0x20 || (c >= 0x09 && c <= 0x0D)
 }
 
 ///|
-fn is_currency(c : Int) -> Bool {
+fn is_currency(c : Int32) -> Bool {
   c
   is ('$'
   | '\\'
@@ -41,7 +41,7 @@ fn is_currency(c : Int) -> Bool {
 }
 
 ///|
-fn is_digit_unit(c : Int) -> Bool {
+fn is_digit_unit(c : Int32) -> Bool {
   c >= '0'.to_int() && c <= '9'.to_int()
 }
 
@@ -50,7 +50,7 @@ fn is_digit_unit(c : Int) -> Bool {
 /// finite as a double.
 fn float_like(s : String) -> Bool {
   let n = s.length()
-  let at = (i : Int) => if i < n { s.code_unit_at(i).to_int() } else { -1 }
+  let at = (i : Int32) => if i < n { s.code_unit_at(i).to_int() } else { -1 }
   let mut i = 0
   if at(i) == '+'.to_int() || at(i) == '-'.to_int() {
     i += 1
@@ -101,7 +101,7 @@ fn float_like(s : String) -> Bool {
 /// '.', '$' and '1,000' are numeric).
 fn money_like(s : String) -> Bool {
   let n = s.length()
-  let at = (i : Int) => if i < n { s.code_unit_at(i).to_int() } else { -1 }
+  let at = (i : Int32) => if i < n { s.code_unit_at(i).to_int() } else { -1 }
   let mut i = 0
   let mut seen_sign = false
   let mut seen_cur = false
@@ -175,7 +175,7 @@ fn hash_input(v : @types.Value, t : @types.SqlType) -> Bytes? {
 }
 
 ///|
-fn rotl4(h : Int) -> Int {
+fn rotl4(h : Int32) -> Int32 {
   (h << 4) | (h.reinterpret_as_uint() >> 28).reinterpret_as_int()
 }
 

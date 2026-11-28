@@ -89,14 +89,14 @@ pub fn batch_errors(src : String) -> Array[@ast.SyntaxError] {
 }
 
 ///|
-fn recoverable(n : Int) -> Bool {
+fn recoverable(n : Int32) -> Bool {
   n == 102 || n == 156 || n == 319
 }
 
 ///|
 /// Index of the token an error points at (the last token for errors
 /// reported at end of input).
-fn token_index(p : Parser, e : @ast.SyntaxError) -> Int? {
+fn token_index(p : Parser, e : @ast.SyntaxError) -> Int32? {
   let SyntaxError(span~, ..) = e
   for i, t in p.toks {
     if t.span.start == span.start && !(t.kind is Eof) {

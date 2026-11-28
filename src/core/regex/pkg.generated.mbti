@@ -8,7 +8,7 @@ import {
 // Values
 pub fn compile(String, String) -> Program raise @types.SqlError
 
-pub fn next_boundary(Bytes, Int) -> Int
+pub fn next_boundary(Bytes, Int32) -> Int32
 
 pub fn validate_control(String, String, Int64) -> Unit raise @types.SqlError
 
@@ -16,14 +16,14 @@ pub fn validate_control(String, String, Int64) -> Unit raise @types.SqlError
 
 // Types and methods
 pub struct Match {
-  groups : Array[(Int, Int)?]
+  groups : Array[(Int32, Int32)?]
 }
 
 pub struct Program {
-  groups : Int
+  groups : Int32
   // private fields
 }
-pub fn Program::find(Self, Bytes, Int, (Int64) -> Unit raise @types.SqlError) -> Match? raise @types.SqlError
+pub fn Program::find(Self, Bytes, Int32, (Int64) -> Unit raise @types.SqlError) -> Match? raise @types.SqlError
 
 // Type aliases
 

@@ -9,7 +9,7 @@ fn Session::exec_dbcc(
   name : String,
   args : Array[@ast.Expr],
   options : Array[String],
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   self.cur_cmd = 230
   match name {
@@ -63,7 +63,7 @@ fn Session::exec_dbcc(
       2532, "One or more WITH options specified are not valid for this command.",
     )
   }
-  let col = (n : String, len : Int) => @ir.ResultColumn::{
+  let col = (n : String, len : Int32) => @ir.ResultColumn::{
     name: n,
     ty: @types.SqlType::NVarChar(Some(len), @types.default_collation),
     nullable: true,

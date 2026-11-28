@@ -6,7 +6,7 @@
 
 ///|
 /// SQL_Latin1_General_CP1_CI_AS (sort order 52).
-let checksum_sql_ci_as : FixedArray[Int] = [
+let checksum_sql_ci_as : FixedArray[Int32] = [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
   23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
   43, 44, 45, 46, 47, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 48, 49, 50,
@@ -26,7 +26,7 @@ let checksum_sql_ci_as : FixedArray[Int] = [
 
 ///|
 /// SQL_Latin1_General_CP1_CS_AS (sort order 51).
-let checksum_sql_cs_as : FixedArray[Int] = [
+let checksum_sql_cs_as : FixedArray[Int32] = [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
   23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
   43, 44, 45, 46, 47, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 48, 49, 50,

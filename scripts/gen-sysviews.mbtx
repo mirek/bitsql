@@ -1,3 +1,13 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Generates src/core/session/sysviews_data.mbt and
 // src/core/session/sysviews_system_data.mbt.
@@ -16,14 +26,6 @@
 //   sys.server_principals, dumped by harness/src/dump-system-catalog.mjs.
 //
 // Run from the repo root: moon run scripts/gen-sysviews.mbtx && moon fmt
-
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/cmp",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
-}
 
 ///|
 /// Descriptor captures, in view_defs order (view ids are indexes: append new
@@ -113,7 +115,7 @@ fn items(j : Json) -> Array[Json] raise {
 }
 
 ///|
-fn at(j : Json, i : Int) -> Json raise {
+fn at(j : Json, i : Int32) -> Json raise {
   let a = items(j)
   guard i >= 0 && i < a.length() else { fail("index \{i} out of range") }
   a[i]
@@ -293,7 +295,7 @@ fn mbt_str(s : String) -> String raise {
 ///|
 /// Days from 1970-01-01 of a proleptic Gregorian date (Howard Hinnant's
 /// days_from_civil).
-fn days_from_civil(y : Int, m : Int, d : Int) -> Int {
+fn days_from_civil(y : Int32, m : Int32, d : Int32) -> Int32 {
   let y = if m <= 2 { y - 1 } else { y }
   let era = (if y >= 0 { y } else { y - 399 }) / 400
   let yoe = y - era * 400
@@ -306,11 +308,11 @@ fn days_from_civil(y : Int, m : Int, d : Int) -> Int {
 ///|
 /// A parsed ISO timestamp: day number (days_from_civil) and the time of day.
 struct Stamp {
-  day : Int
-  hour : Int
-  minute : Int
-  second : Int
-  microsecond : Int
+  day : Int32
+  hour : Int32
+  minute : Int32
+  second : Int32
+  microsecond : Int32
 }
 
 ///|
@@ -318,7 +320,7 @@ struct Stamp {
 /// `datetime.fromisoformat` the captures use; anything else is refused.
 fn parse_iso(s : String) -> Stamp raise {
   let cs = s.to_array()
-  let num = fn(start : Int, len : Int) raise {
+  let num = fn(start : Int32, len : Int32) raise {
     guard start + len <= cs.length() else { fail("bad timestamp \{s}") }
     let mut v = 0
     for i in start..<(start + len) {
@@ -367,7 +369,7 @@ fn day_seconds(d : Stamp) -> Double {
 }
 
 ///|
-let day_1900 : Int = days_from_civil(1900, 1, 1)
+let day_1900 : Int32 = days_from_civil(1900, 1, 1)
 
 ///|
 fn datetime_value(raw : String) -> String raise {
@@ -417,8 +419,8 @@ fn value(v : Json, ty : String) -> String raise {
 fn is_py_space(c : Char) -> Bool {
   match c {
     ' ' | '\t' | '\n' | '\r' | '\u{0b}' | '\u{0c}' => true
-    '\u{1c}'..='\u{1f}' | '\u{85}' | '\u{a0}' | '\u{1680}' => true
-    '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' => true
+    '\u{1c}'..<='\u{1f}' | '\u{85}' | '\u{a0}' | '\u{1680}' => true
+    '\u{2000}'..<='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' => true
     '\u{205f}' | '\u{3000}' => true
     _ => false
   }
@@ -460,7 +462,7 @@ fn select_names(sql : String) -> Array[String] raise {
       let word = words[3]
       names.push(
         match word.find("(") {
-          Some(i) => word.view(end_offset=i).to_owned()
+          Some(i) => word.clamped_view(end=i).to_owned()
           None => word
         },
       )
@@ -694,7 +696,7 @@ async fn read_tsv(name : String) -> (Array[String], Array[Array[String?]]) {
 }
 
 ///|
-fn cell(r : Array[String?], i : Int) -> String raise {
+fn cell(r : Array[String?], i : Int32) -> String raise {
   guard i < r.length() else { fail("short TSV row") }
   guard r[i] is Some(v) else { fail("unexpected \\N in TSV column \{i}") }
   v
@@ -702,7 +704,7 @@ fn cell(r : Array[String?], i : Int) -> String raise {
 
 ///|
 /// Python's `str()` of a TSV cell (`None` for `\N`).
-fn py_cell(r : Array[String?], i : Int) -> String raise {
+fn py_cell(r : Array[String?], i : Int32) -> String raise {
   guard i < r.length() else { fail("short TSV row") }
   match r[i] {
     Some(v) => v
@@ -714,9 +716,9 @@ fn py_cell(r : Array[String?], i : Int) -> String raise {
 /// Python's `int()` of a decimal string (optional sign, digits only).
 fn parse_int(s : String) -> Int64 raise {
   let digits = if s.has_prefix("-") || s.has_prefix("+") {
-    s.view(start_offset=1)
+    s.clamped_view(start=1)
   } else {
-    s.view()
+    s[:]
   }
   guard digits.length() > 0 && digits.iter().all(c => c >= '0' && c <= '9') else {
     fail("invalid int \{s}")
@@ -725,7 +727,7 @@ fn parse_int(s : String) -> Int64 raise {
 }
 
 ///|
-fn units(raw : String, base : Int) -> Int64 raise {
+fn units(raw : String, base : Int32) -> Int64 raise {
   let d = parse_iso(raw)
   (d.day - base).to_int64() * 25920000L +
   round_half_even(day_seconds(d) * 300.0)
@@ -733,7 +735,7 @@ fn units(raw : String, base : Int) -> Int64 raise {
 
 ///|
 /// Code point order, as Python sorts strings.
-fn py_compare(a : String, b : String) -> Int {
+fn py_compare(a : String, b : String) -> Int32 {
   a.to_array().lexical_compare(b.to_array())
 }
 
@@ -752,7 +754,7 @@ async fn system(types_by_view : Map[String, Map[String, String]]) -> Unit {
   w("// Do not edit by hand.")
   w("")
   let (_, objs) = read_tsv("system_objects.tsv")
-  let mut base : Int? = None
+  let mut base : Int32? = None
   for r in objs {
     let day = parse_iso(cell(r, 5)).day
     base = match base {
@@ -814,7 +816,7 @@ async fn system(types_by_view : Map[String, Map[String, String]]) -> Unit {
     })
     .join("\u{1}")
   }
-  let combos : Map[String, Int] = Map([])
+  let combos : Map[String, Int32] = Map([])
   let combo_rows : Array[Array[String?]] = []
   for r in cols {
     let k = combo_key(r)

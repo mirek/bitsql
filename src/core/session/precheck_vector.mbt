@@ -4,7 +4,7 @@
 fn Session::precheck_vector(
   self : Session,
   stmts : Array[@ast.Stmt],
-) -> Array[(@types.SqlError, Int)] {
+) -> Array[(@types.SqlError, Int32)] {
   // the frame's variables, copied before this pass declares more or hands
   // them to the binder
   let mut vars = self.frame().vars
@@ -16,7 +16,7 @@ fn Session::precheck_vector(
     }
     vars
   }
-  let errors : Array[(@types.SqlError, Int)] = []
+  let errors : Array[(@types.SqlError, Int32)] = []
   let mut defer_schema = false
   fn has_vector(q : @ast.Query) -> Bool {
     fn source(r : @ast.TableRef) -> Bool {
@@ -39,7 +39,7 @@ fn Session::precheck_vector(
   let cascade = (
     target : @ast.TableRef,
     sets : Array[@ast.SetClause]?,
-    line : Int,
+    line : Int32,
   ) => {
     if defer_schema || !errors.is_empty() {
       return

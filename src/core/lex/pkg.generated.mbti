@@ -16,14 +16,16 @@ pub fn split_go_batches(String) -> Array[String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct Token {
   kind : TokenKind
   text : String
   span : @ast.Span
-} derive(Eq, @debug.Debug)
+}
 pub fn Token::is_kw(Self, String) -> Bool
 pub fn Token::is_punct(Self, String) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TokenKind {
   Word
   QuotedIdent
@@ -38,7 +40,7 @@ pub(all) enum TokenKind {
   GlobalVariable
   Punct
   Eof
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

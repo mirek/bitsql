@@ -25,35 +25,39 @@ priv enum DmlPurpose {
 /// (destination, source offset, expressions bound on row[source:]).
 priv struct ViewTarget {
   name : String
-  scope : Int
+  scope : Int32
   table : @store.Table
   leaf : @bind.DmlLeaf
   /// View column → base column index (None: derived or another table).
-  base_of : Array[Int?]
+  base_of : Array[Int32?]
   /// View column depends only on the modified base table.
   modified : Array[Bool]
-  refresh : Array[(Int, Int, Array[@ir.Expr])]
+  refresh : Array[(Int32, Int32, Array[@ir.Expr])]
   /// WITH CHECK OPTION predicates: (offset, predicate on row[offset:]).
-  checks : Array[(Int, @ir.Expr)]
+  checks : Array[(Int32, @ir.Expr)]
   /// WHEREs of every level (a CHECK OPTION cascades to them).
-  wheres : Array[(Int, @ir.Expr)]
+  wheres : Array[(Int32, @ir.Expr)]
   /// Metadata of the inserted/deleted images.
   result : Array[@ir.ResultColumn]
 }
 
 ///|
-fn ViewTarget::width(self : ViewTarget) -> Int {
+fn ViewTarget::width(self : ViewTarget) -> Int32 {
   self.leaf.columns.length()
 }
 
 ///|
 priv enum ViewItem {
-  Direct(Int) // column of the FROM row
+  Direct(Int32) // column of the FROM row
   Derived(@ast.Expr)
 }
 
 ///|
-fn view_error(kind : ViewKind, number : Int, name : String) -> @types.SqlError {
+fn view_error(
+  kind : ViewKind,
+  number : Int32,
+  name : String,
+) -> @types.SqlError {
   match (number, kind) {
     (4406, KDerived) =>
       @types.sql_error(
@@ -126,7 +130,7 @@ fn leaf_qualifier(r : @ast.TableRef) -> String? {
 }
 
 ///|
-fn base_binding(scope : Int, t : @store.Table) -> @bind.TableBinding {
+fn base_binding(scope : Int32, t : @store.Table) -> @bind.TableBinding {
   {
     scope,
     id: t.id,
@@ -293,7 +297,7 @@ fn Session::view_target(
     None => raise @types.not_supported("INSERT/UPDATE/DELETE through \{what}")
   }
   // the leaf is a base table, or (recursively) another view or CTE
-  let (base, inner) : ((Int, @store.Table)?, ViewTarget?) = match
+  let (base, inner) : ((Int32, @store.Table)?, ViewTarget?) = match
     leaf_ref.kind {
     Table(lname, ..) =>
       match env.find_cte(lname) {

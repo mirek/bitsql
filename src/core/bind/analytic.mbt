@@ -50,7 +50,7 @@ fn check_frame(
       4194, "RANGE is only supported with UNBOUNDED and CURRENT ROW window frame delimiters.",
     )
   }
-  let invalid = (state : Int, shape : String) => {
+  let invalid = (state : Int32, shape : String) => {
     err(
       4193,
       "'\{shape}' is not a valid window frame and cannot be used with the OVER clause.",
@@ -537,7 +537,7 @@ fn fixed6(x : Double) -> String {
   let n = (scaled + 0.5).floor().to_int64()
   let int_part = n / 1000000L
   let frac = (n % 1000000L).to_string()
-  let pad = "000000".view(end_offset=6 - frac.length()).to_owned()
+  let pad = "000000".clamped_view(end=6 - frac.length()).to_owned()
   (if neg { "-" } else { "" }) + int_part.to_string() + "." + pad + frac
 }
 

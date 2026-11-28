@@ -2,7 +2,7 @@
 
 ///|
 test "vector pruning oracle resume-minimal" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -34,7 +34,7 @@ test "vector pruning oracle resume-minimal" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [41]),
     (13, [83, 8]),
     (39, [83, 41]),
@@ -60,7 +60,7 @@ test "vector pruning oracle resume-minimal" {
 
 ///|
 test "vector pruning oracle resume-without-13" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -86,7 +86,7 @@ test "vector pruning oracle resume-without-13" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [41]),
     (39, [83, 41]),
     (41, [39, 8]),
@@ -111,7 +111,7 @@ test "vector pruning oracle resume-without-13" {
 
 ///|
 test "vector pruning oracle resume-without-39" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -137,7 +137,7 @@ test "vector pruning oracle resume-without-39" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [41]),
     (13, [83, 8]),
     (41, [83, 8]),
@@ -162,7 +162,7 @@ test "vector pruning oracle resume-without-39" {
 
 ///|
 test "vector pruning oracle resume-without-41" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -188,7 +188,7 @@ test "vector pruning oracle resume-without-41" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [13]),
     (13, [83, 8]),
     (39, [83, 8]),
@@ -213,7 +213,7 @@ test "vector pruning oracle resume-without-41" {
 
 ///|
 test "vector pruning oracle random-1-d3-n16" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.731272,0.694867,0.527549]", 3)),
     (2, @types.vector_parse("[-0.489862,-0.00913,-0.101018]", 3)),
     (3, @types.vector_parse("[0.303186,0.577447,-0.812281]", 3)),
@@ -231,7 +231,7 @@ test "vector pruning oracle random-1-d3-n16" {
     (15, @types.vector_parse("[-0.75822,-0.33461,0.442969]", 3)),
     (16, @types.vector_parse("[0.422384,0.872881,-0.155786]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [14, 4, 15, 13]),
     (2, [10, 4, 11, 9, 6]),
     (3, [8, 12, 13]),
@@ -268,7 +268,7 @@ test "vector pruning oracle random-1-d3-n16" {
 
 ///|
 test "vector pruning oracle random-2-d3-n32" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[0.912069,0.895655,-0.886897]", 3)),
     (2, @types.vector_parse("[-0.830256,0.670998,0.47194]", 3)),
     (3, @types.vector_parse("[0.339461,-0.383727,0.211888]", 3)),
@@ -302,7 +302,7 @@ test "vector pruning oracle random-2-d3-n32" {
     (31, @types.vector_parse("[-0.546767,0.750982,-0.787468]", 3)),
     (32, @types.vector_parse("[0.044725,0.707886,-0.510336]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [12, 32, 4, 6]),
     (2, [28, 16, 24, 17, 20, 11]),
     (3, [29, 5, 26]),
@@ -355,7 +355,7 @@ test "vector pruning oracle random-2-d3-n32" {
 
 ///|
 test "vector pruning oracle random-3-d3-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.524071,0.088458,-0.26009]", 3)),
     (2, @types.vector_parse("[0.20784,0.251441,-0.868942]", 3)),
     (3, @types.vector_parse("[-0.973664,0.674938,-0.481292]", 3)),
@@ -421,7 +421,7 @@ test "vector pruning oracle random-3-d3-n64" {
     (63, @types.vector_parse("[0.759957,0.973827,-0.131295]", 3)),
     (64, @types.vector_parse("[0.900322,0.854754,-0.555819]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [26, 3, 60, 48, 33]),
     (2, [40, 38, 23, 24, 3, 52]),
     (3, [1, 14, 8, 39, 2]),
@@ -506,7 +506,7 @@ test "vector pruning oracle random-3-d3-n64" {
 
 ///|
 test "vector pruning oracle random-4-d3-n96" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.527904,-0.793668,-0.207884]", 3)),
     (2, @types.vector_parse("[-0.690055,-0.86697,-0.196818]", 3)),
     (3, @types.vector_parse("[0.83591,0.600905,0.530325]", 3)),
@@ -604,7 +604,7 @@ test "vector pruning oracle random-4-d3-n96" {
     (95, @types.vector_parse("[-0.346655,-0.39884,-0.953657]", 3)),
     (96, @types.vector_parse("[-0.9598,0.898784,0.659548]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [2, 5, 31, 76, 81]),
     (2, [1, 36, 33, 79, 70, 32]),
     (3, [6, 55, 13, 8, 47, 14, 56]),
@@ -721,7 +721,7 @@ test "vector pruning oracle random-4-d3-n96" {
 
 ///|
 test "vector pruning oracle random-5-d8-n32" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -947,7 +947,7 @@ test "vector pruning oracle random-5-d8-n32" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [19, 15, 10, 12, 3]),
     (2, [24, 30, 18, 31, 8]),
     (3, [4, 16, 32, 26]),
@@ -1000,7 +1000,7 @@ test "vector pruning oracle random-5-d8-n32" {
 
 ///|
 test "vector pruning oracle random-6-d16-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -1450,7 +1450,7 @@ test "vector pruning oracle random-6-d16-n64" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [36, 26, 5, 15, 37, 38, 16, 23, 45, 14, 24]),
     (2, [33, 61, 34, 43, 13, 52, 11, 12, 29, 57, 51, 9, 28]),
     (3, [43, 38, 24, 8, 64, 50, 44, 1, 41]),
@@ -1535,7 +1535,7 @@ test "vector pruning oracle random-6-d16-n64" {
 
 ///|
 test "vector pruning oracle random-7-d64-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -1985,7 +1985,7 @@ test "vector pruning oracle random-7-d64-n64" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -2343,7 +2343,7 @@ test "vector pruning oracle random-7-d64-n64" {
 
 ///|
 test "vector pruning oracle random-8-d64-n96" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -3017,7 +3017,7 @@ test "vector pruning oracle random-8-d64-n96" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -3710,7 +3710,7 @@ test "vector pruning oracle random-8-d64-n96" {
 
 ///|
 test "vector pruning oracle euclidean-resume-minimal" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -3742,7 +3742,7 @@ test "vector pruning oracle euclidean-resume-minimal" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [13]),
     (13, [39, 8]),
     (39, [83, 13, 8]),
@@ -3768,7 +3768,7 @@ test "vector pruning oracle euclidean-resume-minimal" {
 
 ///|
 test "vector pruning oracle euclidean-resume-without-13" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -3794,7 +3794,7 @@ test "vector pruning oracle euclidean-resume-without-13" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [39]),
     (39, [83, 8]),
     (41, [83, 8]),
@@ -3819,7 +3819,7 @@ test "vector pruning oracle euclidean-resume-without-13" {
 
 ///|
 test "vector pruning oracle euclidean-resume-without-39" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -3845,7 +3845,7 @@ test "vector pruning oracle euclidean-resume-without-39" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [13]),
     (13, [83, 8]),
     (41, [83, 8]),
@@ -3870,7 +3870,7 @@ test "vector pruning oracle euclidean-resume-without-39" {
 
 ///|
 test "vector pruning oracle euclidean-resume-without-41" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -3896,7 +3896,7 @@ test "vector pruning oracle euclidean-resume-without-41" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [13]),
     (13, [39, 8]),
     (39, [83, 13, 8]),
@@ -3921,7 +3921,7 @@ test "vector pruning oracle euclidean-resume-without-41" {
 
 ///|
 test "vector pruning oracle euclidean-random-1-d3-n16" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.731272,0.694867,0.527549]", 3)),
     (2, @types.vector_parse("[-0.489862,-0.00913,-0.101018]", 3)),
     (3, @types.vector_parse("[0.303186,0.577447,-0.812281]", 3)),
@@ -3939,7 +3939,7 @@ test "vector pruning oracle euclidean-random-1-d3-n16" {
     (15, @types.vector_parse("[-0.75822,-0.33461,0.442969]", 3)),
     (16, @types.vector_parse("[0.422384,0.872881,-0.155786]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [14, 4, 2, 15, 8, 16]),
     (2, [10, 11, 4, 9, 8, 13, 5]),
     (3, [8, 12, 2, 13]),
@@ -3976,7 +3976,7 @@ test "vector pruning oracle euclidean-random-1-d3-n16" {
 
 ///|
 test "vector pruning oracle euclidean-random-2-d3-n32" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[0.912069,0.895655,-0.886897]", 3)),
     (2, @types.vector_parse("[-0.830256,0.670998,0.47194]", 3)),
     (3, @types.vector_parse("[0.339461,-0.383727,0.211888]", 3)),
@@ -4010,7 +4010,7 @@ test "vector pruning oracle euclidean-random-2-d3-n32" {
     (31, @types.vector_parse("[-0.546767,0.750982,-0.787468]", 3)),
     (32, @types.vector_parse("[0.044725,0.707886,-0.510336]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [12, 32, 6]),
     (2, [28, 16, 24, 20, 30, 12]),
     (3, [25, 29, 11, 26, 14, 12]),
@@ -4063,7 +4063,7 @@ test "vector pruning oracle euclidean-random-2-d3-n32" {
 
 ///|
 test "vector pruning oracle euclidean-random-3-d3-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.524071,0.088458,-0.26009]", 3)),
     (2, @types.vector_parse("[0.20784,0.251441,-0.868942]", 3)),
     (3, @types.vector_parse("[-0.973664,0.674938,-0.481292]", 3)),
@@ -4129,7 +4129,7 @@ test "vector pruning oracle euclidean-random-3-d3-n64" {
     (63, @types.vector_parse("[0.759957,0.973827,-0.131295]", 3)),
     (64, @types.vector_parse("[0.900322,0.854754,-0.555819]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [60, 52, 8, 26, 39, 48, 36, 38]),
     (2, [40, 38, 24, 58, 23, 1, 15, 53]),
     (3, [14, 26, 8, 1, 62]),
@@ -4214,7 +4214,7 @@ test "vector pruning oracle euclidean-random-3-d3-n64" {
 
 ///|
 test "vector pruning oracle euclidean-random-4-d3-n96" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.527904,-0.793668,-0.207884]", 3)),
     (2, @types.vector_parse("[-0.690055,-0.86697,-0.196818]", 3)),
     (3, @types.vector_parse("[0.83591,0.600905,0.530325]", 3)),
@@ -4312,7 +4312,7 @@ test "vector pruning oracle euclidean-random-4-d3-n96" {
     (95, @types.vector_parse("[-0.346655,-0.39884,-0.953657]", 3)),
     (96, @types.vector_parse("[-0.9598,0.898784,0.659548]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [2, 5, 31, 44, 23, 81, 76, 47]),
     (2, [1, 5, 23, 70, 15, 9]),
     (3, [6, 55, 13, 48, 62, 14]),
@@ -4429,7 +4429,7 @@ test "vector pruning oracle euclidean-random-4-d3-n96" {
 
 ///|
 test "vector pruning oracle euclidean-random-5-d8-n32" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -4655,7 +4655,7 @@ test "vector pruning oracle euclidean-random-5-d8-n32" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [19, 15, 10, 12, 8, 3]),
     (2, [24, 30, 18, 6, 17, 31, 10, 12, 8]),
     (3, [7, 32, 4, 22]),
@@ -4708,7 +4708,7 @@ test "vector pruning oracle euclidean-random-5-d8-n32" {
 
 ///|
 test "vector pruning oracle euclidean-random-6-d16-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -5158,7 +5158,7 @@ test "vector pruning oracle euclidean-random-6-d16-n64" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -5362,7 +5362,7 @@ test "vector pruning oracle euclidean-random-6-d16-n64" {
 
 ///|
 test "vector pruning oracle euclidean-random-7-d64-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -5812,7 +5812,7 @@ test "vector pruning oracle euclidean-random-7-d64-n64" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -6311,7 +6311,7 @@ test "vector pruning oracle euclidean-random-7-d64-n64" {
 
 ///|
 test "vector pruning oracle euclidean-random-8-d64-n96" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -6985,7 +6985,7 @@ test "vector pruning oracle euclidean-random-8-d64-n96" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -7769,7 +7769,7 @@ test "vector pruning oracle euclidean-random-8-d64-n96" {
 
 ///|
 test "vector pruning oracle dot-resume-minimal" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -7801,7 +7801,7 @@ test "vector pruning oracle dot-resume-minimal" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [41, 83, 13, 39]),
     (13, [41, 83, 39, 8]),
     (39, [41, 83, 13, 8]),
@@ -7827,7 +7827,7 @@ test "vector pruning oracle dot-resume-minimal" {
 
 ///|
 test "vector pruning oracle dot-resume-without-13" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -7853,7 +7853,7 @@ test "vector pruning oracle dot-resume-without-13" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [41, 83, 39]),
     (39, [41, 83, 8]),
     (41, [83, 39]),
@@ -7878,7 +7878,7 @@ test "vector pruning oracle dot-resume-without-13" {
 
 ///|
 test "vector pruning oracle dot-resume-without-39" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -7904,7 +7904,7 @@ test "vector pruning oracle dot-resume-without-39" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [41, 83, 13]),
     (13, [41, 83, 8]),
     (41, [83, 13]),
@@ -7929,7 +7929,7 @@ test "vector pruning oracle dot-resume-without-39" {
 
 ///|
 test "vector pruning oracle dot-resume-without-41" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       8,
       @types.vector_parse(
@@ -7955,7 +7955,7 @@ test "vector pruning oracle dot-resume-without-41" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (8, [83, 13, 39]),
     (13, [83, 39, 8]),
     (39, [83, 13, 8]),
@@ -7980,7 +7980,7 @@ test "vector pruning oracle dot-resume-without-41" {
 
 ///|
 test "vector pruning oracle dot-random-1-d3-n16" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.731272,0.694867,0.527549]", 3)),
     (2, @types.vector_parse("[-0.489862,-0.00913,-0.101018]", 3)),
     (3, @types.vector_parse("[0.303186,0.577447,-0.812281]", 3)),
@@ -7998,7 +7998,7 @@ test "vector pruning oracle dot-random-1-d3-n16" {
     (15, @types.vector_parse("[-0.75822,-0.33461,0.442969]", 3)),
     (16, @types.vector_parse("[0.422384,0.872881,-0.155786]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [14, 4, 8, 16, 9, 11]),
     (2, [4, 9, 1, 10, 14, 8, 3, 16, 7]),
     (3, [16, 8, 12, 7, 4, 13, 11, 1, 5]),
@@ -8035,7 +8035,7 @@ test "vector pruning oracle dot-random-1-d3-n16" {
 
 ///|
 test "vector pruning oracle dot-random-2-d3-n32" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[0.912069,0.895655,-0.886897]", 3)),
     (2, @types.vector_parse("[-0.830256,0.670998,0.47194]", 3)),
     (3, @types.vector_parse("[0.339461,-0.383727,0.211888]", 3)),
@@ -8069,7 +8069,7 @@ test "vector pruning oracle dot-random-2-d3-n32" {
     (31, @types.vector_parse("[-0.546767,0.750982,-0.787468]", 3)),
     (32, @types.vector_parse("[0.044725,0.707886,-0.510336]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [12, 21, 10, 26, 7, 18, 24, 17, 15, 19]),
     (2, [28, 15, 19, 24, 9, 30, 31, 8, 22, 5, 14, 11, 18, 23, 29]),
     (3, [23, 29, 18, 14, 13, 20, 26, 12, 25, 10, 6, 7, 1, 19]),
@@ -8134,7 +8134,7 @@ test "vector pruning oracle dot-random-2-d3-n32" {
 
 ///|
 test "vector pruning oracle dot-random-3-d3-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.524071,0.088458,-0.26009]", 3)),
     (2, @types.vector_parse("[0.20784,0.251441,-0.868942]", 3)),
     (3, @types.vector_parse("[-0.973664,0.674938,-0.481292]", 3)),
@@ -8200,7 +8200,7 @@ test "vector pruning oracle dot-random-3-d3-n64" {
     (63, @types.vector_parse("[0.759957,0.973827,-0.131295]", 3)),
     (64, @types.vector_parse("[0.900322,0.854754,-0.555819]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -8523,7 +8523,7 @@ test "vector pruning oracle dot-random-3-d3-n64" {
 
 ///|
 test "vector pruning oracle dot-random-4-d3-n96" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-0.527904,-0.793668,-0.207884]", 3)),
     (2, @types.vector_parse("[-0.690055,-0.86697,-0.196818]", 3)),
     (3, @types.vector_parse("[0.83591,0.600905,0.530325]", 3)),
@@ -8621,7 +8621,7 @@ test "vector pruning oracle dot-random-4-d3-n96" {
     (95, @types.vector_parse("[-0.346655,-0.39884,-0.953657]", 3)),
     (96, @types.vector_parse("[-0.9598,0.898784,0.659548]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -9294,7 +9294,7 @@ test "vector pruning oracle dot-random-4-d3-n96" {
 
 ///|
 test "vector pruning oracle dot-random-5-d8-n32" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -9520,7 +9520,7 @@ test "vector pruning oracle dot-random-5-d8-n32" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [15, 8, 5, 23, 12, 13, 16, 21, 25, 11, 26, 9, 2]),
     (2, [31, 6, 24, 17, 23, 10, 29, 12, 14, 27, 19, 1, 4]),
     (3, [4, 16, 7, 21, 22, 30, 26, 15, 13]),
@@ -9573,7 +9573,7 @@ test "vector pruning oracle dot-random-5-d8-n32" {
 
 ///|
 test "vector pruning oracle dot-random-6-d16-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -10023,7 +10023,7 @@ test "vector pruning oracle dot-random-6-d16-n64" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [26, 20, 32, 38, 3, 23, 45, 64, 57, 24, 62, 9, 25, 39, 42, 52, 17, 18, 63],
@@ -10274,7 +10274,7 @@ test "vector pruning oracle dot-random-6-d16-n64" {
 
 ///|
 test "vector pruning oracle dot-random-7-d64-n64" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -10724,7 +10724,7 @@ test "vector pruning oracle dot-random-7-d64-n64" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [16, 6, 14, 37, 27, 20, 45, 13, 59, 19, 15, 7, 31, 12, 18, 22, 63]),
     (
       2,
@@ -10959,7 +10959,7 @@ test "vector pruning oracle dot-random-7-d64-n64" {
 
 ///|
 test "vector pruning oracle dot-random-8-d64-n96" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -11633,7 +11633,7 @@ test "vector pruning oracle dot-random-8-d64-n96" {
       ),
     ),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (
       1,
       [
@@ -12295,10 +12295,10 @@ test "vector pruning oracle dot-random-8-d64-n96" {
 
 ///|
 test "vector pruning oracle cosine-one" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1,2,3]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [(1, [])]
+  let expected : Array[(Int32, Array[Int32])] = [(1, [])]
   for (key, neighbors) in expected {
     let source = vectors[vectors.search_by(v => v.0 == key).unwrap()].1
     let candidates : Array[@store.VectorCandidate] = []
@@ -12318,12 +12318,12 @@ test "vector pruning oracle cosine-one" {
 
 ///|
 test "vector pruning oracle cosine-identical" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1,2,3]", 3)),
     (2, @types.vector_parse("[1,2,3]", 3)),
     (3, @types.vector_parse("[1,2,3]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [2, 3]),
     (2, [1, 3]),
     (3, [1, 2]),
@@ -12347,12 +12347,12 @@ test "vector pruning oracle cosine-identical" {
 
 ///|
 test "vector pruning oracle cosine-zeros" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[0,0,0]", 3)),
     (2, @types.vector_parse("[0,0,0]", 3)),
     (3, @types.vector_parse("[0,0,0]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [2, 3]),
     (2, [1, 3]),
     (3, [1, 2]),
@@ -12376,13 +12376,13 @@ test "vector pruning oracle cosine-zeros" {
 
 ///|
 test "vector pruning oracle cosine-signed-keys" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (-2147483648, @types.vector_parse("[1,0,0]", 3)),
     (-1, @types.vector_parse("[0,1,0]", 3)),
     (0, @types.vector_parse("[0,0,1]", 3)),
     (2147483647, @types.vector_parse("[-1,-1,-1]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (-2147483648, [-1, 0, 2147483647]),
     (-1, [-2147483648, 0, 2147483647]),
     (0, [-2147483648, -1, 2147483647]),
@@ -12407,10 +12407,10 @@ test "vector pruning oracle cosine-signed-keys" {
 
 ///|
 test "vector pruning oracle euclidean-one" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1,2,3]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [(1, [])]
+  let expected : Array[(Int32, Array[Int32])] = [(1, [])]
   for (key, neighbors) in expected {
     let source = vectors[vectors.search_by(v => v.0 == key).unwrap()].1
     let candidates : Array[@store.VectorCandidate] = []
@@ -12430,12 +12430,12 @@ test "vector pruning oracle euclidean-one" {
 
 ///|
 test "vector pruning oracle euclidean-identical" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1,2,3]", 3)),
     (2, @types.vector_parse("[1,2,3]", 3)),
     (3, @types.vector_parse("[1,2,3]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [(1, [2]), (2, [1]), (3, [1])]
+  let expected : Array[(Int32, Array[Int32])] = [(1, [2]), (2, [1]), (3, [1])]
   for (key, neighbors) in expected {
     let source = vectors[vectors.search_by(v => v.0 == key).unwrap()].1
     let candidates : Array[@store.VectorCandidate] = []
@@ -12455,12 +12455,12 @@ test "vector pruning oracle euclidean-identical" {
 
 ///|
 test "vector pruning oracle euclidean-zeros" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[0,0,0]", 3)),
     (2, @types.vector_parse("[0,0,0]", 3)),
     (3, @types.vector_parse("[0,0,0]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [(1, [2]), (2, [1]), (3, [1])]
+  let expected : Array[(Int32, Array[Int32])] = [(1, [2]), (2, [1]), (3, [1])]
   for (key, neighbors) in expected {
     let source = vectors[vectors.search_by(v => v.0 == key).unwrap()].1
     let candidates : Array[@store.VectorCandidate] = []
@@ -12480,13 +12480,13 @@ test "vector pruning oracle euclidean-zeros" {
 
 ///|
 test "vector pruning oracle euclidean-signed-keys" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (-2147483648, @types.vector_parse("[1,0,0]", 3)),
     (-1, @types.vector_parse("[0,1,0]", 3)),
     (0, @types.vector_parse("[0,0,1]", 3)),
     (2147483647, @types.vector_parse("[-1,-1,-1]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (-2147483648, [-1, 0, 2147483647]),
     (-1, [-2147483648, 0, 2147483647]),
     (0, [-2147483648, -1, 2147483647]),
@@ -12511,10 +12511,10 @@ test "vector pruning oracle euclidean-signed-keys" {
 
 ///|
 test "vector pruning oracle dot-one" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1,2,3]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [(1, [])]
+  let expected : Array[(Int32, Array[Int32])] = [(1, [])]
   for (key, neighbors) in expected {
     let source = vectors[vectors.search_by(v => v.0 == key).unwrap()].1
     let candidates : Array[@store.VectorCandidate] = []
@@ -12534,12 +12534,12 @@ test "vector pruning oracle dot-one" {
 
 ///|
 test "vector pruning oracle dot-identical" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1,2,3]", 3)),
     (2, @types.vector_parse("[1,2,3]", 3)),
     (3, @types.vector_parse("[1,2,3]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (1, [2, 3]),
     (2, [1, 3]),
     (3, [1, 2]),
@@ -12563,12 +12563,12 @@ test "vector pruning oracle dot-identical" {
 
 ///|
 test "vector pruning oracle dot-zeros" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[0,0,0]", 3)),
     (2, @types.vector_parse("[0,0,0]", 3)),
     (3, @types.vector_parse("[0,0,0]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [(1, [2]), (2, [1]), (3, [1])]
+  let expected : Array[(Int32, Array[Int32])] = [(1, [2]), (2, [1]), (3, [1])]
   for (key, neighbors) in expected {
     let source = vectors[vectors.search_by(v => v.0 == key).unwrap()].1
     let candidates : Array[@store.VectorCandidate] = []
@@ -12588,13 +12588,13 @@ test "vector pruning oracle dot-zeros" {
 
 ///|
 test "vector pruning oracle dot-signed-keys" {
-  let vectors : Array[(Int, @types.VectorData)] = [
+  let vectors : Array[(Int32, @types.VectorData)] = [
     (-2147483648, @types.vector_parse("[1,0,0]", 3)),
     (-1, @types.vector_parse("[0,1,0]", 3)),
     (0, @types.vector_parse("[0,0,1]", 3)),
     (2147483647, @types.vector_parse("[-1,-1,-1]", 3)),
   ]
-  let expected : Array[(Int, Array[Int])] = [
+  let expected : Array[(Int32, Array[Int32])] = [
     (-2147483648, [-1, 2147483647]),
     (-1, [-2147483648, 2147483647]),
     (0, [-2147483648, 2147483647]),

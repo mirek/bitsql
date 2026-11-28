@@ -5,7 +5,7 @@ let fuzz_alphabet : Array[String] = [
 ]
 
 ///|
-fn fuzz_visit(prefix : String, depth : Int, f : (String) -> Unit) -> Unit {
+fn fuzz_visit(prefix : String, depth : Int32, f : (String) -> Unit) -> Unit {
   f(prefix)
   if depth > 0 {
     for a in fuzz_alphabet {

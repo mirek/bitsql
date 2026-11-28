@@ -4,7 +4,7 @@ fn cast_date_text(
   s : String,
   to : @types.SqlType,
   format : @types.DateFormat,
-  language? : Int = 0,
+  language~ : Int32 = 0,
 ) -> String {
   let dates : @types.DateSettings = { format, language, }
   let v = @types.try_cast(

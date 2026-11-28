@@ -1,8 +1,9 @@
 ///|
 /// Maximum nesting of values (SQL Server: a value inside 129 containers fails).
-pub const MAX_DEPTH : Int = 128
+pub const MAX_DEPTH : Int32 = 128
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Kind {
   Null // 0
   String // 1
@@ -10,10 +11,10 @@ pub(all) enum Kind {
   Boolean // 3
   Array // 4
   Object // 5
-} derive(Debug, Eq)
+}
 
 ///|
-pub fn Kind::code(self : Kind) -> Int {
+pub fn Kind::code(self : Kind) -> Int32 {
   match self {
     Null => 0
     String => 1
@@ -30,12 +31,12 @@ pub fn Kind::code(self : Kind) -> Int {
 /// is never seen. `doc_state` is the state number used for 13609 errors.
 priv struct Scanner {
   text : String
-  mut pos : Int
-  doc_state : Int
+  mut pos : Int32
+  doc_state : Int32
 }
 
 ///|
-fn Scanner::peek(self : Scanner) -> Int {
+fn Scanner::peek(self : Scanner) -> Int32 {
   if self.pos < self.text.length() {
     self.text.code_unit_at(self.pos).to_int()
   } else {
@@ -59,7 +60,7 @@ fn Scanner::ws(self : Scanner) -> Unit {
 }
 
 ///|
-fn Scanner::expect(self : Scanner, c : Int) -> Unit raise JsonError {
+fn Scanner::expect(self : Scanner, c : Int32) -> Unit raise JsonError {
   if self.peek() != c {
     raise self.fail()
   }
@@ -74,13 +75,13 @@ fn Scanner::kind_at(self : Scanner) -> Kind raise JsonError {
     0x22 => String
     0x74 | 0x66 => Boolean
     0x6E => Null
-    0x2D | 0x30..=0x39 => Number
+    0x2D | 0x30..<=0x39 => Number
     _ => raise self.fail()
   }
 }
 
 ///|
-fn check_depth(depth : Int) -> Unit raise JsonError {
+fn check_depth(depth : Int32) -> Unit raise JsonError {
   if depth > MAX_DEPTH {
     raise JsonError(13606, 1, DEPTH_MESSAGE)
   }
@@ -93,7 +94,7 @@ fn check_depth(depth : Int) -> Unit raise JsonError {
 /// container opened inside 129 containers fails at once, while a scalar or
 /// a member name inside 129 containers fails only once it is complete (so
 /// `x` or an unterminated string there is a 13609 instead).
-fn Scanner::skip_value(self : Scanner, depth : Int) -> Kind raise JsonError {
+fn Scanner::skip_value(self : Scanner, depth : Int32) -> Kind raise JsonError {
   let kind = self.kind_at()
   match kind {
     Object => {
@@ -184,9 +185,9 @@ fn Scanner::literal(self : Scanner, word : String) -> Unit raise JsonError {
 }
 
 ///|
-fn Scanner::digits(self : Scanner) -> Int {
+fn Scanner::digits(self : Scanner) -> Int32 {
   let start = self.pos
-  while self.peek() is (0x30..=0x39) {
+  while self.peek() is (0x30..<=0x39) {
     self.pos += 1
   }
   self.pos - start
@@ -220,11 +221,11 @@ fn Scanner::number(self : Scanner) -> Unit raise JsonError {
 }
 
 ///|
-fn hex_digit(c : Int) -> Int {
+fn hex_digit(c : Int32) -> Int32 {
   match c {
-    0x30..=0x39 => c - 0x30
-    0x61..=0x66 => c - 0x61 + 10
-    0x41..=0x46 => c - 0x41 + 10
+    0x30..<=0x39 => c - 0x30
+    0x61..<=0x66 => c - 0x61 + 10
+    0x41..<=0x46 => c - 0x41 + 10
     _ => -1
   }
 }

@@ -11,7 +11,7 @@ priv struct BucketDomain {
   /// domain units per 100 ns tick (3 for datetime, else 1)
   mult : Int64
   /// day number (since 0001-01-01) of domain value 0
-  base_day : Int
+  base_day : Int32
 }
 
 ///|

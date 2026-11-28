@@ -18,7 +18,7 @@
 ///|
 /// Length prefix bytes ROW encoding puts before a value of `ti`, which the
 /// variant data omits.
-fn variant_prefix_len(ti : TypeInfo) -> Int raise TdsError {
+fn variant_prefix_len(ti : TypeInfo) -> Int32 raise TdsError {
   match ti {
     Int1
     | Bit

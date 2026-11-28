@@ -4,7 +4,7 @@
 ///|
 /// 9809 state 1 (captured for binary ↔ character style 3): "The style 3 is
 /// not supported for conversions from varchar to varbinary."
-fn style_not_supported(style : Int, from : SqlType, to : SqlType) -> SqlError {
+fn style_not_supported(style : Int32, from : SqlType, to : SqlType) -> SqlError {
   sql_error(
     9809,
     "The style \{style} is not supported for conversions from \{from.base_name()} to \{to.base_name()}.",
@@ -12,7 +12,7 @@ fn style_not_supported(style : Int, from : SqlType, to : SqlType) -> SqlError {
 }
 
 ///|
-fn pad2s(n : Int) -> String {
+fn pad2s(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -21,7 +21,7 @@ fn pad2s(n : Int) -> String {
 }
 
 ///|
-fn money_text(units : Int64, style : Int) -> String {
+fn money_text(units : Int64, style : Int32) -> String {
   let d = Decimal::new(@bigint.BigInt::from_int64(units), 4)
   match style {
     0 | 1 => {
@@ -61,9 +61,9 @@ fn money_text(units : Int64, style : Int) -> String {
 pub fn render(
   v : Value,
   from : SqlType,
-  style : Int?,
-  target? : String = "varchar",
-  dates? : DateSettings = default_date_settings,
+  style : Int32?,
+  target~ : String = "varchar",
+  dates~ : DateSettings = default_date_settings,
 ) -> String raise SqlError {
   match v {
     Vector(data) => data.to_text()
@@ -141,7 +141,7 @@ fn utf16le_bytes(s : String) -> Bytes {
 }
 
 ///|
-fn char_capacity(t : SqlType) -> Int? {
+fn char_capacity(t : SqlType) -> Int32? {
   match t {
     Char(n, _) | NChar(n, _) => Some(n)
     VarChar(n, _) | NVarChar(n, _) => n
@@ -154,7 +154,7 @@ fn to_character(
   v : Value,
   from : SqlType,
   to : SqlType,
-  style : Int?,
+  style : Int32?,
   dates : DateSettings,
 ) -> Value raise SqlError {
   let text = match v {
@@ -227,7 +227,7 @@ fn to_character(
 }
 
 ///|
-fn parse_hex(s : String, start : Int) -> Bytes? {
+fn parse_hex(s : String, start : Int32) -> Bytes? {
   let n = s.length() - start
   if n < 0 || n % 2 != 0 {
     return None
@@ -243,7 +243,7 @@ fn parse_hex(s : String, start : Int) -> Bytes? {
 }
 
 ///|
-fn big_endian(n : Int64, width : Int) -> Bytes {
+fn big_endian(n : Int64, width : Int32) -> Bytes {
   Bytes::makei(width, fn(i) {
     (n >> (8 * (width - 1 - i))).to_int().land(0xFF).to_byte()
   })
@@ -254,7 +254,7 @@ fn to_binary(
   v : Value,
   from : SqlType,
   to : SqlType,
-  style : Int?,
+  style : Int32?,
 ) -> Value raise SqlError {
   let (bytes, left_aligned) = match v {
     String(s) =>
@@ -388,8 +388,8 @@ fn temporal_storage_bytes(v : Value, from : SqlType) -> Bytes {
     Time(s) | DateTime2(s) | DateTimeOffset(s) => s
     _ => 7
   }
-  let out : Array[Int] = []
-  let le = (n : Int64, width : Int) => {
+  let out : Array[Int32] = []
+  let le = (n : Int64, width : Int32) => {
     for i in 0..<width {
       out.push((n >> (8 * i)).to_int() & 0xFF)
     }

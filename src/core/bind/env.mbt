@@ -1,11 +1,13 @@
 ///|
+#derive(Debug)
 pub(all) struct VarInfo {
-  slot : Int
+  slot : Int32
   ty : @types.SqlType
-} derive(Debug)
+}
 
 ///|
 /// A column visible to expressions (from FROM, or a derived table).
+#derive(Debug)
 pub(all) struct ColumnRef {
   qualifier : String // lowercased table alias or name; "" if none
   name : String
@@ -18,13 +20,13 @@ pub(all) struct ColumnRef {
   /// (captured: query/derived-untyped-null). Views, inline functions,
   /// SELECT INTO and scalar subqueries type it int.
   untyped_null : Bool
-} derive(Debug)
+}
 
 ///|
 /// A table visible to queries.
 pub(all) struct TableBinding {
-  scope : Int // 0 database, 1 session (temp tables, table variables), 2 catalog views
-  id : Int
+  scope : Int32 // 0 database, 1 session (temp tables, table variables), 2 catalog views
+  id : Int32
   schema : String
   name : String
   columns : Array[ColumnRef]
@@ -60,17 +62,17 @@ pub(all) struct Catalog {
   )? raise @types.SqlError
   /// The current database's compatibility level (SOUNDEX below 110 keeps
   /// the old H/W rule).
-  vector_index : (Int, Int, Int, String) -> Int?
+  vector_index : (Int32, Int32, Int32, String) -> Int32?
   external_model : (String) -> Bool
   preview_features : () -> Bool
-  compat_level : () -> Int
+  compat_level : () -> Int32
 }
 
 ///|
 /// A user-defined function as the binder sees it (session/udf.mbt builds it
 /// from the stored CREATE FUNCTION).
 pub(all) struct UserFunction {
-  id : Int
+  id : Int32
   params : Array[UserParam]
   kind : UserFunctionKind
   /// SET ANSI_NULLS stored with the function (an inline body binds with it).
@@ -133,12 +135,12 @@ pub(all) struct Env {
   /// Common table expressions in scope, innermost last.
   ctes : Array[CteDef]
   /// OPTION (MAXRECURSION n) of the statement (default 100, 0 = unlimited).
-  maxrecursion : Int
+  maxrecursion : Int32
   /// Counter for plan-local ids (recursive CTE work tables).
-  ids : Ref[Int]
+  ids : Ref[Int32]
   /// Views and inline table-valued functions being expanded (nesting
   /// guard: an ALTERed module can reference itself).
-  nest : Int
+  nest : Int32
   /// The plan producing `columns`, when known: lets collation precedence
   /// see through derived tables, CTEs and views (bind/collation.mbt).
   from_plan : @ir.Plan?
@@ -191,17 +193,17 @@ pub(all) struct CteDef {
   name : String // lowercased
   def : @ast.Cte
   env : Env
-  work : (Int, Array[ColumnRef])?
+  work : (Int32, Array[ColumnRef])?
 }
 
 ///|
 pub fn Env::new(
   vars : Map[String, VarInfo],
-  collation? : @types.Collation = @types.default_collation,
-  catalog? : Catalog = Catalog::empty(),
-  deferred? : Array[@types.SqlError] = [],
-  ansi_nulls? : Bool = true,
-  options? : BindOptions = BindOptions::default(),
+  collation~ : @types.Collation = @types.default_collation,
+  catalog~ : Catalog = Catalog::empty(),
+  deferred~ : Array[@types.SqlError] = [],
+  ansi_nulls~ : Bool = true,
+  options~ : BindOptions = BindOptions::default(),
 ) -> Env {
   {
     vars,
@@ -249,10 +251,10 @@ fn Env::with_source(
 
 ///|
 fn err(
-  number : Int,
+  number : Int32,
   message : String,
-  state? : Int = 1,
-  severity? : Int = 16,
+  state~ : Int32 = 1,
+  severity~ : Int32 = 16,
 ) -> @types.SqlError {
   @types.sql_error(number, message, state~, severity~)
 }

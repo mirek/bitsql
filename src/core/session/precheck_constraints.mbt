@@ -10,7 +10,7 @@
 fn Session::precheck_constraints(
   self : Session,
   stmts : Array[@ast.Stmt],
-) -> Array[(@types.SqlError, Int)]? {
+) -> Array[(@types.SqlError, Int32)]? {
   for s in stmts {
     match self.constraint_errors(s) {
       Some(e) => return Some(e)
@@ -24,7 +24,7 @@ fn Session::precheck_constraints(
 fn Session::constraint_errors(
   self : Session,
   s : @ast.Stmt,
-) -> Array[(@types.SqlError, Int)]? {
+) -> Array[(@types.SqlError, Int32)]? {
   let line = s.span.line
   match s.kind {
     CreateTable({ body, .. })
@@ -102,8 +102,8 @@ fn body_constraint_errors(
   written : String,
   base : String,
   existing : Array[String],
-  line : Int,
-) -> Array[(@types.SqlError, Int)]? {
+  line : Int32,
+) -> Array[(@types.SqlError, Int32)]? {
   for k in body.constraints {
     if k.column_level && k.kind is ForeignKey(cols, _) && cols.length() > 1 {
       return Some([

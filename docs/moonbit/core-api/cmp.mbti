@@ -21,10 +21,20 @@ pub fn[T, K : Compare] minmax_by_key(T, T, (T) -> K) -> (T, T)
 // Errors
 
 // Types and methods
-pub(all) struct Reverse[T](T) derive(Eq, Hash, @debug.Debug)
-pub fn[T : Compare] Reverse::compare(Self[T], Self[T]) -> Int
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum Bound[T] {
+  Included(T)
+  Excluded(T)
+  Unbounded
+}
+pub fn[T : Eq] Bound::equal(Self[T], Self[T]) -> Bool
+pub fn[T : Hash] Bound::hash(Self[T]) -> Int32
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct Reverse[T](T)
+pub fn[T : Compare] Reverse::compare(Self[T], Self[T]) -> Int32
 pub fn[T : Eq] Reverse::equal(Self[T], Self[T]) -> Bool
-pub fn[T : Hash] Reverse::hash(Self[T]) -> Int
+pub fn[T : Hash] Reverse::hash(Self[T]) -> Int32
 pub impl[T : Compare] Compare for Reverse[T]
 #deprecated
 pub impl[T : Show] Show for Reverse[T]

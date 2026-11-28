@@ -10,7 +10,7 @@ import {
 }
 
 // Values
-pub fn bind_assignment_select(Env, @ast.Query) -> (BoundQuery, Array[(Int, @types.SqlType)]) raise @types.SqlError
+pub fn bind_assignment_select(Env, @ast.Query) -> (BoundQuery, Array[(Int32, @types.SqlType)]) raise @types.SqlError
 
 pub fn bind_dml_source(Env, Array[@ast.TableRef], TableBinding, Array[String], view? : DmlLeaf?) -> DmlSource raise @types.SqlError
 
@@ -28,7 +28,7 @@ pub fn compound_assignment(Env, @ast.AssignOp, @ir.Expr, @ir.Expr) -> @ir.Expr r
 
 pub fn constant_value(@ir.Expr) -> @types.Value?
 
-pub fn float_literal_class(String) -> (Double, Int)?
+pub fn float_literal_class(String) -> (Double, Int32)?
 
 pub fn float_range_error(String) -> @types.SqlError
 
@@ -56,7 +56,7 @@ pub fn rounding_type(@types.SqlType) -> Bool
 
 pub fn unify_types(Array[@types.SqlType]) -> @types.SqlType raise @types.SqlError
 
-pub fn untyped_null_column(@ir.Plan, Int) -> Bool
+pub fn untyped_null_column(@ir.Plan, Int32) -> Bool
 
 // Errors
 
@@ -68,11 +68,12 @@ pub(all) struct BindOptions {
 }
 pub fn BindOptions::default() -> Self
 
+#derive(@debug.Debug)
 pub(all) struct BoundQuery {
   plan : @ir.Plan
   columns : Array[@ir.ResultColumn]
-  order : Array[Int]
-} derive(@debug.Debug)
+  order : Array[Int32]
+}
 
 pub(all) struct Catalog {
   table : (@ast.ObjectName) -> TableBinding? raise @types.SqlError
@@ -83,13 +84,14 @@ pub(all) struct Catalog {
   function : (@ast.ObjectName) -> UserFunction? raise @types.SqlError
   user_type : (@ast.TypeName) -> Bool
   system_tvf : (String, Array[@types.Value]) -> (Array[ColumnRef], Array[Array[@types.Value]])? raise @types.SqlError
-  vector_index : (Int, Int, Int, String) -> Int?
+  vector_index : (Int32, Int32, Int32, String) -> Int32?
   external_model : (String) -> Bool
   preview_features : () -> Bool
-  compat_level : () -> Int
+  compat_level : () -> Int32
 }
 pub fn Catalog::empty() -> Self
 
+#derive(@debug.Debug)
 pub(all) struct ColumnRef {
   qualifier : String
   name : String
@@ -97,30 +99,30 @@ pub(all) struct ColumnRef {
   nullable : Bool
   origin : @ir.Origin
   untyped_null : Bool
-} derive(@debug.Debug)
+}
 
 pub(all) struct CteDef {
   name : String
   def : @ast.Cte
   env : Env
-  work : (Int, Array[ColumnRef])?
+  work : (Int32, Array[ColumnRef])?
 }
 
 pub(all) struct DmlLeaf {
   plan : @ir.Plan
   columns : Array[ColumnRef]
-  visible : Int
-  base : Int
-  rowid : Int
+  visible : Int32
+  base : Int32
+  rowid : Int32
 }
 
 pub(all) struct DmlSource {
   plan : @ir.Plan
   columns : Array[ColumnRef]
-  leaf_start : Int
-  leaf_width : Int
-  base : Int
-  rowid : Int
+  leaf_start : Int32
+  leaf_width : Int32
+  base : Int32
+  rowid : Int32
 }
 
 pub(all) struct Env {
@@ -130,9 +132,9 @@ pub(all) struct Env {
   collation : @types.Collation
   catalog : Catalog
   ctes : Array[CteDef]
-  maxrecursion : Int
-  ids : @ref.Ref[Int]
-  nest : Int
+  maxrecursion : Int32
+  ids : @ref.Ref[Int32]
+  nest : Int32
   from_plan : @ir.Plan?
   literal_params : Bool
   deferred : Array[@types.SqlError]
@@ -147,20 +149,21 @@ pub fn Env::with_columns(Self, Array[ColumnRef]) -> Self
 pub fn Env::with_ctes(Self, Array[@ast.Cte]) -> Self
 
 pub(all) struct TableBinding {
-  scope : Int
-  id : Int
+  scope : Int32
+  id : Int32
   schema : String
   name : String
   columns : Array[ColumnRef]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TypeContext {
   Declaration
   Conversion
-} derive(Eq, @debug.Debug)
+}
 
 pub(all) struct UserFunction {
-  id : Int
+  id : Int32
   params : Array[UserParam]
   kind : UserFunctionKind
   ansi_nulls : Bool
@@ -179,10 +182,11 @@ pub(all) struct UserParam {
   table_type : String?
 }
 
+#derive(@debug.Debug)
 pub(all) struct VarInfo {
-  slot : Int
+  slot : Int32
   ty : @types.SqlType
-} derive(@debug.Debug)
+}
 
 // Type aliases
 

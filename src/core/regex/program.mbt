@@ -1,40 +1,40 @@
 ///|
 priv enum Node {
   Empty
-  Rune(Array[(Int, Int)], Bool, Bool)
+  Rune(Array[(Int32, Int32)], Bool, Bool)
   ByteAny
-  Assert(Int)
+  Assert(Int32)
   Sequence(Array[Node])
   Choice(Array[Node])
-  Repeat(Node, Int, Int?, Bool)
-  Capture(Int, Node)
+  Repeat(Node, Int32, Int32?, Bool)
+  Capture(Int32, Node)
 }
 
 ///|
 priv enum Op {
   Accept
-  Rune(Array[(Int, Int)], Bool, Bool, Int)
-  ByteAny(Int)
-  Assert(Int, Int)
-  Save(Int, Int)
-  Split(Int, Int)
+  Rune(Array[(Int32, Int32)], Bool, Bool, Int32)
+  ByteAny(Int32)
+  Assert(Int32, Int32)
+  Save(Int32, Int32)
+  Split(Int32, Int32)
 }
 
 ///|
 pub struct Program {
   priv code : Array[Op]
-  priv entry : Int
-  groups : Int
+  priv entry : Int32
+  groups : Int32
 }
 
 ///|
 pub struct Match {
   /// UTF-8 byte offsets, end-exclusive; group zero is the whole match.
-  groups : Array[(Int, Int)?]
+  groups : Array[(Int32, Int32)?]
 }
 
 ///|
-fn emit(code : Array[Op], op : Op) -> Int raise @types.SqlError {
+fn emit(code : Array[Op], op : Op) -> Int32 raise @types.SqlError {
   if code.length() >= 100000 {
     raise @types.emulator_error(
       @types.EMU_WORK_BUDGET,
@@ -49,9 +49,9 @@ fn emit(code : Array[Op], op : Op) -> Int raise @types.SqlError {
 ///|
 fn lower(
   node : Node,
-  next : Int,
+  next : Int32,
   code : Array[Op],
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   match node {
     Empty => next
     Rune(ranges, negate, fold) => emit(code, Rune(ranges, negate, fold, next))
@@ -126,7 +126,7 @@ fn lower(
 }
 
 ///|
-fn program(node : Node, groups : Int) -> Program raise @types.SqlError {
+fn program(node : Node, groups : Int32) -> Program raise @types.SqlError {
   let code : Array[Op] = [Accept]
   let entry = lower(Capture(0, node), 0, code)
   { code, entry, groups: groups + 1, }

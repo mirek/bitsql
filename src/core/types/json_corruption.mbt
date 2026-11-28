@@ -1,5 +1,5 @@
 ///|
-fn json_corruption_error(state : Int) -> SqlError {
+fn json_corruption_error(state : Int32) -> SqlError {
   sql_error(
     13643,
     "Encountered corrupted JSON type. Please run DBCC CHECKTABLE with EXTENDED_LOGICAL_CHECKS to identify the rows. The remedy is to delete the rows and insert the JSON documents as character strings.",
@@ -106,7 +106,7 @@ fn JsonData::path_nodes(
 pub fn JsonData::validate_path(
   self : JsonData,
   path : String,
-  state? : Int = 8,
+  state~ : Int32 = 8,
 ) -> Unit raise SqlError {
   if self.corrupted && self.path_nodes(path).any(n => n.has_corruption()) {
     raise json_corruption_error(state)

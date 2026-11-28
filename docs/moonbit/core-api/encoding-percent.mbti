@@ -10,12 +10,17 @@ pub fn decode(StringView) -> String raise Malformed
 
 pub fn decode_lossy(StringView) -> String
 
+pub fn decode_to_bytes(StringView) -> Bytes raise Malformed
+
 pub fn encode(StringView) -> String
 
+pub fn encode_bytes(BytesView) -> String
+
 // Errors
+#derive(@debug.Debug)
 pub suberror Malformed {
   Malformed(StringView)
-} derive(@debug.Debug)
+}
 
 // Types and methods
 

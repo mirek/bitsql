@@ -9,7 +9,7 @@ their own licenses. The CC0 dedication does not cover them.
 | Component | License | Text |
 | --- | --- | --- |
 | [moonbitlang/core](https://github.com/moonbitlang/core) (MoonBit standard library) | Apache-2.0 | [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt), NOTICE: [licenses/moonbitlang-core-NOTICE.txt](licenses/moonbitlang-core-NOTICE.txt) (includes fdlibm, V8 and Go BSD notices and the Arm MIT notice) |
-| [moonbitlang/async](https://github.com/moonbitlang/async) 0.22.4 (native host only) | Apache-2.0 | [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt) |
+| [moonbitlang/async](https://github.com/moonbitlang/async) 0.22.11 (native host only) | Apache-2.0 | [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt) |
 | RE2 Unicode tables ([google/re2](https://github.com/google/re2)), generated into `src/core` | BSD-3-Clause | [docs/reference/vendor/re2/LICENSE](docs/reference/vendor/re2/LICENSE) |
 
 `licenses/moonbitlang-core-NOTICE.txt` is taken from moonbitlang/core

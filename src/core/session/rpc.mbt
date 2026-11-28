@@ -58,14 +58,14 @@ priv suberror ParamClash {
 priv struct Bound {
   frame : Frame
   types : Array[@types.SqlType]
-  slots : Array[Int]
+  slots : Array[Int32]
 }
 
 ///|
 /// How a module (procedure, EXEC string, sp_executesql text) ended.
 priv enum ModuleEnd {
   /// Ran to its end, or RETURN (with a status for RETURN <expr>).
-  Completed(Int?)
+  Completed(Int32?)
   /// An error ended only the module (AbortScope): no return status.
   ScopeAborted
 }
@@ -74,7 +74,7 @@ priv enum ModuleEnd {
 priv struct ModuleRun {
   end : ModuleEnd
   /// Highest severity of the module's own errors (Frame::worst).
-  worst : Int
+  worst : Int32
   /// Final values and types of the parameters, by parameter index.
   values : Array[@types.Value]
   types : Array[@types.SqlType]
@@ -111,7 +111,7 @@ fn Session::continue_rpc_module(
 /// 10 - severity of its worst own error (11 → -1 … 18 → -8), else 0
 /// (captured: proc/return-status, gaps-procedures #044-#066). None when
 /// an error ended the module.
-fn ModuleRun::status(self : ModuleRun) -> Int? {
+fn ModuleRun::status(self : ModuleRun) -> Int32? {
   match self.end {
     Completed(Some(s)) => Some(s)
     Completed(None) => Some(if self.worst > 10 { 10 - self.worst } else { 0 })
@@ -124,7 +124,7 @@ fn ModuleRun::status(self : ModuleRun) -> Int? {
 /// or around its batch: the error, its line and the return status sent
 /// after it (None: no RETURNSTATUS).
 priv suberror ProcFail {
-  ProcFail(@types.SqlError, Int, Int?)
+  ProcFail(@types.SqlError, Int32, Int32?)
 }
 
 ///|
@@ -134,7 +134,7 @@ priv suberror ProcFail {
 fn arg_conversion_error(
   from : @types.SqlType,
   to : @types.SqlType,
-  state : Int,
+  state : Int32,
 ) -> @types.SqlError {
   @types.sql_error(
     8114,
@@ -153,7 +153,7 @@ fn Session::bind_params(
   params : Array[@ast.Param],
   bound : Array[Arg?],
   owner~ : String?,
-  conv_state~ : Int,
+  conv_state~ : Int32,
 ) -> Bound raise {
   let frame = Frame::new(proc_name=owner)
   let types : Array[@types.SqlType] = []
@@ -165,7 +165,7 @@ fn Session::bind_params(
     }
     if is_cursor_type(p.type_) {
       frame.cursor_vars[p.name.to_lower()] = None
-      frame.cursor_params.add(p.name.to_lower())
+      frame.cursor_params.insert(p.name.to_lower())
       types.push(@types.SqlType::Int)
       slots.push(-1)
       continue
@@ -223,8 +223,8 @@ fn Session::bind_params(
 fn Session::run_module(
   self : Session,
   bound : Bound,
-  levels~ : Int,
-  ansi_nulls? : Bool? = None,
+  levels~ : Int32,
+  ansi_nulls~ : Bool? = None,
   body : () -> Unit raise,
 ) -> ModuleRun raise {
   let frame = bound.frame
@@ -250,10 +250,10 @@ fn Session::run_module(
   self.flags_shared = true
   // local temp tables created by the module are dropped when it ends
   // (captured: captured-gaps/gaps-temp_tables #022/#023, an sp_executesql RPC)
-  let temps_before : Set[Int] = Set([])
+  let temps_before : Set[Int32] = Set([])
   if self.temp.has_tables() {
     for t in self.temp.tables() {
-      temps_before.add(t.id)
+      temps_before.insert(t.id)
     }
   }
   self.frames.push(frame)
@@ -372,7 +372,7 @@ fn missing_proc_error(name : String) -> @types.SqlError {
 
 ///|
 /// 266 "Transaction count after EXECUTE ..." (line 0; captured state 2).
-fn tran_count_error(before : Int, after : Int) -> @types.SqlError {
+fn tran_count_error(before : Int32, after : Int32) -> @types.SqlError {
   @types.sql_error(
     266,
     "Transaction count after EXECUTE indicates a mismatching number of BEGIN and COMMIT statements. Previous count = \{before}, current count = \{after}.",
@@ -387,7 +387,7 @@ pub fn Session::run_rpc(
   self : Session,
   call : @tds.RpcCall,
   now : Int64,
-  first? : Bool = true,
+  first~ : Bool = true,
 ) -> Array[@reply.Item] {
   let continuation = self.rpc_continuation
   self.rpc_continuation = None
@@ -556,8 +556,8 @@ pub fn Session::run_rpc(
 fn Session::rpc_fail(
   self : Session,
   e : @types.SqlError,
-  line : Int,
-  status : Int?,
+  line : Int32,
+  status : Int32?,
   wire : Array[(@tds.RpcParam, Arg)],
 ) -> Unit {
   self.rt.error = e.number()
@@ -574,7 +574,7 @@ fn Session::rpc_fail(
 fn Session::echo_outputs(
   self : Session,
   wire : Array[(@tds.RpcParam, Arg)],
-  from : Int,
+  from : Int32,
 ) -> Unit {
   for i, pair in wire {
     let (p, _) = pair
@@ -600,7 +600,7 @@ fn Session::echo_outputs(
 fn Session::output_values(
   self : Session,
   wire : Array[(@tds.RpcParam, Arg)],
-  index : Array[Int?],
+  index : Array[Int32?],
   run : ModuleRun,
 ) -> Array[@reply.Item] raise {
   let items = []
@@ -691,7 +691,7 @@ fn Session::rpc_proc(
   // arguments: named by name, unnamed by their position
   let params = proc.def.params
   let bound : Array[Arg?] = Array::make(params.length(), None)
-  let index : Array[Int?] = Array::make(wire.length(), None)
+  let index : Array[Int32?] = Array::make(wire.length(), None)
   self.error_line = Some(0)
   for i, pair in wire {
     let (p, a) = pair
@@ -780,8 +780,8 @@ fn Session::executesql_args(
   decls : String,
   args : Array[(String?, Arg)],
   rpc~ : Bool,
-  line~ : Int,
-) -> (String, Array[@ast.Param], Array[Arg?], Array[Int?]) raise {
+  line~ : Int32,
+) -> (String, Array[@ast.Param], Array[Arg?], Array[Int32?]) raise {
   let sql = match stmt {
     Some((String(s), ty)) if ty.is_unicode() => s
     _ =>
@@ -848,7 +848,7 @@ fn Session::executesql_args(
     raise e
   }
   let bound : Array[Arg?] = Array::make(params.length(), None)
-  let index : Array[Int?] = Array::make(args.length(), None)
+  let index : Array[Int32?] = Array::make(args.length(), None)
   let mut unmatched = false
   for i, pair in args {
     let (name, a) = pair
@@ -912,7 +912,7 @@ fn Session::run_dynamic(
   self : Session,
   sql : String,
   bound : Bound,
-  levels~ : Int,
+  levels~ : Int32,
 ) -> ModuleRun raise {
   let saved_text = self.text
   // a USE inside dynamic SQL lasts until the end of that scope (captured:
@@ -966,7 +966,7 @@ fn Session::rpc_executesql(
   )
   let b = self.executesql_frame(params, bound)
   let before = self.rt.trancount
-  let index : Array[Int?] = Array::makei(wire.length(), i => {
+  let index : Array[Int32?] = Array::makei(wire.length(), i => {
     if i >= 2 {
       arg_index[i - 2]
     } else {
@@ -984,9 +984,9 @@ fn Session::rpc_module_end(
   self : Session,
   run : ModuleRun,
   wire : Array[(@tds.RpcParam, Arg)],
-  index : Array[Int?],
-  before : Int,
-  prefix? : Array[@reply.Item] = [],
+  index : Array[Int32?],
+  before : Int32,
+  prefix~ : Array[@reply.Item] = [],
 ) -> Unit raise {
   let status = self.rt.error
   if run.end is ScopeAborted {
@@ -1081,7 +1081,7 @@ fn Session::rpc_prepare(
       }
     }
   }
-  let index : Array[Int?] = Array::makei(wire.length(), i => {
+  let index : Array[Int32?] = Array::makei(wire.length(), i => {
     if i >= 3 {
       arg_index[i - 3]
     } else {
@@ -1129,7 +1129,7 @@ fn Session::rpc_execute(
   )
   let b = self.executesql_frame(params, bound)
   let before = self.rt.trancount
-  let index : Array[Int?] = Array::makei(wire.length(), i => {
+  let index : Array[Int32?] = Array::makei(wire.length(), i => {
     if i >= 1 {
       arg_index[i - 1]
     } else {
@@ -1151,7 +1151,7 @@ fn Session::rpc_execute(
 fn Session::callee_error(
   self : Session,
   e : @types.SqlError,
-  line : Int,
+  line : Int32,
   owner : String?,
 ) -> Unit raise {
   self.rt.error = e.number()
@@ -1204,8 +1204,8 @@ fn Session::exec_arg_value(self : Session, a : @ast.ExecArg) -> Arg? raise {
 /// (ERROR_PROCEDURE()) and a TRY catches it.
 fn Session::exec_module_end(
   self : Session,
-  status : Int?,
-  before : Int,
+  status : Int32?,
+  before : Int32,
   owner : String?,
 ) -> Unit raise {
   guard status is Some(st) else {
@@ -1252,7 +1252,7 @@ fn Session::exec_string(self : Session, parts : Array[@ast.Expr]) -> Unit raise 
 fn Session::exec_proc_stmt(
   self : Session,
   e : @ast.Exec,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   let name = match e.target {
     ExecProc(name) => name
@@ -1382,7 +1382,7 @@ fn Session::exec_proc_stmt(
 fn Session::exec_executesql(
   self : Session,
   e : @ast.Exec,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   let values = e.args.map(a => {
     let arg = match self.exec_arg_value(a) {
@@ -1461,7 +1461,11 @@ fn Session::exec_executesql(
 }
 
 ///|
-fn Session::set_return_var(self : Session, rv : String?, status : Int) -> Unit {
+fn Session::set_return_var(
+  self : Session,
+  rv : String?,
+  status : Int32,
+) -> Unit {
   guard rv is Some(rv) else { return }
   match self.frame().vars.get(rv.to_lower()) {
     Some(info) =>
@@ -1483,7 +1487,7 @@ fn Session::write_back_outputs(
   e : @ast.Exec,
   params : Array[@ast.Param],
   run : ModuleRun,
-  skip? : Int = 0,
+  skip~ : Int32 = 0,
 ) -> Unit raise {
   for i, a in e.args {
     guard i >= skip && a.output && a.value.kind is Var(vname) else { continue }

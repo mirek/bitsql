@@ -5,7 +5,7 @@
 
 ///|
 /// Days before each Hijri month (month 12 has 30 days in leap years).
-let hijri_month_days : Array[Int] = [
+let hijri_month_days : Array[Int32] = [
   0, 30, 59, 89, 118, 148, 177, 207, 236, 266, 295, 325, 355,
 ]
 
@@ -22,12 +22,12 @@ let hijri_month_names : Array[String] = [
 ]
 
 ///|
-fn hijri_leap(y : Int) -> Bool {
+fn hijri_leap(y : Int32) -> Bool {
   (y * 11 + 14) % 30 < 11
 }
 
 ///|
-fn hijri_year_days(y : Int) -> Int {
+fn hijri_year_days(y : Int32) -> Int32 {
   if hijri_leap(y) {
     355
   } else {
@@ -38,7 +38,7 @@ fn hijri_year_days(y : Int) -> Int {
 ///|
 /// 1-based absolute day (0001-01-01 = 1) of the last day before Hijri year
 /// `y`.
-fn hijri_days_up_to(y : Int) -> Int {
+fn hijri_days_up_to(y : Int32) -> Int32 {
   let n30 = (y - 1) / 30 * 30
   let mut left = y - n30 - 1
   let mut n = n30 * 10631 / 30 + 227013
@@ -51,7 +51,7 @@ fn hijri_days_up_to(y : Int) -> Int {
 
 ///|
 /// Days in a Hijri month.
-fn hijri_month_length(y : Int, m : Int) -> Int {
+fn hijri_month_length(y : Int32, m : Int32) -> Int32 {
   if m == 12 {
     if hijri_leap(y) {
       30
@@ -67,7 +67,7 @@ fn hijri_month_length(y : Int, m : Int) -> Int {
 
 ///|
 /// A valid Hijri date (years 1..9999).
-fn hijri_valid(y : Int, m : Int, d : Int) -> Bool {
+fn hijri_valid(y : Int32, m : Int32, d : Int32) -> Bool {
   y >= 1 &&
   y <= 9999 &&
   m >= 1 &&
@@ -79,7 +79,7 @@ fn hijri_valid(y : Int, m : Int, d : Int) -> Bool {
 ///|
 /// Hijri (year, month, day) of a date (days since 0001-01-01), or None
 /// before 622-07-18 (proleptic Gregorian), where the calendar starts.
-fn hijri_from_days(days : Int) -> (Int, Int, Int)? {
+fn hijri_from_days(days : Int32) -> (Int32, Int32, Int32)? {
   let mut n = days + 1
   if n <= hijri_days_up_to(1) {
     return None
@@ -105,7 +105,7 @@ fn hijri_from_days(days : Int) -> (Int, Int, Int)? {
 
 ///|
 /// Days since 0001-01-01 of a valid Hijri date.
-fn days_from_hijri(y : Int, m : Int, d : Int) -> Int {
+fn days_from_hijri(y : Int32, m : Int32, d : Int32) -> Int32 {
   hijri_days_up_to(y) + hijri_month_days[m - 1] + d - 1
 }
 

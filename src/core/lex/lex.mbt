@@ -1,44 +1,44 @@
 ///|
 priv struct Lexer {
   src : String
-  mut pos : Int
-  mut line : Int
-  mut line_start : Int
+  mut pos : Int32
+  mut line : Int32
+  mut line_start : Int32
   tokens : Array[Token]
 }
 
 ///|
-fn is_space(c : Int) -> Bool {
+fn is_space(c : Int32) -> Bool {
   c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12 || c == 0xA0
 }
 
 ///|
-fn is_digit(c : Int) -> Bool {
+fn is_digit(c : Int32) -> Bool {
   c >= 48 && c <= 57
 }
 
 ///|
-fn is_hex(c : Int) -> Bool {
+fn is_hex(c : Int32) -> Bool {
   is_digit(c) || (c >= 97 && c <= 102) || (c >= 65 && c <= 70)
 }
 
 ///|
-fn is_letter(c : Int) -> Bool {
+fn is_letter(c : Int32) -> Bool {
   (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || c >= 0x80
 }
 
 ///|
-fn is_word_start(c : Int) -> Bool {
+fn is_word_start(c : Int32) -> Bool {
   is_letter(c) || c == 95 || c == 35 // _ #
 }
 
 ///|
-fn is_word_part(c : Int) -> Bool {
+fn is_word_part(c : Int32) -> Bool {
   is_letter(c) || is_digit(c) || c == 95 || c == 35 || c == 36 || c == 64 // _ # $ @
 }
 
 ///|
-fn Lexer::at(self : Lexer, i : Int) -> Int {
+fn Lexer::at(self : Lexer, i : Int32) -> Int32 {
   if i < self.src.length() {
     self.src[i].to_int()
   } else {
@@ -49,13 +49,13 @@ fn Lexer::at(self : Lexer, i : Int) -> Int {
 ///|
 /// Span for `[start, end)`; `start` must be on the current line bookkeeping,
 /// i.e. call before `advance_to(end)`.
-fn Lexer::span(self : Lexer, start : Int, end : Int) -> @ast.Span {
+fn Lexer::span(self : Lexer, start : Int32, end : Int32) -> @ast.Span {
   { start, end, line: self.line, col: start - self.line_start + 1, }
 }
 
 ///|
 /// Moves to `end`, counting newlines on the way.
-fn Lexer::advance_to(self : Lexer, end : Int) -> Unit {
+fn Lexer::advance_to(self : Lexer, end : Int32) -> Unit {
   for i in self.pos..<end {
     if self.src[i] == '\n' {
       self.line += 1
@@ -70,8 +70,8 @@ fn Lexer::push(
   self : Lexer,
   kind : TokenKind,
   text : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Unit {
   self.tokens.push({ kind, text, span: self.span(start, end), })
   self.advance_to(end)
@@ -79,7 +79,7 @@ fn Lexer::push(
 
 ///|
 fn lex_error(
-  number : Int,
+  number : Int32,
   message : String,
   span : @ast.Span,
 ) -> @ast.SyntaxError {
@@ -90,7 +90,11 @@ fn lex_error(
 /// Scans a delimited run closed by `close`, where a doubled `close` is an
 /// escaped literal. Returns (unescaped text, end offset after the closing
 /// delimiter) or None when unterminated.
-fn Lexer::delimited(self : Lexer, from : Int, close : Int) -> (String, Int)? {
+fn Lexer::delimited(
+  self : Lexer,
+  from : Int32,
+  close : Int32,
+) -> (String, Int32)? {
   let sb = StringBuilder()
   let n = self.src.length()
   for i = from, seg = from; i < n; {
@@ -166,7 +170,7 @@ pub fn lex(src : String) -> Array[Token] raise @ast.SyntaxError {
         Some((text, end)) =>
           lx.push(if national { NStr } else { Str }, text, start, end)
         None => {
-          let rest = src.view(start_offset=from).to_owned()
+          let rest = src.clamped_view(start=from).to_owned()
           raise lex_error(
             105,
             "Unclosed quotation mark after the character string '\{rest}'.",
@@ -179,7 +183,7 @@ pub fn lex(src : String) -> Array[Token] raise @ast.SyntaxError {
       match lx.delimited(start + 1, close) {
         Some((text, end)) => lx.push(QuotedIdent, text, start, end)
         None => {
-          let rest = src.view(start_offset=start + 1).to_owned()
+          let rest = src.clamped_view(start=start + 1).to_owned()
           raise lex_error(
             105,
             "Unclosed quotation mark after the character string '\{rest}'.",
@@ -199,7 +203,7 @@ pub fn lex(src : String) -> Array[Token] raise @ast.SyntaxError {
         } else {
           Variable
         },
-        src.view(start_offset=start, end_offset=end).to_owned(),
+        src.clamped_view(start~, end~).to_owned(),
         start,
         end,
       )
@@ -208,42 +212,22 @@ pub fn lex(src : String) -> Array[Token] raise @ast.SyntaxError {
       while end < n && is_hex(lx.at(end)) {
         end += 1
       }
-      lx.push(
-        BinaryLit,
-        src.view(start_offset=start, end_offset=end).to_owned(),
-        start,
-        end,
-      )
+      lx.push(BinaryLit, src.clamped_view(start~, end~).to_owned(), start, end)
     } else if is_digit(c) || (c == 46 && is_digit(c1)) {
       let (kind, end) = lx.number_end(start)
-      lx.push(
-        kind,
-        src.view(start_offset=start, end_offset=end).to_owned(),
-        start,
-        end,
-      )
+      lx.push(kind, src.clamped_view(start~, end~).to_owned(), start, end)
     } else if c == 36 && (is_digit(c1) || c1 == 46) { // $12.50
       let (_, end) = lx.number_end(start + 1)
-      lx.push(
-        Money,
-        src.view(start_offset=start, end_offset=end).to_owned(),
-        start,
-        end,
-      )
+      lx.push(Money, src.clamped_view(start~, end~).to_owned(), start, end)
     } else if is_word_start(c) || (c == 36 && is_word_start(c1)) {
       let mut end = start + 1
       while end < n && is_word_part(lx.at(end)) {
         end += 1
       }
-      lx.push(
-        Word,
-        src.view(start_offset=start, end_offset=end).to_owned(),
-        start,
-        end,
-      )
+      lx.push(Word, src.clamped_view(start~, end~).to_owned(), start, end)
     } else {
       let two = if start + 2 <= n {
-        src.view(start_offset=start, end_offset=start + 2).to_owned()
+        src.clamped_view(start~, end=start + 2).to_owned()
       } else {
         ""
       }
@@ -252,12 +236,12 @@ pub fn lex(src : String) -> Array[Token] raise @ast.SyntaxError {
       } else if PUNCT1.contains_code_unit(src[start]) {
         lx.push(
           Punct,
-          src.view(start_offset=start, end_offset=start + 1).to_owned(),
+          src.clamped_view(start~, end=start + 1).to_owned(),
           start,
           start + 1,
         )
       } else {
-        let ch = src.view(start_offset=start, end_offset=start + 1).to_owned()
+        let ch = src.clamped_view(start~, end=start + 1).to_owned()
         raise lex_error(
           102,
           "Incorrect syntax near '\{ch}'.",
@@ -272,7 +256,7 @@ pub fn lex(src : String) -> Array[Token] raise @ast.SyntaxError {
 
 ///|
 /// End of a numeric literal starting at `start` (digits or `.`), and its kind.
-fn Lexer::number_end(self : Lexer, start : Int) -> (TokenKind, Int) {
+fn Lexer::number_end(self : Lexer, start : Int32) -> (TokenKind, Int32) {
   let mut end = start
   let mut kind = IntNum
   while is_digit(self.at(end)) {

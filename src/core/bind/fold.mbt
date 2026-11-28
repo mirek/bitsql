@@ -149,7 +149,7 @@ fn truncates(from : @types.SqlType, to : @types.SqlType) -> Bool {
 }
 
 ///|
-fn string_len_units(t : @types.SqlType) -> Int? {
+fn string_len_units(t : @types.SqlType) -> Int32? {
   match t {
     Char(n, _) | NChar(n, _) | Binary(n) => Some(n)
     VarChar(n, _) | NVarChar(n, _) | VarBinary(n) => n

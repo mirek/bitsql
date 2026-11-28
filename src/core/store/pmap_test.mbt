@@ -1,11 +1,11 @@
 ///|
-fn icmp(a : Int, b : Int) -> Int {
+fn icmp(a : Int32, b : Int32) -> Int32 {
   a.compare(b)
 }
 
 ///|
 test "add/get/remove keep order and invariants; old versions unchanged" {
-  let mut m : @store.PMap[Int, String] = @store.PMap::empty(icmp)
+  let mut m : @store.PMap[Int32, String] = @store.PMap::empty(icmp)
   let versions = []
   // deterministic pseudo-random order
   let mut x = 7
@@ -38,11 +38,11 @@ test "add/get/remove keep order and invariants; old versions unchanged" {
 
 ///|
 test "range seeks with inclusive/exclusive bounds" {
-  let mut m : @store.PMap[Int, Int] = @store.PMap::empty(icmp)
+  let mut m : @store.PMap[Int32, Int32] = @store.PMap::empty(icmp)
   for i in 0..<20 {
     m = m.add(i * 2, i)
   }
-  let ks = (it : Iter[(Int, Int)]) => it.map(kv => kv.0).collect()
+  let ks = (it : Iter[(Int32, Int32)]) => it.map(kv => kv.0).collect()
   assert_eq(ks(m.range(lo=4, hi=10)), [4, 6, 8, 10])
   assert_eq(ks(m.range(lo=4, hi=10, lo_incl=false, hi_incl=false)), [6, 8])
   assert_eq(ks(m.range(lo=35)), [36, 38])
@@ -83,7 +83,7 @@ test "retain and from_sorted rebuild balanced maps" {
 test "add_all equals repeated add" {
   let mut x = 11
   for size in [0, 10, 100, 1000] {
-    let mut base : @store.PMap[Int, Int] = @store.PMap::empty(icmp)
+    let mut base : @store.PMap[Int32, Int32] = @store.PMap::empty(icmp)
     for i in 0..<size {
       base = base.add(i * 3, i)
     }

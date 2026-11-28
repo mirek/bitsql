@@ -22,16 +22,16 @@ priv struct NumStyle {
 priv struct NetNumber {
   negative : Bool
   digits : String
-  exp : Int
+  exp : Int32
 }
 
 ///|
-fn net_white(c : Int) -> Bool {
+fn net_white(c : Int32) -> Bool {
   c == 0x20 || (c >= 0x09 && c <= 0x0D)
 }
 
 ///|
-fn net_digit(c : Int) -> Bool {
+fn net_digit(c : Int32) -> Bool {
   c >= 0x30 && c <= 0x39
 }
 
@@ -39,7 +39,7 @@ fn net_digit(c : Int) -> Bool {
 /// .NET MatchChars: `pat` at position `i` of `s` (a no-break space in the
 /// pattern also matches a plain space, captured: '1 234,5' parses in
 /// fr-FR, U+202F does not); the position after it, or None.
-fn match_chars(s : String, i : Int, pat : String) -> Int? {
+fn match_chars(s : String, i : Int32, pat : String) -> Int32? {
   if pat.length() == 0 || i + pat.length() > s.length() {
     return None
   }
@@ -60,7 +60,7 @@ fn match_chars(s : String, i : Int, pat : String) -> Int? {
 /// always allowed (all PARSE styles).
 fn net_parse_number(s : String, st : NumStyle, c : CultureData) -> NetNumber? {
   let n = s.length()
-  let at = (i : Int) => if i < n { s.code_unit_at(i).to_int() } else { 0 }
+  let at = (i : Int32) => if i < n { s.code_unit_at(i).to_int() } else { 0 }
   let (dec_sep, group_sep) = if st.currency {
     (c.c_dec, c.c_group)
   } else {
@@ -268,7 +268,7 @@ fn net_decimal(x : NetNumber) -> @types.Decimal? {
   if x.exp > 80 || x.exp < -80 {
     return None
   }
-  let coef = @bigint.BigInt::from_string(x.digits)
+  let coef = try! @string.parse_bigint(x.digits)
   let d = if x.exp >= 0 {
     @types.Decimal::new(coef, 0).rescale(x.exp).coef()
   } else {
@@ -389,7 +389,7 @@ fn parse_call(
       guard net_decimal(x) is Some(d) else { return fail() }
       let r = d.rescale(4)
       let limit = if t is Money {
-        @bigint.BigInt::from_string("9223372036854775807")
+        try! @string.parse_bigint("9223372036854775807")
       } else {
         @bigint.BigInt::from_int(2147483647)
       }
@@ -464,7 +464,7 @@ fn parse_call(
 /// digits) to the target type. None when out of the type's range.
 fn parse_temporal_result(
   ticks : Int64,
-  offset : Int?,
+  offset : Int32?,
   t : @types.SqlType,
 ) -> @types.Value? {
   match t {

@@ -70,7 +70,7 @@ fn compact_value(value : @types.Value) -> Int64? {
 
 ///|
 /// Sort directly from input rows, without copying a column just to reject it.
-fn compact_row_words(values : Array[Row], column : Int) -> Array[Int64]? {
+fn compact_row_words(values : Array[Row], column : Int32) -> Array[Int64]? {
   if !values.is_empty() &&
     (
       compact_value(values[0][column]) is None ||

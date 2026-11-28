@@ -2,7 +2,7 @@
 /// Bounds-checked little-endian cursor over a message payload.
 pub struct Reader {
   data : BytesView
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -11,7 +11,7 @@ pub fn Reader::new(data : BytesView) -> Reader {
 }
 
 ///|
-pub fn Reader::remaining(self : Reader) -> Int {
+pub fn Reader::remaining(self : Reader) -> Int32 {
   self.data.length() - self.pos
 }
 
@@ -21,14 +21,14 @@ pub fn Reader::at_end(self : Reader) -> Bool {
 }
 
 ///|
-fn Reader::need(self : Reader, n : Int, what : String) -> Unit raise TdsError {
+fn Reader::need(self : Reader, n : Int32, what : String) -> Unit raise TdsError {
   if !@proved.fits(self.pos, n, 1, self.data.length()) {
     raise Malformed("truncated \{what}")
   }
 }
 
 ///|
-pub fn Reader::u8(self : Reader) -> Int raise TdsError {
+pub fn Reader::u8(self : Reader) -> Int32 raise TdsError {
   self.need(1, "byte")
   let v = self.data[self.pos].to_int()
   self.pos += 1
@@ -36,7 +36,7 @@ pub fn Reader::u8(self : Reader) -> Int raise TdsError {
 }
 
 ///|
-pub fn Reader::u16le(self : Reader) -> Int raise TdsError {
+pub fn Reader::u16le(self : Reader) -> Int32 raise TdsError {
   self.need(2, "uint16")
   let d = self.data
   let p = self.pos
@@ -45,7 +45,7 @@ pub fn Reader::u16le(self : Reader) -> Int raise TdsError {
 }
 
 ///|
-pub fn Reader::u16be(self : Reader) -> Int raise TdsError {
+pub fn Reader::u16be(self : Reader) -> Int32 raise TdsError {
   self.need(2, "uint16")
   let d = self.data
   let p = self.pos
@@ -67,7 +67,7 @@ pub fn Reader::u32le(self : Reader) -> Int64 raise TdsError {
 }
 
 ///|
-pub fn Reader::i32le(self : Reader) -> Int raise TdsError {
+pub fn Reader::i32le(self : Reader) -> Int32 raise TdsError {
   self.u32le().to_int()
 }
 
@@ -91,7 +91,7 @@ pub fn Reader::u64le(self : Reader) -> UInt64 raise TdsError {
 }
 
 ///|
-pub fn Reader::bytes(self : Reader, n : Int) -> Bytes raise TdsError {
+pub fn Reader::bytes(self : Reader, n : Int32) -> Bytes raise TdsError {
   self.need(n, "bytes")
   let v = self.data[self.pos:self.pos + n].to_owned()
   self.pos += n
@@ -99,21 +99,21 @@ pub fn Reader::bytes(self : Reader, n : Int) -> Bytes raise TdsError {
 }
 
 ///|
-pub fn Reader::skip(self : Reader, n : Int) -> Unit raise TdsError {
+pub fn Reader::skip(self : Reader, n : Int32) -> Unit raise TdsError {
   self.need(n, "skip")
   self.pos += n
 }
 
 ///|
 /// `n` UCS-2 code units (2n bytes) as a String.
-pub fn Reader::ucs2(self : Reader, n : Int) -> String raise TdsError {
+pub fn Reader::ucs2(self : Reader, n : Int32) -> String raise TdsError {
   if !@proved.fits(self.pos, n, 2, self.data.length()) {
     raise Malformed("truncated UCS-2 string")
   }
   let d = self.data
   let p = self.pos
   self.pos += n * 2
-  let sb = StringBuilder(size_hint=n)
+  let sb = StringBuilder(capacity=n)
   for i in 0..<n {
     let unit = d[p + i * 2].to_int() | (d[p + i * 2 + 1].to_int() << 8)
     sb.write_char(unit.unsafe_to_char())

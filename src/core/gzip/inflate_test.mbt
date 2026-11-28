@@ -2,7 +2,7 @@
 
 ///|
 fn unhex(s : String) -> Bytes {
-  let v = (c : Int) => {
+  let v = (c : Int32) => {
     if c >= 'a'.to_int() {
       c - 'a'.to_int() + 10
     } else {

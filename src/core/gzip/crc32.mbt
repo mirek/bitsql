@@ -1,7 +1,7 @@
 // CRC-32 (IEEE 802.3, reflected, polynomial 0xEDB88320) for gzip trailers.
 
 ///|
-let crc_table : FixedArray[UInt] = {
+let crc_table : FixedArray[UInt32] = {
   let t = FixedArray::make(256, 0U)
   for n in 0..<256 {
     let mut c = n.reinterpret_as_uint()
@@ -15,7 +15,7 @@ let crc_table : FixedArray[UInt] = {
 
 ///|
 /// CRC-32 of `data`.
-pub fn crc32(data : BytesView) -> UInt {
+pub fn crc32(data : BytesView) -> UInt32 {
   let mut c = 0xFFFFFFFFU
   for b in data {
     c = crc_table[((c ^ b.to_uint()) & 0xFFU).reinterpret_as_int()] ^ (c >> 8)

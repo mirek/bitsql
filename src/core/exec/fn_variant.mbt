@@ -49,15 +49,15 @@ fn call_variant(
 ///|
 /// Revision of the SQL Server release bitsql reports (the oracle image:
 /// 17.0.5005.3, RTM-CU9, KB5122048).
-let product_revision : Int = 3
+let product_revision : Int32 = 3
 
 ///|
-fn sv_string(s : String, len? : Int = 128) -> @types.Value {
+fn sv_string(s : String, len~ : Int32 = 128) -> @types.Value {
   Variant(String(s), NVarChar(Some(len), @types.default_collation))
 }
 
 ///|
-fn sv_int(n : Int) -> @types.Value {
+fn sv_int(n : Int32) -> @types.Value {
   Variant(Int(n), Int)
 }
 

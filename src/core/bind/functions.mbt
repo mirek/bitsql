@@ -2,7 +2,7 @@
 fn arity(
   name : String,
   args : Array[@ast.Expr],
-  n : Int,
+  n : Int32,
 ) -> Unit raise @types.SqlError {
   if args.length() != n {
     raise err(
@@ -19,7 +19,7 @@ fn arity(
 fn agg_arity(
   name : String,
   args : Array[@ast.Expr],
-  n : Int,
+  n : Int32,
 ) -> Unit raise @types.SqlError {
   if args.length() != n {
     raise err(
@@ -34,8 +34,8 @@ fn agg_arity(
 fn arity_range(
   name : String,
   args : Array[@ast.Expr],
-  lo : Int,
-  hi : Int,
+  lo : Int32,
+  hi : Int32,
 ) -> Unit raise @types.SqlError {
   if args.length() < lo || args.length() > hi {
     raise err(
@@ -47,7 +47,7 @@ fn arity_range(
 }
 
 ///|
-fn nvarchar(n : Int?) -> @types.SqlType {
+fn nvarchar(n : Int32?) -> @types.SqlType {
   NVarChar(n, @types.default_collation)
 }
 

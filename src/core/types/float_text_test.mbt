@@ -1,6 +1,6 @@
 ///|
 fn bits_to_double(is_real : Bool, hex : String) -> Double {
-  let v = @string.parse_uint64(hex, base=16) catch { _ => abort("bad hex") }
+  let v = @string.parse_uint64(hex, radix=16) catch { _ => abort("bad hex") }
   if is_real {
     Float::reinterpret_from_uint(v.to_uint()).to_double()
   } else {

@@ -6,19 +6,19 @@ fn Session::security_fn(
   name : String,
   args : Array[@types.Value],
 ) -> @types.Value? {
-  let text = (k : Int) => {
+  let text = (k : Int32) => {
     match args.get(k) {
       Some(String(s)) => Some(s)
       _ => None
     }
   }
-  let num = (k : Int) => {
+  let num = (k : Int32) => {
     match args.get(k) {
       Some(v) => v.as_int64().map(x => x.to_int())
       None => None
     }
   }
-  let user_by_id = (id : Int) => {
+  let user_by_id = (id : Int32) => {
     match id {
       1 => Some("dbo")
       2 => Some("guest")
@@ -119,7 +119,7 @@ fn Session::security_fn(
           | "bulkadmin"
           | "diskadmin"
           | "dbcreator"
-          | "public"
+          | "public",
         ) => Int(0)
         _ => Null
       }
@@ -134,7 +134,7 @@ fn Session::security_fn(
           | "db_datareader"
           | "db_datawriter"
           | "db_denydatareader"
-          | "db_denydatawriter"
+          | "db_denydatawriter",
         ) => Int(0)
         _ => Null
       }

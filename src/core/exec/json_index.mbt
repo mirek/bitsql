@@ -4,8 +4,8 @@
 /// caller evaluates the complete original predicate on every candidate.
 fn json_index_candidates(
   ctx : Ctx,
-  scope : Int,
-  id : Int,
+  scope : Int32,
+  id : Int32,
   conjuncts : Array[@ir.Expr],
 ) -> Array[(Int64, Array[@types.Value])]? {
   for e in conjuncts {

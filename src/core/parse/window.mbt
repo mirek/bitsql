@@ -20,8 +20,8 @@ priv struct WindowScope {
   /// its definitions did not parse: the real parse reports the error
   failed : Bool
   /// token range of the clause (`WINDOW` .. after the last definition)
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
 }
 
 ///|
@@ -43,8 +43,8 @@ fn Parser::defer_error(self : Parser, e : @ast.SyntaxError) -> Unit {
 
 ///|
 fn window_error(
-  number : Int,
-  state : Int,
+  number : Int32,
+  state : Int32,
   message : String,
   span : @ast.Span,
 ) -> @ast.SyntaxError {
@@ -67,7 +67,7 @@ fn ident_token(t : @lex.Token) -> Bool {
 
 ///|
 /// `WINDOW name AS (` at token `j`.
-fn Parser::window_clause_at(self : Parser, j : Int) -> Bool {
+fn Parser::window_clause_at(self : Parser, j : Int32) -> Bool {
   j + 3 < self.toks.length() &&
   self.toks[j].is_kw("WINDOW") &&
   ident_token(self.toks[j + 1]) &&

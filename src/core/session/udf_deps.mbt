@@ -18,13 +18,13 @@
 fn two_part_names(text : String) -> Array[(String, String)] {
   let toks = @lex.lex(text) catch { _ => return [] }
   let out : Array[(String, String)] = []
-  let is_name = (i : Int) => {
+  let is_name = (i : Int32) => {
     match toks.get(i) {
       Some(t) => t.kind is (Word | QuotedIdent)
       None => false
     }
   }
-  let is_dot = (i : Int) => {
+  let is_dot = (i : Int32) => {
     match toks.get(i) {
       Some(t) => t.kind is Punct && t.text == "."
       None => false

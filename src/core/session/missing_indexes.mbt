@@ -2,11 +2,11 @@
 /// Advisory estimates for simple selective scans. Costs use candidate rows,
 /// not SQL Server optimizer cost units or fabricated CPU/page measurements.
 priv struct MissingIndex {
-  id : Int
+  id : Int32
   database : String
-  object_id : Int
-  equality : Array[Int]
-  included : Array[Int]
+  object_id : Int32
+  equality : Array[Int32]
+  included : Array[Int32]
   schema_columns : Array[String]
   mut executions : Int64
   mut candidates : Double
@@ -15,7 +15,9 @@ priv struct MissingIndex {
 }
 
 ///|
-fn missing_index_shape(plan : @ir.Plan) -> (Int, Int, Array[Int], Array[Int])? {
+fn missing_index_shape(
+  plan : @ir.Plan,
+) -> (Int32, Int32, Array[Int32], Array[Int32])? {
   match plan {
     Sort(input, _) => missing_index_shape(input)
     Project(Sort(input, _), exprs) => missing_index_shape(Project(input, exprs))
@@ -59,8 +61,8 @@ fn missing_index_shape(plan : @ir.Plan) -> (Int, Int, Array[Int], Array[Int])? {
 ///|
 fn missing_index_covered(
   t : @store.Table,
-  equality : Array[Int],
-  included : Array[Int],
+  equality : Array[Int32],
+  included : Array[Int32],
 ) -> Bool {
   t.indexes.any(ix => {
     !ix.disabled &&
@@ -160,7 +162,7 @@ fn Server::missing_index_rows(self : Server, out : Array[VRow]) -> Unit {
     if missing_index_covered(t, advice.equality, advice.included) {
       continue
     }
-    let names = (cols : Array[Int]) => {
+    let names = (cols : Array[Int32]) => {
       if cols.is_empty() {
         @types.Value::Null
       } else {
@@ -211,6 +213,6 @@ fn Server::missing_index_rows(self : Server, out : Array[VRow]) -> Unit {
 /// `observe_missing_index`'s analysis of the last plan.
 priv struct MissingIndexMemo {
   plan : @ir.Plan
-  shape : (Int, Int, Array[Int], Array[Int])?
+  shape : (Int32, Int32, Array[Int32], Array[Int32])?
   mut covered : (@store.Table, Bool)?
 }

@@ -1,15 +1,18 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Generate native JSON construction-size tests from SQL Server captures.
 //
 //   moon run scripts/gen-json-storage-tests.mbtx
 //
 // Writes src/core/types/json_storage_oracle_test.mbt; run `moon fmt` afterwards.
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
-}
 
 ///|
 const CORPUS = "harness/corpus/sql2025"
@@ -17,7 +20,7 @@ const CORPUS = "harness/corpus/sql2025"
 ///|
 /// Python `json.dumps(str, ensure_ascii=...)`; ASCII mode escapes every
 /// non-ASCII UTF-16 unit as `\uXXXX`.
-fn py_str(s : String, ascii? : Bool = true) -> String {
+fn py_str(s : String, ascii~ : Bool = true) -> String {
   let out = StringBuilder()
   out.write_char('"')
   for unit in s.code_units() {
@@ -51,7 +54,7 @@ fn py_text_literal(j : Json) -> String raise {
 
 ///|
 /// The first row of result set `set` in a captured step.
-fn first_row(step : Json, set : Int) -> Array[Json] raise {
+fn first_row(step : Json, set : Int32) -> Array[Json] raise {
   arr(idx(key(idx(key(step, "sets"), set), "rows"), 0))
 }
 
@@ -91,7 +94,7 @@ fn key(j : Json, name : String) -> Json raise {
 }
 
 ///|
-fn idx(j : Json, i : Int) -> Json raise {
+fn idx(j : Json, i : Int32) -> Json raise {
   guard j is Array(items) && items.get(i) is Some(v) else {
     fail("missing index \{i}")
   }

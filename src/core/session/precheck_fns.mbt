@@ -4,7 +4,7 @@
 ///|
 /// 8748 when STRING_SPLIT's enable_ordinal mentions a variable or
 /// parameter (captured: captured-runs/string-split #036, #048).
-fn string_split_ordinal_error(t : @ast.TableRef) -> (@types.SqlError, Int)? {
+fn string_split_ordinal_error(t : @ast.TableRef) -> (@types.SqlError, Int32)? {
   match t.kind {
     TableFunc(name, args, ..) if name.base().to_upper() == "STRING_SPLIT" &&
       args.length() == 3 => {

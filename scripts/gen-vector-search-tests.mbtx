@@ -1,16 +1,19 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Derive graph search inputs and outputs from SQL Server oracle captures.
 //
 //   moon run scripts/gen-vector-search-tests.mbtx
 //
 // Writes src/core/store/vector_search_test.mbt; run `moon fmt` afterwards.
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/encoding/hex",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
-}
 
 ///|
 const CORPUS = "harness/corpus/sql2025"
@@ -171,7 +174,7 @@ fn key(j : Json, name : String) -> Json raise {
 }
 
 ///|
-fn idx(j : Json, i : Int) -> Json raise {
+fn idx(j : Json, i : Int32) -> Json raise {
   guard j is Array(items) && items.get(i) is Some(v) else {
     fail("missing index \{i}")
   }
@@ -211,11 +214,11 @@ fn search(pattern : String, text : String) -> String raise {
 
 ///|
 /// A graph page as little-endian int32 keys, like `struct.unpack('<i...')`.
-fn int32s(hex : String) -> Array[Int] raise {
+fn int32s(hex : String) -> Array[Int32] raise {
   let raw = @hex.decode(hex)
   guard raw.length() % 4 == 0 else { fail("graph page is not int32 aligned") }
   Array::makei(raw.length() / 4, i => {
-    let b = (k : Int) => raw[4 * i + k].to_int()
+    let b = (k : Int32) => raw[4 * i + k].to_int()
     b(0) | (b(1) << 8) | (b(2) << 16) | (b(3) << 24)
   })
 }
@@ -253,7 +256,7 @@ async fn main {
     let dims = @string.parse_int(dims)
     let params = @json.parse(str(idx(rows(steps[2])[0], 0)))
     let start = py_text(key(params, "StartId"))
-    let graph : Map[Int, Array[Int]] = Map([])
+    let graph : Map[Int32, Array[Int32]] = Map([])
     for row in rows(steps[3]) {
       let data = idx(row, 1)
       graph[@string.parse_int(int_text(idx(row, 0)))] = if data is Null {
@@ -306,7 +309,7 @@ async fn main {
           "  for candidate in found {",
           "    assert_true(!keys.contains(candidate.key))",
           "    assert_true(nodes.any(n => n.key == candidate.key))",
-          "    keys.add(candidate.key) |> ignore",
+          "    keys.insert(candidate.key) |> ignore",
           "  }",
         ])
       } else {

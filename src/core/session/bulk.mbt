@@ -44,7 +44,7 @@ pub fn Session::run_bulk(
   self.refresh_tx()
   let bulk = self.bulk
   self.bulk = None
-  let result : Result[Int, @types.SqlError] = try {
+  let result : Result[Int32, @types.SqlError] = try {
     guard bulk is Some(b) else {
       raise @types.not_supported("bulk load data without INSERT BULK")
     }

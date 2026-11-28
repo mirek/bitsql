@@ -2,7 +2,7 @@
 // NVARCHAR comparisons as (collation, left units, right units, ordering).
 
 ///|
-let unicode_collation_cases : Array[(String, Array[Int], Array[Int], Int)] = [
+let unicode_collation_cases : Array[(String, Array[Int32], Array[Int32], Int32)] = [
   ("Latin1_General_100_BIN2", [97], [65], 1),
   ("Latin1_General_100_BIN2", [97], [97, 32], 0),
   ("Latin1_General_100_BIN2", [], [32], 0),

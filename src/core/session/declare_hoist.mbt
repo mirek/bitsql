@@ -30,7 +30,7 @@ fn Session::hoist_stmt(
         if seen.contains(key) {
           continue
         }
-        seen.add(key)
+        seen.insert(key)
         if is_cursor_type(v.type_) ||
           f.vars.contains(key) ||
           f.tables.contains(key) {
@@ -48,7 +48,7 @@ fn Session::hoist_stmt(
         ignore(f.add_var(v.name, ty))
         f.decl_sites[key] = v.span.start
       }
-    DeclareTable(name, _) => seen.add(name.to_lower())
+    DeclareTable(name, _) => seen.insert(name.to_lower())
     If(_, a, b) => {
       self.hoist_stmt(a, seen)
       if b is Some(x) {

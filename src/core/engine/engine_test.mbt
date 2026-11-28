@@ -227,7 +227,7 @@ test "event log round trip and truncation tolerance" {
 }
 
 ///|
-fn connect(e : @engine.Engine, id : Int) -> Unit {
+fn connect(e : @engine.Engine, id : Int32) -> Unit {
   ignore(e.handle(ev(Connected(id))))
   let pre = @tds.from_hex(
     "00 00 10 00 06 01 00 16 00 01 04 00 17 00 01 FF 0c 00 00 00 00 00 02 00",
@@ -241,7 +241,7 @@ fn connect(e : @engine.Engine, id : Int) -> Unit {
 }
 
 ///|
-fn batch(e : @engine.Engine, id : Int, sql : String) -> Array[@engine.Output] {
+fn batch(e : @engine.Engine, id : Int32, sql : String) -> Array[@engine.Output] {
   let w = @tds.Writer::new()
   w.bytes(
     @tds.from_hex(
@@ -254,7 +254,7 @@ fn batch(e : @engine.Engine, id : Int, sql : String) -> Array[@engine.Output] {
 
 ///|
 /// Connections that received a response in these outputs.
-fn responded(outs : Array[@engine.Output]) -> Array[Int] {
+fn responded(outs : Array[@engine.Output]) -> Array[Int32] {
   let ids = []
   for o in outs {
     if o is Send(id, _) && !ids.contains(id) {
@@ -266,7 +266,7 @@ fn responded(outs : Array[@engine.Output]) -> Array[Int] {
 
 ///|
 /// ERROR numbers sent to `conn`.
-fn errors_to(outs : Array[@engine.Output], conn : Int) -> Array[Int] raise {
+fn errors_to(outs : Array[@engine.Output], conn : Int32) -> Array[Int32] raise {
   let nums = []
   for m in sent(outs.filter(o => o is Send(id, _) && id == conn)) {
     let r = @tds.Reader::new(m.payload)
@@ -415,7 +415,7 @@ test "WAITFOR DELAY parks with a timer; the re-run passes the completed wait" {
 }
 
 ///|
-fn attention(e : @engine.Engine, id : Int) -> Array[@engine.Output] {
+fn attention(e : @engine.Engine, id : Int32) -> Array[@engine.Output] {
   e.handle(ev(Received(id, @tds.frame(Attention, b""))))
 }
 

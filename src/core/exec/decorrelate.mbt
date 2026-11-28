@@ -39,20 +39,20 @@ priv struct KeyResult {
 priv struct Decor {
   /// the subquery plan with the Filter replaced by `WorkTable(work_id)`
   upper : @ir.Plan
-  work_id : Int
+  work_id : Int32
   /// the Filter's uncorrelated input and predicate
   input : @ir.Plan
   pred : @ir.Expr
   /// the predicate is exactly the key conjunct (no re-check needed)
   exact : Bool
   /// input column and outer-row column of the key conjunct
-  inner_col : Int
-  outer_col : Int
+  inner_col : Int32
+  outer_col : Int32
   /// the subquery reads no outer column but the key: results per key
   /// (switched off when keys do not repeat)
   mut per_key : Bool
-  mut key_hits : Int
-  mut key_misses : Int
+  mut key_hits : Int32
+  mut key_misses : Int32
   /// the operators above the Filter turn no input rows into no rows
   /// without evaluating anything (Project, Sort, DISTINCT)
   empty_on_empty : Bool
@@ -63,7 +63,7 @@ priv struct Decor {
   /// input rows and their partition (`build_partition`; None until built)
   mut rows : Array[Row]
   mut heads : IntTable?
-  mut next : FixedArray[Int]
+  mut next : FixedArray[Int32]
   mut input_null_eliminated : Bool
   mut input_row_seq : Int64
   results : Map[Int64, KeyResult]
@@ -78,7 +78,7 @@ let decor_work_base = -1000
 /// Tables, variables and outer-row columns a subquery reads, when it reads
 /// no session state, no randomness and no row further out than its own
 /// outer row.
-fn plan_correlation(plan : @ir.Plan) -> (Deps, Array[Int])? {
+fn plan_correlation(plan : @ir.Plan) -> (Deps, Array[Int32])? {
   let w : DepsWalk = {
     tables: [],
     vars: [],
@@ -111,7 +111,7 @@ fn conjuncts(e : @ir.Expr, out : Array[@ir.Expr]) -> Unit {
 /// `inner column = outer column` with both sides integers (bit excluded:
 /// `=` against an integer converts the bit side): (input column, outer
 /// expression).
-fn int_key(e : @ir.Expr) -> (Int, @ir.Expr)? {
+fn int_key(e : @ir.Expr) -> (Int32, @ir.Expr)? {
   guard e.kind is Cmp(Eq, a, b, _) else { return None }
   guard a.ty.family() == FInteger && b.ty.family() == FInteger else {
     return None
@@ -130,8 +130,8 @@ fn int_key(e : @ir.Expr) -> (Int, @ir.Expr)? {
 /// replaced by `WorkTable(wid)`, Filter input, predicate, key).
 fn split_filter(
   plan : @ir.Plan,
-  wid : Int,
-) -> (@ir.Plan, @ir.Plan, @ir.Expr, Array[@ir.Expr], (Int, @ir.Expr))? {
+  wid : Int32,
+) -> (@ir.Plan, @ir.Plan, @ir.Expr, Array[@ir.Expr], (Int32, @ir.Expr))? {
   let under = (input : @ir.Plan, wrap : (@ir.Plan) -> @ir.Plan) => {
     match split_filter(input, wid) {
       Some((p, i, e, cs, k)) => Some((wrap(p), i, e, cs, k))
@@ -182,7 +182,7 @@ fn empty_on_empty(plan : @ir.Plan) -> Bool {
 }
 
 ///|
-fn analyze_decor(plan : @ir.Plan, wid : Int) -> Decor? {
+fn analyze_decor(plan : @ir.Plan, wid : Int32) -> Decor? {
   guard plan_correlation(plan) is Some((deps, outer_cols)) else { return None }
   guard split_filter(plan, wid)
     is Some((upper, input, pred, cs, (inner_col, outer_key))) else {

@@ -5,7 +5,7 @@
 /// optimizing compile (decisions.md 2026-10-26). Text is data.
 ///
 /// A bad field is a generator bug.
-pub fn int(field : StringView) -> Int {
+pub fn int(field : StringView) -> Int32 {
   @string.parse_int(field) catch {
     _ => abort("bad generated table field: \{field}")
   }
@@ -20,6 +20,6 @@ pub fn int64(field : StringView) -> Int64 {
 
 ///|
 /// Lines of comma-separated integers.
-pub fn int_rows(text : String) -> Array[Array[Int]] {
+pub fn int_rows(text : String) -> Array[Array[Int32]] {
   text.split("\n").map(line => line.split(",").map(int).collect()).collect()
 }

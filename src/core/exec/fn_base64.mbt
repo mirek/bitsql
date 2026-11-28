@@ -1,5 +1,5 @@
 ///|
-fn base64_decode_error(state : Int) -> @types.SqlError {
+fn base64_decode_error(state : Int32) -> @types.SqlError {
   @types.sql_error(9803, "Invalid data for type \"Base64Decode\".", state~)
 }
 
@@ -7,7 +7,7 @@ fn base64_decode_error(state : Int) -> @types.SqlError {
 /// Accept both alphabets, optional padding, and SQL's four whitespace bytes.
 /// Validate before producing bytes so malformed inputs never yield partial data.
 fn sql_base64_decode(s : String) -> Bytes raise @types.SqlError {
-  let codes : Array[Int] = []
+  let codes : Array[Int32] = []
   let mut padding = false
   let mut ended = false
   for u in s.iter() {

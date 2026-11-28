@@ -24,15 +24,15 @@ priv struct ParsedBatch {
 ///|
 /// Entries per map before it is emptied (a crude bound: workloads that
 /// repeat texts repeat few of them).
-const PARSE_CACHE_LIMIT : Int = 1024
+const PARSE_CACHE_LIMIT : Int32 = 1024
 
 ///|
 /// Longest text cached (longer ones are usually one-off DDL scripts).
-const PARSE_CACHE_MAX_TEXT : Int = 65536
+const PARSE_CACHE_MAX_TEXT : Int32 = 65536
 
 ///|
 /// Signatures remembered per batch text.
-const PRECHECK_SIGNATURES : Int = 8
+const PRECHECK_SIGNATURES : Int32 = 8
 
 ///|
 fn ParseCache::new() -> ParseCache {

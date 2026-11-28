@@ -22,12 +22,12 @@ fn mcol(
 }
 
 ///|
-fn msdb_nvc(n : Int) -> @types.SqlType {
+fn msdb_nvc(n : Int32) -> @types.SqlType {
   NVarChar(Some(n), @types.default_collation)
 }
 
 ///|
-fn msdb_char(n : Int) -> @types.SqlType {
+fn msdb_char(n : Int32) -> @types.SqlType {
   Char(n, @types.default_collation)
 }
 
@@ -237,7 +237,7 @@ fn Session::msdb_binding(
 /// Rows of msdb table `k` (index into `msdb_tables`).
 fn Session::msdb_rows(
   self : Session,
-  k : Int,
+  k : Int32,
 ) -> Array[(Int64, Array[@types.Value])] {
   let store = self.server.backups
   let (major, minor, build) = self.rt.build

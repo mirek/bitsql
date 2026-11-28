@@ -1,5 +1,5 @@
 ///|
-fn vector_parameters(start : Int) -> String {
+fn vector_parameters(start : Int32) -> String {
   "{\"StartId\":\"\{start}\", \"L\":\"48\", \"M\":\"8\", \"R\":\"48\"}"
 }
 
@@ -112,7 +112,7 @@ fn Session::exec_create_vector_index(
     )
   }
   let db = self.db_of(scope)
-  let input : Array[(Int, @types.VectorData)] = []
+  let input : Array[(Int32, @types.VectorData)] = []
   for (_, row) in db.rows(t.id) {
     if row[ordinal] is Vector(vector) && row[key_column] is Int(key) {
       input.push((key, vector))
@@ -208,7 +208,7 @@ fn Session::exec_create_vector_index(
 ///|
 fn check_vector_dml(
   t : @store.Table,
-  state? : Int = 1,
+  state~ : Int32 = 1,
 ) -> Unit raise @types.SqlError {
   if t.indexes.any(ix => ix.vector is Some(_)) {
     raise @types.sql_error(
@@ -222,9 +222,9 @@ fn check_vector_dml(
 ///|
 fn Session::search_vector_index(
   self : Session,
-  scope : Int,
-  id : Int,
-  index_id : Int,
+  scope : Int32,
+  id : Int32,
+  index_id : Int32,
   query : @types.VectorData,
   top : Int64,
   width : Int64,
@@ -283,16 +283,16 @@ fn Session::search_vector_index(
 /// None denotes DELETE; Some(columns) denotes the UPDATE target columns.
 fn Session::check_vector_cascades(
   self : Session,
-  scope : Int,
-  root : Int,
-  updated : Array[Int]?,
+  scope : Int32,
+  root : Int32,
+  updated : Array[Int32]?,
 ) -> Unit raise @types.SqlError {
   let tables = self.db_of(scope).tables()
   if !tables.any(t => t.indexes.any(ix => ix.vector is Some(_))) {
     return
   }
-  let queue : Array[(Int, Array[Int]?)] = [(root, updated)]
-  let seen : Array[(Int, Array[Int]?)] = []
+  let queue : Array[(Int32, Array[Int32]?)] = [(root, updated)]
+  let seen : Array[(Int32, Array[Int32]?)] = []
   let mut at = 0
   while at < queue.length() {
     let (parent, columns) = queue[at]

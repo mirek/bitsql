@@ -54,7 +54,7 @@ pub fn utf8_bytes(s : String) -> Bytes {
 ///|
 /// UTF-8 byte length of one UTF-16 code unit position: 1-3 bytes, 4 for a
 /// surrogate pair (counted on its high half, 0 on the low half).
-fn utf8_unit_length(s : String, i : Int) -> Int {
+fn utf8_unit_length(s : String, i : Int32) -> Int32 {
   let u = s.code_unit_at(i).to_int()
   if u < 0x80 {
     1
@@ -83,7 +83,7 @@ fn utf8_unit_length(s : String, i : Int) -> Int {
 
 ///|
 /// UTF-8 length in bytes.
-pub fn utf8_length(s : String) -> Int {
+pub fn utf8_length(s : String) -> Int32 {
   let mut n = 0
   for i in 0..<s.length() {
     n += utf8_unit_length(s, i)
@@ -94,7 +94,7 @@ pub fn utf8_length(s : String) -> Int {
 ///|
 /// The longest prefix of whole characters that fits in `cap` UTF-8 bytes
 /// (captured: 'ééééé' as varchar(5) is 'éé').
-pub fn utf8_prefix(s : String, cap : Int) -> String {
+pub fn utf8_prefix(s : String, cap : Int32) -> String {
   let mut used = 0
   let mut end = 0
   let n = s.length()

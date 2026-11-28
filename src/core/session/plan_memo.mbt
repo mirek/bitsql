@@ -15,19 +15,19 @@ priv struct BindStamp {
   database : String
   dbs : Array[(String, @store.Db)]
   db_names : Array[(String, String)]
-  db_ids : Array[(String, Int)]
+  db_ids : Array[(String, Int32)]
   db_options : Array[(String, DbOptions)]
   temp : @store.Db
   tvars : @store.Db
-  flags_version : Int
-  option_bits : Int
+  flags_version : Int32
+  option_bits : Int32
   dates : @types.DateSettings
-  datefirst : Int
-  identity_insert : Int?
+  datefirst : Int32
+  identity_insert : Int32?
   isolation : String
-  nest_level : Int
-  trancount : Int
-  frames : Int
+  nest_level : Int32
+  trancount : Int32
+  frames : Int32
   proc_name : String?
   vars : Array[(String, @bind.VarInfo)]
   rpc : Bool
@@ -42,7 +42,7 @@ priv struct PlanMemo {
 
 ///|
 /// Plans remembered per session (round robin beyond this).
-const PLAN_MEMO_LIMIT : Int = 16
+const PLAN_MEMO_LIMIT : Int32 = 16
 
 ///|
 fn Session::bind_stamp(self : Session) -> BindStamp {
@@ -271,7 +271,7 @@ fn memo_expr_ok(e : @ir.Expr) -> Bool {
 fn Session::memo_precheck_hints(
   self : Session,
   stmts : Array[@ast.Stmt],
-) -> Result[Array[(String, Int)], Array[(@types.SqlError, Int)]] {
+) -> Result[Array[(String, Int32)], Array[(@types.SqlError, Int32)]] {
   guard self.tx is None && self.triggers.is_empty() else {
     return self.precheck_hints(stmts)
   }

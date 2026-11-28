@@ -10,7 +10,7 @@
 ///|
 /// T-SQL data type precedence: higher wins (the lower-precedence operand is
 /// converted). Order from `.claude/skills/t-sql/data-types.md` §1.
-pub fn precedence(t : SqlType) -> Int {
+pub fn precedence(t : SqlType) -> Int32 {
   match t {
     // captured (json4): every other type converts to json in CASE /
     // COALESCE / UNION ALL (206 "int is incompatible with json", also for
@@ -52,13 +52,14 @@ pub fn precedence(t : SqlType) -> Int {
 
 ///|
 /// Arithmetic operators.
+#derive(Debug, Eq)
 pub(all) enum ArithOp {
   Add
   Sub
   Mul
   Div
   Mod
-} derive(Debug, Eq)
+}
 
 ///|
 /// Operator name as SQL Server prints it in 8117/402 messages.
@@ -210,7 +211,7 @@ pub fn invalid_operand_error(t : SqlType, op : ArithOp) -> SqlError {
 }
 
 ///|
-fn max_int(a : Int, b : Int) -> Int {
+fn max_int(a : Int32, b : Int32) -> Int32 {
   if a > b {
     a
   } else {
@@ -219,7 +220,7 @@ fn max_int(a : Int, b : Int) -> Int {
 }
 
 ///|
-fn min_int(a : Int, b : Int) -> Int {
+fn min_int(a : Int32, b : Int32) -> Int32 {
   if a < b {
     a
   } else {
@@ -239,12 +240,12 @@ fn min_int(a : Int, b : Int) -> Int {
 /// - `%`: p = min(p1-s1, p2-s2) + max(s1,s2), s = max(s1,s2) (never > 38).
 pub fn decimal_result(
   op : ArithOp,
-  p1 : Int,
-  s1 : Int,
-  p2 : Int,
-  s2 : Int,
-) -> (Int, Int) {
-  fn reduce(p : Int, s : Int) -> (Int, Int) {
+  p1 : Int32,
+  s1 : Int32,
+  p2 : Int32,
+  s2 : Int32,
+) -> (Int32, Int32) {
+  fn reduce(p : Int32, s : Int32) -> (Int32, Int32) {
     if p <= 38 {
       return (p, s)
     }
@@ -280,7 +281,12 @@ pub fn decimal_result(
 /// (precision, scale) common to two decimals in UNION / CASE / comparison:
 /// p = max(s1,s2) + max(p1-s1, p2-s2), s = max(s1,s2), capped at 38 by
 /// shrinking the scale (integral digits are kept).
-pub fn decimal_union(p1 : Int, s1 : Int, p2 : Int, s2 : Int) -> (Int, Int) {
+pub fn decimal_union(
+  p1 : Int32,
+  s1 : Int32,
+  p2 : Int32,
+  s2 : Int32,
+) -> (Int32, Int32) {
   let integral = max_int(p1 - s1, p2 - s2)
   let s = max_int(s1, s2)
   if s + integral <= 38 {
@@ -295,7 +301,7 @@ pub fn decimal_union(p1 : Int, s1 : Int, p2 : Int, s2 : Int) -> (Int, Int) {
 /// is a Numeric (captured: NUMERIC(10,0)/INT → numeric, DECIMAL(10,0)/2 →
 /// decimal; query/top-fetch-bigint probe: numeric ± * / % decimal is
 /// numeric in either order, `@decimal + 1.5` is numeric).
-fn decimal_kind(a : SqlType, b : SqlType, p : Int, s : Int) -> SqlType {
+fn decimal_kind(a : SqlType, b : SqlType, p : Int32, s : Int32) -> SqlType {
   if a is Numeric(_, _) || b is Numeric(_, _) {
     Numeric(p, s)
   } else {
@@ -313,7 +319,7 @@ fn higher(a : SqlType, b : SqlType) -> SqlType {
 }
 
 ///|
-fn string_len_units(t : SqlType) -> Int? {
+fn string_len_units(t : SqlType) -> Int32? {
   match t {
     Char(n, _) | NChar(n, _) => Some(n)
     VarChar(n, _) | NVarChar(n, _) => n
@@ -490,7 +496,7 @@ pub fn arith_result_type(
 }
 
 ///|
-fn string_len_units_bin(t : SqlType) -> Int {
+fn string_len_units_bin(t : SqlType) -> Int32 {
   match t {
     Binary(n) | VarBinary(Some(n)) => n
     RowVersion => 8

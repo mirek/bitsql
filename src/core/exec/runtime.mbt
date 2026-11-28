@@ -1,22 +1,23 @@
 ///|
 /// Error information visible to ERROR_xxx() inside a CATCH block.
+#derive(Debug)
 pub(all) struct ErrorInfo {
-  number : Int
-  severity : Int
-  state : Int
+  number : Int32
+  severity : Int32
+  state : Int32
   message : String
-  line : Int
+  line : Int32
   procedure : String?
-} derive(Debug)
+}
 
 ///|
 /// Session state that expressions can observe. Owned by the session; the
 /// executor reads it and never performs I/O.
 pub(all) struct Runtime {
   mut rowcount : Int64
-  mut error : Int
-  mut trancount : Int
-  mut xact_state : Int
+  mut error : Int32
+  mut trancount : Int32
+  mut xact_state : Int32
   /// The current statement reads data or metadata (FROM, IDENT_CURRENT,
   /// OBJECT_ID): in autocommit its own transaction is active, so
   /// XACT_STATE() is 1 while @@TRANCOUNT is 0 (captured: 
@@ -28,16 +29,16 @@ pub(all) struct Runtime {
   mut stmt_dml : Bool
   mut identity : @types.Value
   mut scope_identity : @types.Value
-  mut fetch_status : Int
-  mut cursor_rows : Int
-  mut nest_level : Int
+  mut fetch_status : Int32
+  mut cursor_rows : Int32
+  mut nest_level : Int32
   mut catch_error : ErrorInfo?
   mut now : Int64 // 100 ns ticks since 0001-01-01 UTC
   // Run-length encoded clock evaluations retained across request replay.
-  clock_reads : Array[(Int, Int64)]
-  mut clock_seen : Int
-  mut clock_count : Int
-  mut clock_cursor : Int
+  clock_reads : Array[(Int32, Int64)]
+  mut clock_seen : Int32
+  mut clock_count : Int32
+  mut clock_cursor : Int32
   mut record_clock : Bool
   mut rng : UInt64
   /// An interrupted external expression finishes its current row before unwind.
@@ -50,20 +51,20 @@ pub(all) struct Runtime {
   /// counts its input rows); the session reads and clears it.
   mut count_override : Int64?
   /// Recursive CTE work tables by plan id (exec/plan.mbt `Recursive`).
-  work : Map[Int, Array[Array[@types.Value]]]
+  work : Map[Int32, Array[Array[@types.Value]]]
   /// RAND state (L'Ecuyer s1, s2); 0 until first use or RAND(seed).
   mut rand_s1 : Int64
   mut rand_s2 : Int64
   mut database : String
   /// SET DATEFIRST (1 = Monday … 7 = Sunday).
-  mut datefirst : Int
+  mut datefirst : Int32
   /// SET DATEFORMAT and SET LANGUAGE (string ↔ date/time conversions,
   /// month and day names).
   mut dates : @types.DateSettings
   /// SET LOCK_TIMEOUT (milliseconds, -1 = wait forever).
-  mut lock_timeout : Int
+  mut lock_timeout : Int32
   /// @@OPTIONS bits that change: 512 NOCOUNT, 16384 XACT_ABORT.
-  mut option_bits : Int
+  mut option_bits : Int32
   /// Work done by the current request (rows filtered, join pairs, loop
   /// iterations) and its limit (`charge`).
   mut work_done : Int64
@@ -71,11 +72,11 @@ pub(all) struct Runtime {
   /// one sequence within a row share a value (`Runtime::next_row`).
   mut row_seq : Int64
   mut work_limit : Int64
-  spid : Int
+  spid : Int32
   server_name : String
   version : String
   /// Product version (major, minor, build) reported by SERVERPROPERTY.
-  build : (Int, Int, Int)
+  build : (Int32, Int32, Int32)
   /// Statement caches: memoized uncorrelated subqueries and lookup indexes
   /// (exec/memo.mbt); `clear_caches` at every statement start.
   memo : Memo
@@ -84,12 +85,12 @@ pub(all) struct Runtime {
 ///|
 pub fn Runtime::new(
   database~ : String,
-  spid~ : Int,
+  spid~ : Int32,
   now~ : Int64,
   seed~ : Int64,
-  server_name? : String = "bitsql",
-  version? : String = "mirek/bitsql@\{bitsql_version}",
-  build? : (Int, Int, Int) = (17, 0, 5005),
+  server_name~ : String = "bitsql",
+  version~ : String = "mirek/bitsql@\{bitsql_version}",
+  build~ : (Int32, Int32, Int32) = (17, 0, 5005),
 ) -> Runtime {
   {
     rowcount: 0,
@@ -155,50 +156,52 @@ pub(all) struct Ctx {
   outer : Array[Array[@types.Value]] // innermost last
   /// Table rows by (scope, id), as (rowid, row) pairs. Supplied by the
   /// session from its current database view.
-  source : (Int, Int) -> Array[(Int64, Array[@types.Value])]
+  source : (Int32, Int32) -> Array[(Int64, Array[@types.Value])]
   /// Called before consuming each scan row, including rows later filtered
   /// out. Catalog row locks can suspend or time out at this exact position.
-  scan_row : (Int, Int, Int64) -> Unit raise @types.SqlError
+  scan_row : (Int32, Int32, Int64) -> Unit raise @types.SqlError
   /// Session-provided functions that need the database (catalog/metadata
   /// functions). Returns None for names it does not implement.
   ext : (String, Array[@types.Value]) -> @types.Value? raise @types.SqlError
   /// Scalar user-defined function call (object id, converted arguments):
   /// the session runs the body in a frame of its own.
-  user_fn : (Int, Array[@types.Value]) -> @types.Value raise @types.SqlError
+  user_fn : (Int32, Array[@types.Value]) -> @types.Value raise @types.SqlError
   /// Multi-statement table-valued function call: the rows of its return
   /// table after the body ran.
-  user_table : (Int, Array[@types.Value]) -> Array[Array[@types.Value]] raise @types.SqlError
+  user_table : (Int32, Array[@types.Value]) -> Array[Array[@types.Value]] raise @types.SqlError
   /// Index lookup: rows of table (scope, id) whose columns equal the given
   /// (column ordinal, value) pairs, possibly more (the caller re-applies its
   /// predicate), in row id order; None when no index applies (the caller
   /// scans). See `seek_rows` in plan.mbt.
-  seek : (Int, Int, Array[(Int, @types.Value)]) -> Array[
+  seek : (Int32, Int32, Array[(Int32, @types.Value)]) -> Array[
     (Int64, Array[@types.Value]),
   ]?
   /// JSON index path candidates, with the full predicate applied afterward.
-  seek_json : (Int, Int, Int, String) -> Array[(Int64, Array[@types.Value])]?
+  seek_json : (Int32, Int32, Int32, String) -> Array[
+    (Int64, Array[@types.Value]),
+  ]?
   /// Data version of table (scope, id): equal stamps identify the same
   /// immutable table data; None when the table's rows cannot be
   /// tracked (catalog views), which disables statement caches for it.
-  vector_search : (Int, Int, Int, @types.VectorData, Int64, Int64, Int64) -> Array[
+  vector_search : (Int32, Int32, Int32, @types.VectorData, Int64, Int64, Int64) -> Array[
     Row,
   ] raise @types.SqlError
-  stamp : (Int, Int) -> Int64?
+  stamp : (Int32, Int32) -> Int64?
 }
 
 ///|
 /// `seek` for contexts without a database: always scan.
 pub fn no_seek(
-  _scope : Int,
-  _id : Int,
-  _key : Array[(Int, @types.Value)],
+  _scope : Int32,
+  _id : Int32,
+  _key : Array[(Int32, @types.Value)],
 ) -> Array[(Int64, Array[@types.Value])]? {
   None
 }
 
 ///|
 /// `stamp` for contexts without a database: nothing is cached.
-pub fn no_stamp(_scope : Int, _id : Int) -> Int64? {
+pub fn no_stamp(_scope : Int32, _id : Int32) -> Int64? {
   None
 }
 
@@ -206,7 +209,7 @@ pub fn no_stamp(_scope : Int, _id : Int) -> Int64? {
 /// `user_fn` / `user_table` for contexts without a session (constant
 /// folding, tests): user functions are never constant.
 pub fn no_user_fn(
-  _id : Int,
+  _id : Int32,
   _args : Array[@types.Value],
 ) -> @types.Value raise @types.SqlError {
   raise @types.not_supported("user-defined functions outside a session")
@@ -214,7 +217,7 @@ pub fn no_user_fn(
 
 ///|
 pub fn no_user_table(
-  _id : Int,
+  _id : Int32,
   _args : Array[@types.Value],
 ) -> Array[Array[@types.Value]] raise @types.SqlError {
   raise @types.not_supported("user-defined functions outside a session")
@@ -252,9 +255,9 @@ pub fn Runtime::next_row(self : Runtime) -> Unit {
 
 ///|
 pub fn no_json_seek(
-  _scope : Int,
-  _id : Int,
-  _column : Int,
+  _scope : Int32,
+  _id : Int32,
+  _column : Int32,
   _path : String,
 ) -> Array[(Int64, Array[@types.Value])]? {
   None
@@ -262,9 +265,9 @@ pub fn no_json_seek(
 
 ///|
 pub fn no_vector_search(
-  _scope : Int,
-  _id : Int,
-  _index_id : Int,
+  _scope : Int32,
+  _id : Int32,
+  _index_id : Int32,
   _query : @types.VectorData,
   _top : Int64,
   _width : Int64,

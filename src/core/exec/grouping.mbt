@@ -25,7 +25,7 @@ fn compare_key_rows(
   b : Array[@types.SortKey],
   collations : Array[@types.Collation?],
   ansi : Bool,
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   for i in 0..<a.length() {
     let c = @types.compare_sort_keys(
       a[i],
@@ -46,7 +46,7 @@ fn sort_key_rows(
   keys : Array[Array[@types.SortKey]],
   collations : Array[@types.Collation?],
   ansi : Bool,
-) -> Array[Int] raise @types.SqlError {
+) -> Array[Int32] raise @types.SqlError {
   let order = Array::makei(keys.length(), i => i)
   let mut failure : @types.SqlError? = None
   stable_sort_by(order, (x, y) => {
@@ -101,7 +101,7 @@ fn single_value_ids(
   values : Array[@types.Value],
   collation : @types.Collation?,
   ansi : Bool,
-) -> (Array[Int], Int, Array[@types.SortKey])? {
+) -> (Array[Int32], Int32, Array[@types.SortKey])? {
   let n = values.length()
   let ids = Array::make(n, 0)
   let mut count = 0
@@ -167,7 +167,7 @@ fn single_value_ids(
   // Exact text repeats can reuse a group without allocating another collation
   // key. Wait for observed duplication: an unconditional cache penalizes
   // unique input. Stop using it if the distribution subsequently changes.
-  let mut raw_cache : Map[String, Int]? = None
+  let mut raw_cache : Map[String, Int32]? = None
   let mut next_probe = 1024
   let mut probes = 0
   let mut hits = 0
@@ -176,7 +176,7 @@ fn single_value_ids(
       next_probe = if next_probe > n / 2 { n } else { next_probe * 2 }
       // Seeding revisits the prefix: leave at least as much input to reuse it.
       if kind == 3 && count * 4 < i * 3 && n - i >= i {
-        let cache : Map[String, Int] = Map([])
+        let cache : Map[String, Int32] = Map([])
         for j in 0..<i {
           if values[j] is String(s) {
             cache[s] = ids[j]
@@ -240,8 +240,8 @@ fn single_value_ids(
 fn group_ids(
   keys : Array[Row],
   collations : Array[@types.Collation?],
-  ansi? : Bool = false,
-) -> (Array[Int], Int) raise @types.SqlError {
+  ansi~ : Bool = false,
+) -> (Array[Int32], Int32) raise @types.SqlError {
   let n = keys.length()
   if n > 0 && keys[0].length() == 1 {
     match single_value_ids(keys.map(r => r[0]), collations[0], ansi) {
@@ -258,11 +258,11 @@ fn group_ids_general(
   keys : Array[Row],
   collations : Array[@types.Collation?],
   ansi : Bool,
-) -> (Array[Int], Int) raise @types.SqlError {
+) -> (Array[Int32], Int32) raise @types.SqlError {
   let n = keys.length()
   let ks = keys.map(r => key_row(r, collations, ansi))
   if hashable_key_rows(ks) {
-    let seen : Map[Array[@types.SortKey], Int] = Map([])
+    let seen : Map[Array[@types.SortKey], Int32] = Map([])
     let ids = Array::make(n, 0)
     for i, k in ks {
       match seen.get(k) {
@@ -331,7 +331,7 @@ priv struct RowSet {
   sorted : Array[Array[@types.SortKey]]
   hashed : Set[Array[@types.SortKey]]?
   // exact key kind per column (0 when every key is NULL)
-  kinds : Array[Int]
+  kinds : Array[Int32]
   collations : Array[@types.Collation?]
 }
 
@@ -339,7 +339,7 @@ priv struct RowSet {
 fn RowSet::new(
   rows : Array[Row],
   collations : Array[@types.Collation?],
-  integer_fast? : Bool = true,
+  integer_fast~ : Bool = true,
 ) -> RowSet raise @types.SqlError {
   if integer_fast &&
     collations.length() == 1 &&
@@ -458,7 +458,7 @@ fn RowSet::kinds_match(self : RowSet, probe : Array[@types.SortKey]) -> Bool {
 ///|
 /// Hash only the equality payload, without allocating a generic Hasher.
 /// Slot collisions still use SortKey equality; callers admit exact kinds only.
-fn exact_key_hash(key : @types.SortKey) -> Int {
+fn exact_key_hash(key : @types.SortKey) -> Int32 {
   let mut h = 2166136261U
   match key {
     KeyNull => ()
@@ -485,7 +485,7 @@ fn exact_key_hash(key : @types.SortKey) -> Int {
 fn distinct_values(
   values : Array[@types.Value],
   collation : @types.Collation?,
-  prepared? : Array[@types.SortKey]? = None,
+  prepared~ : Array[@types.SortKey]? = None,
 ) -> Array[Row] raise @types.SqlError {
   let (ids, canonical) = match single_value_ids(values, collation, false) {
     Some((ids, _, keys)) => (ids, Some(keys))

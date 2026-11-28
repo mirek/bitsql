@@ -4,7 +4,7 @@
 
 ///|
 /// Day (since 1900-01-01) that system object dates count from.
-let system_objects_base_day : Int = 46259
+let system_objects_base_day : Int32 = 46259
 
 ///|
 /// type code -> type_desc of system objects.

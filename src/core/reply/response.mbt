@@ -1,55 +1,58 @@
 ///|
 /// A server message (ERROR or INFO token) in SQL Server terms.
+#derive(Debug, Eq)
 pub(all) struct SqlMessage {
-  number : Int
-  state : Int
-  class : Int // severity; >= 11 is an error
+  number : Int32
+  state : Int32
+  class : Int32 // severity; >= 11 is an error
   message : String
   procedure : String
-  line : Int
-} derive(Debug, Eq)
+  line : Int32
+}
 
 ///|
 /// Statement-level response items produced by execution. The engine renders
 /// them into tokens, choosing DONE vs DONEINPROC and the MORE/FINAL bits
 /// from the request kind, so executors never deal with token framing.
+#derive(Debug)
 pub(all) enum Item {
   /// Send the preceding tokens, then terminate the transport without DONE.
   Disconnect
   /// Fatal embedding diagnostic: final DONE with ERROR and SRVERROR bits.
-  FatalDone(Int)
+  FatalDone(Int32)
   /// Start of a result set (COLMETADATA).
   ResultSet(Array[@tds.Column])
   /// ORDER token: projected ordinals of the ORDER BY keys (0 = hidden key).
-  Order(Array[Int])
+  Order(Array[Int32])
   /// TABNAME + COLINFO (browse-mode metadata of server-cursor FETCH
   /// results): table name parts and per-column info.
   BrowseInfo(Array[Array[String]], Array[@tds.ColInfo])
   Row(Array[@tds.WireValue])
   /// End of one statement. `count` is Some when DONE_COUNT applies (NOCOUNT OFF
   /// and a counting statement); `error` sets DONE_ERROR.
-  StatementDone(cmd~ : Int, count~ : Int64?, error~ : Bool)
+  StatementDone(cmd~ : Int32, count~ : Int64?, error~ : Bool)
   /// End of a statement inside a procedure or dynamic SQL (DONEINPROC).
-  InProcDone(cmd~ : Int, count~ : Int64?, error~ : Bool)
+  InProcDone(cmd~ : Int32, count~ : Int64?, error~ : Bool)
   /// End of an EXEC of a procedure or dynamic SQL inside a batch (DONEPROC).
-  ProcDone(cmd~ : Int, count~ : Int64?, error~ : Bool)
+  ProcDone(cmd~ : Int32, count~ : Int64?, error~ : Bool)
   Message(SqlMessage)
-  ReturnStatus(Int)
+  ReturnStatus(Int32)
   /// Environment change (transactions, database).
   EnvChange(@tds.EnvChange)
   ReturnValue(
-    ordinal~ : Int,
+    ordinal~ : Int32,
     name~ : String,
     type_info~ : @tds.TypeInfo,
-    value~ : @tds.WireValue
+    value~ : @tds.WireValue,
   )
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RequestKind {
   Batch
   Rpc
-} derive(Debug, Eq)
+}
 
 ///|
 /// Renders execution items into one tabular-result payload. In a batch,
@@ -62,7 +65,7 @@ pub fn render(
   kind : RequestKind,
   items : Array[Item],
   server_name : String,
-  cancelled? : Bool = false,
+  cancelled~ : Bool = false,
 ) -> Bytes raise @tds.TdsError {
   let w = @tds.Writer::new(size_hint=256)
   let mut cols : Array[@tds.Column] = []

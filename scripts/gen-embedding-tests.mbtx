@@ -1,3 +1,12 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/double",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Generate pure response-decoder tests from the real HTTPS oracle capture.
 //
@@ -8,15 +17,10 @@
 // The fixture's provider bodies are hand-written JSON that Python re-serialised
 // (`json.loads` then `json.dumps`), so this script parses JSON itself and keeps
 // Python's int/float distinction: `1` stays `1`, `1.0` stays `1.0`.
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/double",
-  "moonbitlang/core/string",
-}
 
 ///|
 /// A JSON value as Python's `json.loads` decodes it.
+#derive(Eq)
 enum PyJson {
   Null
   Bool(Bool)
@@ -25,16 +29,16 @@ enum PyJson {
   Str(String)
   List(Array[PyJson])
   Dict(Map[String, PyJson])
-} derive(Eq)
+}
 
 ///|
 struct Parser {
   text : String
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
-fn Parser::peek(self : Parser) -> Int {
+fn Parser::peek(self : Parser) -> Int32 {
   if self.pos < self.text.length() {
     self.text.at(self.pos).to_int()
   } else {
@@ -60,7 +64,7 @@ fn Parser::literal(
   word : String,
   value : PyJson,
 ) -> PyJson raise {
-  guard self.text.view(start_offset=self.pos).has_prefix(word) else {
+  guard self.text.clamped_view(start=self.pos).has_prefix(word) else {
     raise self.error("expected \{word}")
   }
   self.pos += word.length()
@@ -68,7 +72,7 @@ fn Parser::literal(
 }
 
 ///|
-fn Parser::hex4(self : Parser) -> Int raise {
+fn Parser::hex4(self : Parser) -> Int32 raise {
   let mut value = 0
   for _ in 0..<4 {
     let digit = match self.peek() {
@@ -122,7 +126,7 @@ fn Parser::number(self : Parser) -> PyJson raise {
   let mut is_float = false
   while self.peek() is c && c >= 0 {
     match c.unsafe_to_char() {
-      '0'..='9' | '-' | '+' => ()
+      '0'..<='9' | '-' | '+' => ()
       '.' | 'e' | 'E' => is_float = true
       _ => break
     }
@@ -198,7 +202,7 @@ fn Parser::value(self : Parser) -> PyJson raise {
     0x6E => self.literal("null", Null)
     0x4E => self.literal("NaN", Float(@double.not_a_number))
     0x49 => self.literal("Infinity", Float(@double.infinity))
-    0x2D if self.text.view(start_offset=self.pos).has_prefix("-Infinity") =>
+    0x2D if self.text.clamped_view(start=self.pos).has_prefix("-Infinity") =>
       self.literal("-Infinity", Float(@double.neg_infinity))
     _ => self.number()
   }
@@ -311,7 +315,7 @@ fn py_float(d : Double) -> String {
 ///|
 /// Python `json.dumps(value, ensure_ascii=False)`, with the default
 /// separators or the compact `(',', ':')` ones.
-fn py_dumps(j : PyJson, compact? : Bool = false) -> String {
+fn py_dumps(j : PyJson, compact~ : Bool = false) -> String {
   let (item_sep, key_sep) = if compact { (",", ":") } else { (", ", ": ") }
   match j {
     Null => "null"

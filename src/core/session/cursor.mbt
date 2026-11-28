@@ -33,12 +33,13 @@
 //   returning stale rows.
 
 ///|
+#derive(Eq)
 priv enum CursorModel {
   Static
   Keyset
   Dynamic
   Frozen
-} derive(Eq)
+}
 
 ///|
 /// Dynamic cursor position: before the first row, on the row with this
@@ -62,11 +63,11 @@ priv struct CursorState {
   scroll : Bool
   /// Names (cursor variables, cursor names) referencing the cursor; it is
   /// deallocated when the last one goes.
-  mut refs : Int
+  mut refs : Int32
   mut open : Bool
   mut model : CursorModel
   mut columns : Array[@ir.ResultColumn]
-  mut order : Array[Int]
+  mut order : Array[Int32]
   mut tabname : Array[Array[String]]
   mut colinfo : Array[@tds.ColInfo]
   /// Variable values at OPEN (the query runs with them).
@@ -76,9 +77,9 @@ priv struct CursorState {
   mut rows : Array[Array[@types.Value]]
   /// Static / Keyset / Frozen: current row index (-1 before the first,
   /// rows.length() after the last).
-  mut pos : Int
+  mut pos : Int32
   /// One-table models: (scope, id) of the base table.
-  mut table : (Int, Int)?
+  mut table : (Int32, Int32)?
   /// Keyset: re-read plan (visible columns ++ row id ++ unique key) over
   /// all base rows. Dynamic: the query (visible columns ++ ordering tuple
   /// ++ row id) without its ORDER BY.
@@ -91,7 +92,7 @@ priv struct CursorState {
   /// first fetch or after fetching past either end.
   mut current : Int64?
   /// Frozen: base tables and the databases at OPEN.
-  mut tables : Array[(Int, Int)]
+  mut tables : Array[(Int32, Int32)]
   mut opened : (@store.Db, @store.Db)?
   /// Cached re-read rows (keyset map / dynamic rows) and the database they
   /// were read from.
@@ -167,7 +168,7 @@ fn cursor_option_error(c : @ast.Cursor) -> @types.SqlError? {
 }
 
 ///|
-fn plan_tables(p : @ir.Plan, out : Array[(Int, Int)]) -> Unit {
+fn plan_tables(p : @ir.Plan, out : Array[(Int32, Int32)]) -> Unit {
   match p {
     Scan(scope~, id~, ..) | TableFunc(VectorSearch(scope~, id~, ..), _) =>
       out.push((scope, id))
@@ -215,7 +216,7 @@ fn snapshot_only(p : @ir.Plan) -> Bool {
 
 ///|
 /// The one-table shape `Project(Filter/Sort/Top/Limit*(Scan))`.
-fn chain_scan(p : @ir.Plan) -> (Int, Int)? {
+fn chain_scan(p : @ir.Plan) -> (Int32, Int32)? {
   match p {
     Scan(scope~, id~, ..) => Some((scope, id))
     Filter(x, _) | Sort(x, _) | Limit(x, _, _) | Top(x, _, ..) => chain_scan(x)
@@ -262,7 +263,7 @@ fn chain_rowid(p : @ir.Plan, sorted : Bool) -> @ir.Plan {
 }
 
 ///|
-fn col_expr(i : Int, ty : @types.SqlType, nullable : Bool) -> @ir.Expr {
+fn col_expr(i : Int32, ty : @types.SqlType, nullable : Bool) -> @ir.Expr {
   { kind: Col(i), ty, nullable, }
 }
 
@@ -693,7 +694,7 @@ fn Session::find_cursor(
   self : Session,
   name : String,
   global : Bool,
-  missing_line? : Bool = true,
+  missing_line~ : Bool = true,
 ) -> CursorState raise {
   if name.has_prefix("@") {
     match self.cursor_var(name) {
@@ -915,7 +916,7 @@ fn tuple_compare(
   a : Array[@types.Value],
   b : Array[@types.Value],
   dirs : Array[(Bool, @types.Collation?)],
-) -> Int {
+) -> Int32 {
   for i, d in dirs {
     let x = a.get(i).unwrap_or(Null)
     let y = b.get(i).unwrap_or(Null)
@@ -1015,7 +1016,7 @@ fn blank_value(c : @ir.ResultColumn) -> @types.Value {
 /// (ROWSTAT 1 fetched, 2 deleted) and base row id; None past either end.
 priv struct Fetched {
   row : Array[@types.Value]
-  status : Int
+  status : Int32
   rowid : Int64?
 }
 
@@ -1430,9 +1431,9 @@ fn Session::current_of_predicate(
   self : Session,
   name : @ast.Ident,
   global : Bool,
-  scope : Int,
-  id : Int,
-  rowid : Int,
+  scope : Int32,
+  id : Int32,
+  rowid : Int32,
   set_columns : Array[String]?,
 ) -> @ir.Expr raise {
   let c = self.find_cursor(name.name, global, missing_line=false)

@@ -89,7 +89,7 @@ fn Parser::json_agg(
 ) -> @ast.Expr raise @ast.SyntaxError {
   let start = self.start()
   let name_tok = self.advance()
-  let near_name = (state : Int) => {
+  let near_name = (state : Int32) => {
     @ast.SyntaxError(
       number=102,
       severity=15,

@@ -83,7 +83,7 @@ fn run_aggregate_fast(
 }
 
 ///|
-fn new_states(aggs : Array[@ir.AggCall], groups : Int) -> Array[AggState] {
+fn new_states(aggs : Array[@ir.AggCall], groups : Int32) -> Array[AggState] {
   aggs.map(_ => {
     count: Array::make(groups, 0L),
     sum: Array::make(groups, 0L),
@@ -99,7 +99,7 @@ fn accumulate(
   aggs : Array[@ir.AggCall],
   args : Array[Compiled?],
   states : Array[AggState],
-  g : Int,
+  g : Int32,
   row : Row,
 ) -> Unit raise @types.SqlError {
   for i, a in aggs {
@@ -167,7 +167,7 @@ fn accumulate(
 fn finish_group(
   aggs : Array[@ir.AggCall],
   states : Array[AggState],
-  g : Int,
+  g : Int32,
   key : Row,
 ) -> Row raise @types.SqlError {
   let row : Row = key

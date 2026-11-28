@@ -20,7 +20,7 @@
 // - any other style is 281 state 1.
 
 ///|
-fn pad2_space(n : Int) -> String {
+fn pad2_space(n : Int32) -> String {
   if n < 10 {
     " " + n.to_string()
   } else {
@@ -29,7 +29,7 @@ fn pad2_space(n : Int) -> String {
 }
 
 ///|
-fn pad4(n : Int) -> String {
+fn pad4(n : Int32) -> String {
   let s = n.to_string()
   if s.length() >= 4 {
     s
@@ -40,7 +40,7 @@ fn pad4(n : Int) -> String {
 
 ///|
 /// 281: a style number that does not exist for this source type.
-fn invalid_style(style : Int, from : SqlType) -> SqlError {
+fn invalid_style(style : Int32, from : SqlType) -> SqlError {
   sql_error(
     281,
     "\{style} is not a valid style number when converting from \{from.base_name()} to a character string.",
@@ -57,9 +57,9 @@ fn invalid_style(style : Int, from : SqlType) -> SqlError {
 pub fn render_temporal(
   v : Value,
   from : SqlType,
-  style : Int?,
-  target? : String = "varchar",
-  dates? : DateSettings = default_date_settings,
+  style : Int32?,
+  target~ : String = "varchar",
+  dates~ : DateSettings = default_date_settings,
 ) -> String raise SqlError {
   let inst = instant_of(v, from)
   let days = inst.days.unwrap_or(DAYS_TO_1900)
@@ -129,7 +129,7 @@ pub fn render_temporal(
     Some(n) => n
   }
   // date part of the numeric date-only styles
-  let numeric_date = (n : Int) => {
+  let numeric_date = (n : Int32) => {
     let year = if n >= 100 { yyyy } else { yy }
     match n % 100 {
       1 => Some(mm + "/" + dd + "/" + year)

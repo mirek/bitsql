@@ -52,9 +52,10 @@ moon check --target native && moon test --target native
 Review `git diff docs/moonbit/async/api.md` for API changes affecting
 `src/host` (the only async consumer). Fix the host, never the core.
 
-If the toolchain (moonc) changed, bump the pinned `MOON_VERSION` in both
-`.github/workflows/pages.yml` and `.devcontainer/Dockerfile` (moonc version,
-`+` escaped as `%2B`).
+If moonc changed, update `MOON_VERSION` in `.github/workflows/pages.yml` and
+`.devcontainer/Dockerfile` (escape `+` as `%2B`), and `MOONC_VERSION` in
+`.github/workflows/publish.yml` (literal `+`). Update versioned async imports
+in all tracked `.mbtx` scripts, including `scripts/profile/report.mbtx`.
 
 ## 4. Review the diff and record learnings
 

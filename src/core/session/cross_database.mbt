@@ -12,7 +12,7 @@
 /// table scope (no ENVCHANGE, as `db.schema.t` DDL resolves names there).
 fn Session::in_scope_database(
   self : Session,
-  scope : Int,
+  scope : Int32,
   f : () -> Unit raise,
 ) -> Unit raise {
   if scope < OTHER_DB_SCOPE {

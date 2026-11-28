@@ -1,9 +1,10 @@
 ///|
 /// Transaction descriptor from the ALL_HEADERS stream (MS-TDS 2.2.5.3).
+#derive(Debug, Eq)
 pub(all) struct Headers {
   transaction_descriptor : UInt64
   outstanding_requests : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Reads ALL_HEADERS at the start of SQLBatch / RPC payloads. TDS 7.2+
@@ -34,10 +35,11 @@ pub fn read_all_headers(r : Reader) -> Headers raise TdsError {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct SqlBatch {
   headers : Headers
   text : String
-} derive(Debug)
+}
 
 ///|
 pub fn decode_sql_batch(payload : BytesView) -> SqlBatch raise TdsError {

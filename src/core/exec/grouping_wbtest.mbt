@@ -19,7 +19,7 @@ test "text grouping agrees with pairwise SQL comparison" {
         }
       })
       let representatives : Array[@types.Value] = []
-      let expected : Array[Int] = []
+      let expected : Array[Int32] = []
       for row in rows {
         let mut id = -1
         for j, v in representatives {
@@ -60,7 +60,7 @@ test "single-column slots preserve first occurrence for temporal keys" {
       [DateTime2(day.to_int64() * 864000000000L)]
     }
   })
-  let reference : Map[@types.SortKey, Int] = Map([])
+  let reference : Map[@types.SortKey, Int32] = Map([])
   let expected = rows.map(r => {
     let k = @types.sort_key(r[0])
     match reference.get(k) {
@@ -144,7 +144,7 @@ test "adaptive text grouping handles unique input and changing distributions" {
       }
       [String("v" + k.to_string())]
     })
-    let reference : Map[@types.SortKey, Int] = Map([])
+    let reference : Map[@types.SortKey, Int32] = Map([])
     let expected = rows.map(r => {
       let k = @types.sort_key(r[0])
       match reference.get(k) {

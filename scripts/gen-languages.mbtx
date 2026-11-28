@@ -1,3 +1,12 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
 ///|
 // Generates src/core/types/language_data.mbt from the oracle's
 // sys.syslanguages and its INFO 5703 texts, captured in
@@ -5,13 +14,6 @@
 // 0000-all-languages-5703; generator harness/gen/settings.mjs).
 //
 // Run from the repo root: moon run scripts/gen-languages.mbtx && moon fmt
-
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/env",
-  "moonbitlang/core/json",
-}
 
 ///|
 let src_path : String = "harness/corpus/settings/language.expected.json"
@@ -69,8 +71,8 @@ fn py_int(j : Json) -> String raise {
 fn is_py_space(c : Char) -> Bool {
   match c {
     ' ' | '\t' | '\n' | '\r' | '\u{0b}' | '\u{0c}' => true
-    '\u{1c}'..='\u{1f}' | '\u{85}' | '\u{a0}' | '\u{1680}' => true
-    '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' => true
+    '\u{1c}'..<='\u{1f}' | '\u{85}' | '\u{a0}' | '\u{1680}' => true
+    '\u{2000}'..<='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' => true
     '\u{205f}' | '\u{3000}' => true
     _ => false
   }

@@ -16,7 +16,7 @@
 /// Database-qualified temp table references in `text`: (offset, line,
 /// database as written, temp table name). Token-level: strings and
 /// comments do not count.
-fn temp_db_references(text : String) -> Array[(Int, Int, String, String)] {
+fn temp_db_references(text : String) -> Array[(Int32, Int32, String, String)] {
   let out = []
   if !text.contains("#") {
     return out
@@ -53,7 +53,7 @@ fn temp_db_references(text : String) -> Array[(Int, Int, String, String)] {
 fn Session::compile_temp_refs(
   self : Session,
   text : String,
-) -> Array[(Int, Int, String)] {
+) -> Array[(Int32, Int32, String)] {
   let deferred = []
   for r in temp_db_references(text) {
     let (offset, line, db, name) = r

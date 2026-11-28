@@ -10,8 +10,8 @@ fn stmt(kind : @ast.StmtKind, span : @ast.Span) -> @ast.Stmt {
 fn Parser::stmt_list(
   self : Parser,
   stop : (Parser) -> Bool,
-  top? : Bool = false,
-  resumed? : Bool = false,
+  top~ : Bool = false,
+  resumed~ : Bool = false,
 ) -> Array[@ast.Stmt] raise @ast.SyntaxError {
   let out = []
   // `resumed`: error recovery restarts here after an unterminated statement

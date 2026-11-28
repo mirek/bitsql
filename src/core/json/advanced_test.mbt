@@ -45,7 +45,7 @@ test "multi-value accessors" {
 ///|
 test "path syntax errors" {
   let v = (p : String) => show(() => @json.json_value("[1,2]", p))
-  let msg = (st : Int, c : String, pos : Int) => {
+  let msg = (st : Int32, c : String, pos : Int32) => {
     "E13607/\{st} JSON path is not properly formatted. Unexpected character '\{c}' is found at position \{pos}."
   }
   assert_eq(v("$[0TO 0]"), msg(15, "T", 3))

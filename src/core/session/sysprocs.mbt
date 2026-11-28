@@ -34,7 +34,7 @@ fn Session::exec_sp_helpindex(
 }
 
 ///|
-fn Session::sp_helpindex(self : Session, name : String) -> Int {
+fn Session::sp_helpindex(self : Session, name : String) -> Int32 {
   let table = match self.name_target(name) {
     Some((scope, schema, base)) => {
       let db = self.db_of(scope)
@@ -126,7 +126,7 @@ fn Session::exec_set_session_context(
   // captured-runs/session-property-context #051-#059): argument count 16903 / 16914,
   // NULL key 225, empty or over 256-byte key 15666, NULL @read_only or a
   // max-type value 15600, a read-only key 15664
-  let fail = (number : Int, message : String) => (number, message)
+  let fail = (number : Int32, message : String) => (number, message)
   let failure = if args.length() > 3 {
     Some(
       fail(

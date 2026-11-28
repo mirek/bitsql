@@ -6,10 +6,10 @@
 ///|
 /// Do `count` elements of `width` bytes fit between `pos` and `len`?
 pub fn fits(
-  pos : Int,
-  count : Int,
-  width : Int,
-  len : Int,
+  pos : Int32,
+  count : Int32,
+  width : Int32,
+  len : Int32,
 ) -> Bool where {
   proof_require: 0 <= pos && pos <= len,
   proof_require: 1 <= width,

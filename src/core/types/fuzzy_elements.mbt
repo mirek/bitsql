@@ -2,15 +2,15 @@
 /// Fuzzy matching operates on normalized characters, not a string sort key:
 /// retain punctuation and U+200B (but remove soft hyphen), combine accents with their
 /// base, expand ligatures, and preserve UTF-16 surrogate halves.
-pub fn fuzzy_elements(s : String, c : Collation) -> Array[Array[Int]] {
+pub fn fuzzy_elements(s : String, c : Collation) -> Array[Array[Int32]] {
   let text = s.trim_end(chars=" ").to_owned()
   let text = if c.turkish() && c.kind is Linguistic {
     turkish_input(text)
   } else {
     text
   }
-  let out : Array[Array[Int]] = []
-  let elements : Array[Int] = []
+  let out : Array[Array[Int32]] = []
+  let elements : Array[Int32] = []
   for j in 0..<text.length() {
     let raw = text[j].to_int()
     if c.kind != Linguistic {

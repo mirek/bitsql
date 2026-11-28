@@ -1,26 +1,27 @@
 ///|
 /// PRELOGIN ENCRYPTION option values.
-pub const ENCRYPT_OFF : Int = 0x00
+pub const ENCRYPT_OFF : Int32 = 0x00
 
 ///|
-pub const ENCRYPT_ON : Int = 0x01
+pub const ENCRYPT_ON : Int32 = 0x01
 
 ///|
-pub const ENCRYPT_NOT_SUP : Int = 0x02
+pub const ENCRYPT_NOT_SUP : Int32 = 0x02
 
 ///|
-pub const ENCRYPT_REQ : Int = 0x03
+pub const ENCRYPT_REQ : Int32 = 0x03
 
 ///|
 /// Decoded client PRELOGIN. Unknown options are kept raw in `options`.
+#derive(Debug)
 pub(all) struct Prelogin {
-  version : (Int, Int, Int, Int)? // major, minor, build, subbuild
-  encryption : Int? // ENCRYPT_* value
+  version : (Int32, Int32, Int32, Int32)? // major, minor, build, subbuild
+  encryption : Int32? // ENCRYPT_* value
   instance : String?
   thread_id : Int64?
   mars : Bool?
-  options : Array[(Int, Bytes)]
-} derive(Debug)
+  options : Array[(Int32, Bytes)]
+}
 
 ///|
 pub fn decode_prelogin(payload : BytesView) -> Prelogin raise TdsError {
@@ -75,7 +76,7 @@ pub fn decode_prelogin(payload : BytesView) -> Prelogin raise TdsError {
 /// false) OFF is answered NOT_SUP and ON/REQ cannot be served (None: close).
 /// tedious with `encrypt: false` sends NOT_SUP, not OFF; tiberius (Prisma's
 /// schema engine) with `encrypt=false` sends OFF.
-pub fn negotiate_encryption(client : Int?, tls~ : Bool) -> Int? {
+pub fn negotiate_encryption(client : Int32?, tls~ : Bool) -> Int32? {
   match client {
     None => Some(ENCRYPT_NOT_SUP)
     Some(c) if c == ENCRYPT_NOT_SUP => Some(ENCRYPT_NOT_SUP)
@@ -90,8 +91,8 @@ pub fn negotiate_encryption(client : Int?, tls~ : Bool) -> Int? {
 /// Server PRELOGIN response payload: VERSION, ENCRYPTION, MARS (off). This
 /// matches the mssqlite vector that tedious accepts.
 pub fn encode_prelogin_response(
-  version~ : (Int, Int, Int, Int),
-  encryption~ : Int,
+  version~ : (Int32, Int32, Int32, Int32),
+  encryption~ : Int32,
 ) -> Bytes {
   let (major, minor, build, sub) = version
   let v = Writer::new()
@@ -99,7 +100,7 @@ pub fn encode_prelogin_response(
   v.u8(minor)
   v.u16be(build)
   v.u16le(sub)
-  let options : Array[(Int, Bytes)] = [
+  let options : Array[(Int32, Bytes)] = [
     (0x00, v.to_bytes()),
     (0x01, Bytes::make(1, encryption.to_byte())),
     (0x04, Bytes::make(1, b'\x00')),

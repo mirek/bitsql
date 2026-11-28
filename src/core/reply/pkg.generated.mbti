@@ -12,35 +12,38 @@ pub fn render(RequestKind, Array[Item], String, cancelled? : Bool) -> Bytes rais
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) enum Item {
   Disconnect
-  FatalDone(Int)
+  FatalDone(Int32)
   ResultSet(Array[@tds.Column])
-  Order(Array[Int])
+  Order(Array[Int32])
   BrowseInfo(Array[Array[String]], Array[@tds.ColInfo])
   Row(Array[@tds.WireValue])
-  StatementDone(cmd~ : Int, count~ : Int64?, error~ : Bool)
-  InProcDone(cmd~ : Int, count~ : Int64?, error~ : Bool)
-  ProcDone(cmd~ : Int, count~ : Int64?, error~ : Bool)
+  StatementDone(cmd~ : Int32, count~ : Int64?, error~ : Bool)
+  InProcDone(cmd~ : Int32, count~ : Int64?, error~ : Bool)
+  ProcDone(cmd~ : Int32, count~ : Int64?, error~ : Bool)
   Message(SqlMessage)
-  ReturnStatus(Int)
+  ReturnStatus(Int32)
   EnvChange(@tds.EnvChange)
-  ReturnValue(ordinal~ : Int, name~ : String, type_info~ : @tds.TypeInfo, value~ : @tds.WireValue)
-} derive(@debug.Debug)
+  ReturnValue(ordinal~ : Int32, name~ : String, type_info~ : @tds.TypeInfo, value~ : @tds.WireValue)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RequestKind {
   Batch
   Rpc
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SqlMessage {
-  number : Int
-  state : Int
-  class : Int
+  number : Int32
+  state : Int32
+  class : Int32
   message : String
   procedure : String
-  line : Int
-} derive(Eq, @debug.Debug)
+  line : Int32
+}
 
 // Type aliases
 

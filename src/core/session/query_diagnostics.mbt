@@ -97,14 +97,14 @@ fn Session::query_diagnostics(
     "schema_version": 1,
     "engine": "bitsql",
     "mode": op,
-    "plan": plan.to_json(),
+    "plan": @stdjson.to_json(plan),
     "returned_rows": if op == "profile" {
-      returned.to_string().to_json()
+      @stdjson.to_json(returned.to_string())
     } else {
       Json::null()
     },
     "work_units": if op == "profile" {
-      work.to_string().to_json()
+      @stdjson.to_json(work.to_string())
     } else {
       Json::null()
     },

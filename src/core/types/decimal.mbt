@@ -7,19 +7,21 @@
 
 ///|
 /// value = coef / 10^scale
+#derive(Eq, Debug)
 pub struct Decimal {
   coef : @bigint.BigInt
-  scale : Int
-} derive(Eq, Debug)
+  scale : Int32
+}
 
 ///|
 /// Rounding modes SQL Server uses for decimal conversions.
+#derive(Debug, Eq)
 pub(all) enum Rounding {
   /// decimal → smaller scale, multiplication results, money
   HalfAwayFromZero
   /// decimal → integer, division results
   TowardZero
-} derive(Debug, Eq)
+}
 
 ///|
 let pow10_cache : Array[@bigint.BigInt] = {
@@ -33,7 +35,7 @@ let pow10_cache : Array[@bigint.BigInt] = {
 
 ///|
 /// 10^n as a big integer (n >= 0).
-pub fn pow10(n : Int) -> @bigint.BigInt {
+pub fn pow10(n : Int32) -> @bigint.BigInt {
   if n < pow10_cache.length() {
     pow10_cache[n]
   } else {
@@ -51,7 +53,7 @@ fn big_abs(x : @bigint.BigInt) -> @bigint.BigInt {
 }
 
 ///|
-fn big_sign(x : @bigint.BigInt) -> Int {
+fn big_sign(x : @bigint.BigInt) -> Int32 {
   x.compare_int(0)
 }
 
@@ -93,12 +95,12 @@ fn div_round(
 }
 
 ///|
-pub fn Decimal::new(coef : @bigint.BigInt, scale : Int) -> Decimal {
+pub fn Decimal::new(coef : @bigint.BigInt, scale : Int32) -> Decimal {
   { coef, scale, }
 }
 
 ///|
-pub fn Decimal::from_int64(n : Int64, scale? : Int = 0) -> Decimal {
+pub fn Decimal::from_int64(n : Int64, scale~ : Int32 = 0) -> Decimal {
   { coef: @bigint.BigInt::from_int64(n) * pow10(scale), scale, }
 }
 
@@ -113,7 +115,7 @@ pub fn Decimal::coef(self : Decimal) -> @bigint.BigInt {
 }
 
 ///|
-pub fn Decimal::scale(self : Decimal) -> Int {
+pub fn Decimal::scale(self : Decimal) -> Int32 {
   self.scale
 }
 
@@ -124,7 +126,7 @@ pub fn Decimal::is_zero(self : Decimal) -> Bool {
 
 ///|
 /// -1, 0 or 1.
-pub fn Decimal::sign(self : Decimal) -> Int {
+pub fn Decimal::sign(self : Decimal) -> Int32 {
   big_sign(self.coef)
 }
 
@@ -135,7 +137,7 @@ pub fn Decimal::neg(self : Decimal) -> Decimal {
 
 ///|
 /// Number of decimal digits in |coef| (0 has 0 digits).
-pub fn Decimal::digits(self : Decimal) -> Int {
+pub fn Decimal::digits(self : Decimal) -> Int32 {
   if self.coef.is_zero() {
     0
   } else {
@@ -147,8 +149,8 @@ pub fn Decimal::digits(self : Decimal) -> Int {
 /// Change the scale; increasing is exact, decreasing rounds.
 pub fn Decimal::rescale(
   self : Decimal,
-  scale : Int,
-  rounding? : Rounding = HalfAwayFromZero,
+  scale : Int32,
+  rounding~ : Rounding = HalfAwayFromZero,
 ) -> Decimal {
   if scale == self.scale {
     self
@@ -164,9 +166,9 @@ pub fn Decimal::rescale(
 /// once rescaled to `scale` with the given rounding?
 pub fn Decimal::fits(
   self : Decimal,
-  precision : Int,
-  scale : Int,
-  rounding? : Rounding = HalfAwayFromZero,
+  precision : Int32,
+  scale : Int32,
+  rounding~ : Rounding = HalfAwayFromZero,
 ) -> Bool {
   self.rescale(scale, rounding~).digits() <= precision
 }
@@ -179,7 +181,7 @@ pub fn Decimal::trunc_to_bigint(self : Decimal) -> @bigint.BigInt {
 
 ///|
 /// Exact comparison regardless of scale.
-pub fn Decimal::compare(self : Decimal, other : Decimal) -> Int {
+pub fn Decimal::compare(self : Decimal, other : Decimal) -> Int32 {
   let s = if self.scale > other.scale { self.scale } else { other.scale }
   self.rescale(s).coef.compare(other.rescale(s).coef)
 }
@@ -210,8 +212,8 @@ pub fn Decimal::mul(self : Decimal, other : Decimal) -> Decimal {
 pub fn Decimal::div(
   self : Decimal,
   other : Decimal,
-  scale : Int,
-  rounding? : Rounding = TowardZero,
+  scale : Int32,
+  rounding~ : Rounding = TowardZero,
 ) -> Decimal {
   // self/other = (a/10^sa) / (b/10^sb); result q/10^scale
   // q = a * 10^(scale + sb) / (b * 10^sa)
@@ -267,7 +269,7 @@ pub fn Decimal::parse(s : StringView) -> Decimal? {
   if int_digits + frac_digits == 0 {
     return None
   }
-  let coef = @bigint.BigInt::from_string(digits.to_string())
+  let coef = try! @string.parse_bigint(digits.to_string())
   Some({ coef: if negative { -coef } else { coef }, scale: frac_digits, })
 }
 

@@ -17,12 +17,12 @@ pub struct Server {
   db_names : Map[String, String]
   /// database_id by lowercased name (master 1 … msdb 4, then the lowest
   /// free id from 5; unverified, cases never compare user database ids).
-  db_ids : Map[String, Int]
+  db_ids : Map[String, Int32]
   /// Row ids and object ids are never reused or rolled back.
   mut next_rowid : Int64
-  mut next_object_id : Int
+  mut next_object_id : Int32
   /// Per-database external model IDs survive transaction rollback.
-  priv external_model_ids : Map[String, Int]
+  priv external_model_ids : Map[String, Int32]
   /// Last identity value per table (not rolled back, like SQL Server),
   /// keyed by `Session::ident_key`: "database:id" for tables of a
   /// database (a restored copy shares its object ids with the original),
@@ -38,19 +38,19 @@ pub struct Server {
   priv seqs : Map[String, SeqState]
   /// First rowversion assigned by each session's open transaction
   /// (MIN_ACTIVE_ROWVERSION).
-  active_rv : Map[Int, Int64]
+  active_rv : Map[Int32, Int64]
   /// NEWSEQUENTIALID() counter.
   mut seq_guid : Int64
   /// Sessions by spid (sys.dm_exec_sessions / requests / connections).
-  live : Map[Int, Session]
+  live : Map[Int32, Session]
   /// SET DEADLOCK_PRIORITY by spid (absent: 0, NORMAL).
-  priorities : Map[Int, Int]
+  priorities : Map[Int32, Int32]
   /// Sessions woken by lock releases (spid), to be re-run by the engine.
-  woken : Array[Int]
+  woken : Array[Int32]
   /// Parked sessions chosen as deadlock victims.
-  victims : Array[Int]
+  victims : Array[Int32]
   /// Parsed user-defined functions by object id (session/udf.mbt).
-  priv udfs : Map[Int, UdfDef]
+  priv udfs : Map[Int32, UdfDef]
   /// ALTER DATABASE settings by lowercased database name (absent: the
   /// defaults of `DbOptions::default`).
   priv db_options : Map[String, DbOptions]
@@ -59,14 +59,14 @@ pub struct Server {
   priv mut db_key_memo : (String, String)?
   priv mut param_decls_memo : (String, Array[@ast.Param])?
   /// Query Store contexts removed so far (keys `SampleTexts::context_id`)
-  priv mut contexts_removed : Int
+  priv mut contexts_removed : Int32
   /// BACKUP files and msdb backup history (session/backup.mbt).
   priv backups : BackupStore
   /// Parsed texts (session/parse_cache.mbt).
   priv mut monitoring : Bool
   priv system_facts : Map[String, Int64]
   priv mut monitor_start : Int64
-  priv mut monitor_cpus : Int
+  priv mut monitor_cpus : Int32
   priv mut monitor_memory : Int64
   priv mut next_observation : Int64
   priv query_statistics : Map[(String, String, Int64), QueryObservation]
@@ -74,20 +74,20 @@ pub struct Server {
   priv query_contexts : Map[(String, String), QueryStoreContext]
   priv query_history : Map[(String, String, Int64), QueryObservation]
   priv missing_indexes : Map[
-    (String, Int, Array[Int], Array[Int]),
+    (String, Int32, Array[Int32], Array[Int32]),
     MissingIndex,
   ]
-  priv mut next_missing_index : Int
-  priv index_usage : Map[(String, Int, Int), IndexUsage]
+  priv mut next_missing_index : Int32
+  priv index_usage : Map[(String, Int32, Int32), IndexUsage]
   priv parse_cache : ParseCache
 }
 
 ///|
 priv struct ServerSnapshot {
-  external_model_ids : Map[String, Int]
+  external_model_ids : Map[String, Int32]
   dbs : Map[String, @store.Db]
   db_names : Map[String, String]
-  db_ids : Map[String, Int]
+  db_ids : Map[String, Int32]
   idents : Map[String, Int64]
   dbts : Int64
   procs : Map[String, Proc]
@@ -96,7 +96,7 @@ priv struct ServerSnapshot {
 
 ///|
 pub fn Server::new() -> Server {
-  let priorities : Map[Int, Int] = Map([])
+  let priorities : Map[Int32, Int32] = Map([])
   let dbs = Map([])
   let names = Map([])
   let ids = Map([])
@@ -152,7 +152,7 @@ pub fn Server::new() -> Server {
 }
 
 ///|
-fn Server::wake_all(self : Server, pairs : Array[(Int, Int)]) -> Unit {
+fn Server::wake_all(self : Server, pairs : Array[(Int32, Int32)]) -> Unit {
   for p in pairs {
     if !self.woken.contains(p.0) {
       self.woken.push(p.0)
@@ -162,7 +162,7 @@ fn Server::wake_all(self : Server, pairs : Array[(Int, Int)]) -> Unit {
 
 ///|
 /// Sessions woken since the last call (engine re-runs their requests).
-pub fn Server::take_woken(self : Server) -> Array[Int] {
+pub fn Server::take_woken(self : Server) -> Array[Int32] {
   let w = self.woken.copy()
   self.woken.clear()
   w
@@ -170,7 +170,7 @@ pub fn Server::take_woken(self : Server) -> Array[Int] {
 
 ///|
 /// Parked sessions chosen as deadlock victims since the last call.
-pub fn Server::take_victims(self : Server) -> Array[Int] {
+pub fn Server::take_victims(self : Server) -> Array[Int32] {
   let v = self.victims.copy()
   self.victims.clear()
   v
@@ -192,10 +192,10 @@ pub fn Server::create_database(self : Server, name : String) -> Unit {
 
 ///|
 /// The lowest database_id from 5 no database uses.
-fn Server::free_database_id(self : Server) -> Int {
-  let used : Set[Int] = Set([])
+fn Server::free_database_id(self : Server) -> Int32 {
+  let used : Set[Int32] = Set([])
   for _, v in self.db_ids {
-    used.add(v)
+    used.insert(v)
   }
   for id = 5; ; id = id + 1 {
     if !used.contains(id) {
@@ -206,13 +206,13 @@ fn Server::free_database_id(self : Server) -> Int {
 
 ///|
 /// database_id of a database (None when it does not exist).
-pub fn Server::database_id(self : Server, name : String) -> Int? {
+pub fn Server::database_id(self : Server, name : String) -> Int32? {
   self.db_ids.get(name.to_lower())
 }
 
 ///|
 /// Lowercased name of the database with this database_id.
-fn Server::database_key(self : Server, id : Int) -> String? {
+fn Server::database_key(self : Server, id : Int32) -> String? {
   for k, v in self.db_ids {
     if v == id {
       return Some(k)
@@ -254,7 +254,7 @@ fn Server::rowid(self : Server) -> Int64 {
 }
 
 ///|
-fn Server::object_id(self : Server) -> Int {
+fn Server::object_id(self : Server) -> Int32 {
   let r = self.next_object_id
   // stride modulo 2^31-1 (prime): positive, no repeats for 2^31 objects
   self.next_object_id = ((r.to_int64() + 16000057L) % 2147483647L).to_int()
@@ -267,7 +267,7 @@ priv struct Frame {
   vars : Map[String, @bind.VarInfo]
   values : Array[@types.Value]
   /// Table variables: lowercased name → id in the session's temp database.
-  tables : Map[String, Int]
+  tables : Map[String, Int32]
   /// LOCAL cursors of this scope.
   cursors : Map[String, CursorState]
   /// Cursor variables (`DECLARE @c CURSOR`, CURSOR parameters): None until
@@ -279,7 +279,7 @@ priv struct Frame {
   /// Line of the last statement of this scope that set the current line
   /// (0 before the first): OPEN/FETCH of a missing cursor report it
   /// (captured: stmts/cursor-lines).
-  mut line_mark : Int
+  mut line_mark : Int32
   /// READONLY table-valued parameters (lowercased names); unless also in
   /// `owned` they share the caller's table variable.
   read_only_tvps : Set[String]
@@ -296,16 +296,16 @@ priv struct Frame {
   /// Highest severity (> 10) of the errors raised by this scope's own
   /// statements, caught or not: a procedure that ends without RETURN
   /// returns 10 - severity (captured: proc/return-status).
-  mut worst : Int
+  mut worst : Int32
   /// Declared variables (lowercased) → the offset of their DECLARE: SQL
   /// Server declares at compile time, so a DECLARE runs again in a loop
   /// without 134 and a variable declared in a branch not taken exists
   /// (declare_hoist.mbt).
-  decl_sites : Map[String, Int]
+  decl_sites : Map[String, Int32]
 }
 
 ///|
-fn Frame::new(proc_name? : String? = None) -> Frame {
+fn Frame::new(proc_name~ : String? = None) -> Frame {
   {
     vars: Map([]),
     values: [],
@@ -324,7 +324,7 @@ fn Frame::new(proc_name? : String? = None) -> Frame {
 }
 
 ///|
-fn Frame::add_var(self : Frame, name : String, ty : @types.SqlType) -> Int {
+fn Frame::add_var(self : Frame, name : String, ty : @types.SqlType) -> Int32 {
   let slot = self.values.length()
   self.values.push(Null)
   self.vars[name.to_lower()] = { slot, ty, }
@@ -336,7 +336,7 @@ fn Frame::add_var(self : Frame, name : String, ty : @types.SqlType) -> Int {
 priv suberror Flow {
   Break
   Continue
-  Return(Int?)
+  Return(Int32?)
   /// Uncaught error that ends the batch after it was reported. Inside a
   /// module no completion token is sent for the failed statement; the
   /// outermost level sends `abort_cmd` (batch) or DONEPROC (RPC).
@@ -371,8 +371,8 @@ pub struct Session {
   priv mut columns_memo : (@bind.BoundQuery, Array[@tds.Column])?
   priv mut read_shape_memo : (@store.Table, RecordShape, RecordLayout)?
   priv mut diagnostic_statement : Int64
-  priv mut list_depth : Int
-  priv mut batch_outer_refs : Array[(Int, Int, String)]
+  priv mut list_depth : Int32
+  priv mut batch_outer_refs : Array[(Int32, Int32, String)]
   /// Databases in effect outside the running dynamic SQL scopes (a USE
   /// inside dynamic SQL lasts until the scope ends): the first entry is
   /// the session's own database, which RESTORE's 3101 check reads.
@@ -382,13 +382,13 @@ pub struct Session {
   /// suppresses their non-result completions.
   mut rpc : Bool
   /// Depth of enclosing TRY blocks in the current batch.
-  mut try_depth : Int
+  mut try_depth : Int32
   /// CurCmd of the statement being executed: 253 until it is bound.
-  mut cur_cmd : Int
+  mut cur_cmd : Int32
   /// The current statement is THROW (uncaught THROW ends the batch).
   mut throwing : Bool
   /// @@ERROR value a successful statement leaves (RAISERROR WITH SETERROR).
-  mut stmt_error : Int
+  mut stmt_error : Int32
   /// Temp tables (#t, scope 1).
   mut temp : @store.Db
   /// Table variables (scope 3): not affected by transaction rollback.
@@ -398,31 +398,31 @@ pub struct Session {
   /// Text of the batch being executed (to slice definitions by span).
   mut text : String
   /// SET IDENTITY_INSERT target table id.
-  mut identity_insert : Int?
+  mut identity_insert : Int32?
   /// Line of the statement being executed (INFO messages).
-  mut stmt_line : Int
+  mut stmt_line : Int32
   /// GLOBAL cursors (session lifetime).
   priv cursors : Map[String, CursorState]
   /// The cursor opened last (@@CURSOR_ROWS reads 0 once it is closed).
   priv mut last_opened : CursorState?
   /// `Frame::line_mark` before the current statement.
-  priv mut prev_line : Int
+  priv mut prev_line : Int32
   /// The transaction is the implicit one of an autocommit statement whose
   /// triggers run (no ENVCHANGE when it ends).
   mut implicit_tx : Bool
   /// SET TRANSACTION ISOLATION LEVEL (upper-cased).
   mut isolation : String
   /// SET LOCK_TIMEOUT in milliseconds (-1: wait forever).
-  mut lock_timeout : Int
+  mut lock_timeout : Int32
   /// WAITFORs passed in the current request (counted while it runs) and
   /// completed before its last park; the re-run skips completed ones.
-  mut waits_seen : Int
-  mut waits_done : Int
-  mut configuration_reads_seen : Int
-  configuration_reads : Array[Result[(Int, Int), @types.SqlError]]
+  mut waits_seen : Int32
+  mut waits_done : Int32
+  mut configuration_reads_seen : Int32
+  configuration_reads : Array[Result[(Int32, Int32), @types.SqlError]]
   embeddings : Array[EmbeddingCall]
-  mut embeddings_seen : Int
-  mut embedding_pending : Int?
+  mut embeddings_seen : Int32
+  mut embedding_pending : Int32?
   priv mut http_tables : Map[String, @store.Db]?
   priv mut http_query : (@ast.Query, @bind.BoundQuery)?
   /// The request is parked in WAITFOR (its timer completes the wait).
@@ -431,7 +431,7 @@ pub struct Session {
   priv attn : Attention
   /// @@ERROR to record for the failing statement instead of the error's
   /// number (RAISERROR format errors leave 50000).
-  mut error_override : Int?
+  mut error_override : Int32?
   /// sp_set_session_context: key → (sql_variant value, read only).
   priv session_context : Map[String, (@types.Value, Bool)]
   /// Binder errors reported before the statement's error (Env.deferred).
@@ -455,18 +455,18 @@ pub struct Session {
   /// being run whose table did not exist when it was compiled: (text
   /// offset, line, database as written). Their statement repeats INFO 2701
   /// when it is recompiled (session/temp_refs.mbt).
-  priv mut temp_db_refs : Array[(Int, Int, String)]
+  priv mut temp_db_refs : Array[(Int32, Int32, String)]
   /// Table variable id → text offset of its DECLARE (a re-run DECLARE,
   /// in a loop, is a no-op).
-  priv tvar_sites : Map[Int, Int]
+  priv tvar_sites : Map[Int32, Int32]
   /// Data stamps for the executor's statement caches (`data_stamp`): the
   /// table data last seen per (scope, id) and its stamp.
-  priv stamps : Map[(Int, Int), (@store.TableData, Int64)]
+  priv stamps : Map[(Int32, Int32), (@store.TableData, Int64)]
   /// (current database name, its lower-case key) for `scope_key`
   priv mut db_key_cache : (String, String)?
   /// Materialized table rows per (scope, id) for `source` (scan cache).
   priv scans : Map[
-    (Int, Int),
+    (Int32, Int32),
     (@store.TableData, Array[(Int64, Array[@types.Value])], Int64),
   ]
   priv mut stamp_seq : Int64
@@ -476,7 +476,7 @@ pub struct Session {
   priv mut view_tempdb : Bool
   /// Timeout of the current lock wait when it is not SET LOCK_TIMEOUT
   /// (sp_getapplock @LockTimeout).
-  mut wait_ms : Int?
+  mut wait_ms : Int32?
   /// Last NEXT VALUE FOR per sequence key: (row number, value).
   priv seq_row : Map[String, (Int64, @types.Value)]
   /// INSERT BULK target awaiting its BulkLoad message.
@@ -484,15 +484,15 @@ pub struct Session {
   /// Running triggers, innermost last.
   priv triggers : Array[TriggerCtx]
   /// Lock request this session waits for (when its request is parked).
-  mut waiting : Int?
+  mut waiting : Int32?
   /// Re-run of a deadlock victim / timed-out request: the next wait fails
   /// with this error number (1205 or 1222) instead of parking.
-  mut fail_next_wait : Int?
+  mut fail_next_wait : Int32?
   /// True when the last request parked (no response yet).
   mut parked : Bool
   /// sp_prepare handles: (parameter declarations, statement text).
-  prepared : Map[Int, (String, String)]
-  mut next_handle : Int
+  prepared : Map[Int32, (String, String)]
+  mut next_handle : Int32
   /// Messages SQL Server sends before the error that ends the statement
   /// (2714 before 1750, 5074 before 4922); dropped inside TRY.
   pending : Array[@types.SqlError]
@@ -512,11 +512,11 @@ pub struct Session {
   priv plan_memo : Array[PlanMemo]
   /// Batches whose `precheck_hints` found nothing, and under what stamp.
   priv hints_memo : Array[(Array[@ast.Stmt], BindStamp)]
-  priv mut plan_memo_next : Int
+  priv mut plan_memo_next : Int32
   priv mut prebound_candidate : @ast.Query?
   /// CurCmd a failed DDL statement completes with inside TRY (outside TRY
   /// it fails with 253 and ends the batch); 0 for other statements.
-  mut ddl_cmd : Int
+  mut ddl_cmd : Int32
   /// The statement's error is a compile-time one TRY cannot catch
   /// (captured: 4902, 1779/1750).
   mut uncatchable : Bool
@@ -527,26 +527,26 @@ pub struct Session {
   /// next write copies it first.
   priv mut flags_shared : Bool
   /// Bumped by every change of `session_flags`; keys `bind_options_memo`.
-  priv mut flags_version : Int
-  priv mut bind_options_memo : (Int, @bind.BindOptions)?
-  priv mut option_bits_memo : (Int, Int)?
+  priv mut flags_version : Int32
+  priv mut bind_options_memo : (Int32, @bind.BindOptions)?
+  priv mut option_bits_memo : (Int32, Int32)?
   /// A TVP of the RPC request is being loaded (its errors are reported at
   /// line 0, followed by 3621).
   mut tvp_error : Bool
   /// CurCmd of the batch-level DONE that completes a batch aborted inside
   /// a module (the failed statement sends no DONEINPROC; captured:
   /// proc/abort-tokens).
-  mut abort_cmd : Int?
+  mut abort_cmd : Int32?
   /// Line to report for the current statement's error instead of the
   /// statement's (0 for EXEC argument and transaction-count errors).
-  mut error_line : Int?
+  mut error_line : Int32?
   /// ERROR_PROCEDURE() for the current statement's error when it belongs
   /// to the called procedure (EXEC argument errors, 266) rather than to
   /// the frame that runs the statement.
   mut error_module : String?
   /// `try_depth` when the running module was entered: TRY blocks of
   /// calling scopes (they catch the module's compile errors).
-  mut try_base : Int
+  mut try_base : Int32
   /// An error is leaving a trigger towards its firing statement.
   mut trigger_unwind : Bool
   /// A trigger ended the transaction: the firing statement's failure must
@@ -565,11 +565,11 @@ pub struct Session {
 ///|
 pub fn Session::new(
   server : Server,
-  spid~ : Int,
+  spid~ : Int32,
   database~ : String,
   seed~ : Int64,
-  server_name? : String = "bitsql",
-  build? : (Int, Int, Int) = (17, 0, 5005),
+  server_name~ : String = "bitsql",
+  build~ : (Int32, Int32, Int32) = (17, 0, 5005),
 ) -> Session {
   let session : Session = {
     server,
@@ -741,10 +741,10 @@ fn Session::ctx(self : Session) -> @exec.Ctx {
 /// (docs/reference/completions.md).
 fn Session::done(
   self : Session,
-  cmd : Int,
-  count? : Int64? = None,
-  result_set? : Bool = false,
-  error? : Bool = false,
+  cmd : Int32,
+  count~ : Int64? = None,
+  result_set~ : Bool = false,
+  error~ : Bool = false,
 ) -> Unit {
   // NOCOUNT ON drops ordinary completions inside modules (RPC requests and
   // procedures/triggers in batches; captured: triggers/after-update-columns)
@@ -788,7 +788,7 @@ fn Session::module_done(self : Session, error~ : Bool) -> Unit {
 /// End of an EXEC'd procedure: RETURNSTATUS + DONEPROC at the top level; a
 /// nested call (inside a procedure, trigger or sp_executesql text) ends with
 /// DONEINPROC 224 only (captured: proc/nested-exec-tokens).
-fn Session::proc_done(self : Session, status : Int) -> Unit {
+fn Session::proc_done(self : Session, status : Int32) -> Unit {
   if self.rt.nest_level == 0 {
     self.out.push(ReturnStatus(status))
   }
@@ -809,8 +809,8 @@ fn Session::module_name(self : Session) -> String? {
 fn Session::message(
   self : Session,
   e : @types.SqlError,
-  line : Int,
-  procedure? : String? = None,
+  line : Int32,
+  procedure~ : String? = None,
 ) -> Unit {
   let procedure = match procedure {
     Some(p) => p
@@ -831,10 +831,10 @@ fn Session::message(
 ///|
 fn Session::info(
   self : Session,
-  number : Int,
-  state : Int,
+  number : Int32,
+  state : Int32,
   text : String,
-  line : Int,
+  line : Int32,
 ) -> Unit {
   self.out.push(
     Message({ number, state, class: 0, message: text, procedure: "", line, }),
@@ -1040,7 +1040,7 @@ fn Session::run_text(self : Session, text : String) -> Unit raise {
   }
   let preview = self.preview_enabled()
   let signature = var_signature(known)
-  let before : Array[(@types.SqlError, Int)] = []
+  let before : Array[(@types.SqlError, Int32)] = []
   let precheck = if self.server.prechecked(text, stmts, signature, preview) {
     None
   } else {
@@ -1197,7 +1197,7 @@ fn Session::float_literal_messages(self : Session, text : String) -> Unit raise 
 fn Session::text_error(
   self : Session,
   e : @types.SqlError,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   self.rt.error = e.number()
   if self.rt.nest_level == 0 {
@@ -1247,9 +1247,9 @@ pub fn Session::set_login(
   login : String,
   host_name : String,
   app_name : String,
-  library? : String = "",
-  encrypted? : Bool = false,
-  now? : Int64 = 0L,
+  library~ : String = "",
+  encrypted~ : Bool = false,
+  now~ : Int64 = 0L,
 ) -> Unit {
   self.library = library
   self.encrypted = encrypted
@@ -1260,7 +1260,7 @@ pub fn Session::set_login(
 }
 
 ///|
-fn Server::set_priority(self : Server, spid : Int, p : Int) -> Unit {
+fn Server::set_priority(self : Server, spid : Int32, p : Int32) -> Unit {
   if p == 0 {
     self.priorities.remove(spid)
   } else {

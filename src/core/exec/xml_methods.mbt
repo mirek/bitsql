@@ -136,7 +136,7 @@ fn run_concat(ctx : Ctx, inner : @ir.Plan) -> Array[Row] raise @types.SqlError {
       root~,
       include_nulls~,
       without_array_wrapper~,
-      shape~
+      shape~,
     ) =>
       run_for_json(
         run(ctx, input),

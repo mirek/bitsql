@@ -9,7 +9,7 @@
 priv enum ParsedDate {
   /// local ticks since 0001-01-01 (rounded to 100 ns) and the explicit
   /// offset in minutes, if the text had one
-  ParsedOk(Int64, Int?)
+  ParsedOk(Int64, Int32?)
   /// a recognised shape with impossible components (month 13, 24:00, a
   /// weekday that does not match the date): .NET rejects it
   ParsedInvalid
@@ -22,15 +22,15 @@ priv enum ParsedDate {
 ///|
 priv struct DateCursor {
   s : String
-  mut i : Int
+  mut i : Int32
   cult : CultureData
   /// numeric date field order of the culture's short date pattern:
   /// 0 month-day-year, 1 day-month-year, 2 year-month-day
-  order : Int
+  order : Int32
 }
 
 ///|
-fn date_order(c : CultureData) -> Int {
+fn date_order(c : CultureData) -> Int32 {
   let p = c.pat_d
   let y = p.find("y").unwrap_or(0)
   let m = p.find("M").unwrap_or(0)
@@ -45,7 +45,7 @@ fn date_order(c : CultureData) -> Int {
 }
 
 ///|
-fn DateCursor::at(self : DateCursor) -> Int {
+fn DateCursor::at(self : DateCursor) -> Int32 {
   if self.i < self.s.length() {
     self.s.code_unit_at(self.i).to_int()
   } else {
@@ -68,7 +68,7 @@ fn DateCursor::skip_ws(self : DateCursor) -> Bool {
 }
 
 ///|
-fn DateCursor::eat(self : DateCursor, c : Int) -> Bool {
+fn DateCursor::eat(self : DateCursor, c : Int32) -> Bool {
   if self.at() == c {
     self.i += 1
     true
@@ -80,7 +80,7 @@ fn DateCursor::eat(self : DateCursor, c : Int) -> Bool {
 ///|
 /// A run of digits: (value, length), None if none. Values are capped to
 /// avoid overflow (lengths above 9 never form a valid component).
-fn DateCursor::number(self : DateCursor) -> (Int, Int)? {
+fn DateCursor::number(self : DateCursor) -> (Int32, Int32)? {
   let start = self.i
   let mut v = 0
   while !self.eof() && net_digit(self.at()) {
@@ -128,7 +128,7 @@ fn DateCursor::skip_date_word(self : DateCursor) -> Unit {
 ///|
 /// Month number of a (lowercased) month name of the culture: full,
 /// abbreviated or genitive.
-fn DateCursor::month_of(self : DateCursor, w : String) -> Int? {
+fn DateCursor::month_of(self : DateCursor, w : String) -> Int32? {
   if w == "" {
     return None
   }
@@ -145,7 +145,7 @@ fn DateCursor::month_of(self : DateCursor, w : String) -> Int? {
 
 ///|
 /// 0 = Sunday … 6 = Saturday, for a full or abbreviated day name.
-fn DateCursor::weekday_of(self : DateCursor, w : String) -> Int? {
+fn DateCursor::weekday_of(self : DateCursor, w : String) -> Int32? {
   if w == "" {
     return None
   }
@@ -161,7 +161,7 @@ fn DateCursor::weekday_of(self : DateCursor, w : String) -> Int? {
 ///|
 /// Year of a two-digit year: .NET's default TwoDigitYearMax is 2049
 /// (captured: '12/31/30' is 2030, '12/31/99' 1999).
-fn two_digit_year(y : Int) -> Int {
+fn two_digit_year(y : Int32) -> Int32 {
   if y <= 49 {
     2000 + y
   } else {
@@ -171,9 +171,9 @@ fn two_digit_year(y : Int) -> Int {
 
 ///|
 priv struct DateParts {
-  year : Int
-  month : Int
-  day : Int
+  year : Int32
+  month : Int32
+  day : Int32
 }
 
 ///|
@@ -300,17 +300,17 @@ fn DateCursor::date_part(self : DateCursor) -> DateParts? {
 
 ///|
 priv struct TimeParts {
-  hour : Int
-  minute : Int
-  second : Int
+  hour : Int32
+  minute : Int32
+  second : Int32
   /// fraction of a second in 100 ns ticks, rounded (may reach 10^7)
   ticks : Int64
   /// 0 none, 1 AM, 2 PM
-  designator : Int
+  designator : Int32
 }
 
 ///|
-fn DateCursor::designator(self : DateCursor) -> Int {
+fn DateCursor::designator(self : DateCursor) -> Int32 {
   let save = self.i
   ignore(self.skip_ws())
   let w = self.word()
@@ -409,7 +409,7 @@ fn parse_net_datetime(
   }
   let cur : DateCursor = { s, i: 0, cult, order: date_order(cult), }
   // optional day name: `Monday, ` / `Mon, `
-  let mut weekday : Int? = None
+  let mut weekday : Int32? = None
   if !net_digit(cur.at()) {
     let save = cur.i
     let w = cur.word()
@@ -441,7 +441,7 @@ fn parse_net_datetime(
     }
   }
   // zone designator
-  let mut offset : Int? = None
+  let mut offset : Int32? = None
   ignore(cur.skip_ws())
   if !cur.eof() {
     let c = cur.at()

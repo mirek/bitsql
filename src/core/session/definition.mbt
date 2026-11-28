@@ -65,7 +65,7 @@ fn strip_parens(e : @ast.Expr) -> @ast.Expr {
 ///|
 /// Operator class: OR 10, AND 20, NOT 30, predicates 40, unary minus 45,
 /// + - 50, * / % 60, bitwise 70 (self-parenthesized), atoms 90.
-fn def_class(e : @ast.Expr) -> Int {
+fn def_class(e : @ast.Expr) -> Int32 {
   match e.kind {
     Paren(x) => def_class(x)
     Or(_, _) => 10
@@ -97,7 +97,7 @@ fn def_class(e : @ast.Expr) -> Int {
 
 ///|
 /// Renders `e`, parenthesized when its class is at most `max`.
-fn def_wrap(e : @ast.Expr, max : Int) -> String {
+fn def_wrap(e : @ast.Expr, max : Int32) -> String {
   let inner = strip_parens(e)
   let text = def_expr(inner)
   if def_class(inner) <= max {

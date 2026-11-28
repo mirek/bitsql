@@ -56,7 +56,7 @@ test "normalized keys sort exactly like sort_prepared" {
 
 ///|
 test "omitting a common normalized prefix preserves comparisons and stable order" {
-  let cases : Array[Array[Array[Int]]] = [
+  let cases : Array[Array[Array[Int32]]] = [
     [],
     [[]],
     [[], []],

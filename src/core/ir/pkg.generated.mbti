@@ -4,16 +4,18 @@ package "mirek/bitsql/core/ir"
 import {
   "mirek/bitsql/core/types",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 pub fn debug_fn(Fn) -> String
 
-pub fn explain_plan(Plan, (Int, Int) -> String) -> ExplainedPlan
+pub fn explain_plan(Plan, (Int32, Int32) -> String) -> ExplainedPlan
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct AggCall {
   func : AggFn
   arg : Expr?
@@ -21,8 +23,9 @@ pub(all) struct AggCall {
   distinct : Bool
   order : Array[SortKey]
   ty : @types.SqlType
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AggFn {
   Count
   CountBig
@@ -35,20 +38,22 @@ pub(all) enum AggFn {
   StdevP
   Var
   VarP
-  Grouping(Int)
-  GroupingId(Array[Int])
+  Grouping(Int32)
+  GroupingId(Array[Int32])
   ChecksumAgg
   ApproxCountDistinct
   JsonArrayAgg(absent~ : Bool, raw~ : Bool, json~ : Bool)
   JsonObjectAgg(absent~ : Bool, raw~ : Bool, json~ : Bool)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BitOp {
   And
   Or
   Xor
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CmpOp {
   Eq
   Ne
@@ -56,37 +61,41 @@ pub(all) enum CmpOp {
   Le
   Gt
   Ge
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@json.ToJson)
 pub(all) struct ExplainedNode {
-  id : Int
-  parent : Int
-  depth : Int
+  id : Int32
+  parent : Int32
+  depth : Int32
   operator : String
   detail : String
-} derive(ToJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct ExplainedPlan {
-  schema_version : Int
+  schema_version : Int32
   kind : String
   truncated : Bool
   nodes : Array[ExplainedNode]
-} derive(ToJson)
+}
 pub fn ExplainedPlan::text(Self) -> String
 
+#derive(@debug.Debug)
 pub(all) struct Expr {
   kind : ExprKind
   ty : @types.SqlType
   nullable : Bool
-} derive(@debug.Debug)
+}
 pub fn Expr::lit(@types.Value, @types.SqlType) -> Self
 
+#derive(@debug.Debug)
 pub(all) enum ExprKind {
   Lit(@types.Value)
-  Var(Int)
-  Col(Int)
-  OuterCol(Int, Int)
-  Cast(Expr, try_~ : Bool, style~ : Int?)
+  Var(Int32)
+  Col(Int32)
+  OuterCol(Int32, Int32)
+  Cast(Expr, try_~ : Bool, style~ : Int32?)
   Collate(Expr)
   Arith(@types.ArithOp, Expr, Expr)
   Neg(Expr)
@@ -107,9 +116,10 @@ pub(all) enum ExprKind {
   Exists(Plan)
   InQuery(Expr, Plan, negated~ : Bool, collation~ : @types.Collation?)
   Quantified(CmpOp, Expr, Plan, all~ : Bool, collation~ : @types.Collation?)
-  UserFn(Int, Array[Expr])
-} derive(@debug.Debug)
+  UserFn(Int32, Array[Expr])
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fn {
   Len
   DataLength
@@ -165,8 +175,9 @@ pub(all) enum Fn {
   JsonQuery
   IsJson
   Named(String)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct ForXmlSpec {
   mode : XmlMode
   row : String
@@ -176,17 +187,19 @@ pub(all) struct ForXmlSpec {
   type_ : Bool
   top_level : Bool
   auto_names : Array[String]
-  auto_levels : Array[Int]
-} derive(@debug.Debug)
+  auto_levels : Array[Int32]
+}
 
+#derive(@debug.Debug)
 pub(all) enum FrameBound {
   UnboundedPreceding
   Preceding(Expr)
   CurrentRow
   Following(Expr)
   UnboundedFollowing
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Global {
   RowCount
   Error
@@ -207,29 +220,33 @@ pub(all) enum Global {
   ProcId
   CursorRows
   LockTimeout
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JoinKind {
   Inner
   Left
   Right
   Full
   Cross
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct JsonShape {
   raw : Array[Bool]
-  levels : Array[Int]
+  levels : Array[Int32]
   keys : Array[Bool]
   names : Array[String]
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct OpenJsonColumn {
   path : String
   as_json : Bool
   ty : @types.SqlType
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Origin {
   BaseColumn(identity~ : Bool)
   InsertableIdentity
@@ -239,12 +256,13 @@ pub(all) enum Origin {
   SetOperation
   Aggregate
   XmlNodes
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) enum Plan {
   OneRow
-  Scan(scope~ : Int, id~ : Int, rowid~ : Bool)
-  Join(JoinKind, Plan, Plan, Expr?, left_width~ : Int, right_width~ : Int)
+  Scan(scope~ : Int32, id~ : Int32, rowid~ : Bool)
+  Join(JoinKind, Plan, Plan, Expr?, left_width~ : Int32, right_width~ : Int32)
   Values(Array[Array[Expr]])
   Project(Plan, Array[Expr])
   Filter(Plan, Expr)
@@ -252,44 +270,48 @@ pub(all) enum Plan {
   Limit(Plan, Expr?, Expr?)
   Distinct(Plan, Array[@types.Collation?])
   UnionAll(Array[Plan])
-  Aggregate(Plan, Array[Expr], Array[AggCall], sets~ : Array[Array[Int]])
+  Aggregate(Plan, Array[Expr], Array[AggCall], sets~ : Array[Array[Int32]])
   Window(Plan, Array[WindowCall])
-  Apply(Plan, Plan, outer~ : Bool, right_width~ : Int)
+  Apply(Plan, Plan, outer~ : Bool, right_width~ : Int32)
   SetOp(SetOpKind, Plan, Plan, Array[@types.Collation?])
   Top(Plan, Expr, percent~ : Bool, ties~ : Array[SortKey])
-  Recursive(id~ : Int, Plan, Plan, max~ : Int)
-  WorkTable(Int)
+  Recursive(id~ : Int32, Plan, Plan, max~ : Int32)
+  WorkTable(Int32)
   TableFunc(TableFn, Array[Expr])
   WithParams(Array[Expr], Plan)
-  UserTable(Int, Array[Expr])
+  UserTable(Int32, Array[Expr])
   ForJson(Plan, Array[ResultColumn], root~ : String?, include_nulls~ : Bool, without_array_wrapper~ : Bool, shape~ : JsonShape)
   NoNullWarning(Plan)
-  Unpivot(Plan, keep~ : Array[Int], columns~ : Array[Int], names~ : Array[String])
+  Unpivot(Plan, keep~ : Array[Int32], columns~ : Array[Int32], names~ : Array[String])
   ForXml(Plan, Array[ResultColumn], ForXmlSpec, chunked~ : Bool)
   Concat(Plan)
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct ResultColumn {
   name : String
   ty : @types.SqlType
   nullable : Bool
   origin : Origin
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SetOpKind {
   Union
   Except
   Intersect
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct SortKey {
   expr : Expr
   desc : Bool
   collation : @types.Collation?
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) enum TableFn {
-  VectorSearch(scope~ : Int, id~ : Int, index_id~ : Int)
+  VectorSearch(scope~ : Int32, id~ : Int32, index_id~ : Int32)
   OpenJsonDefault
   OpenJsonWith(Array[OpenJsonColumn])
   StringSplit(ordinal~ : Bool)
@@ -299,8 +321,9 @@ pub(all) enum TableFn {
   DiagnosticText(Array[Array[@types.Value]])
   DiagnosticAttributes(Array[Array[@types.Value]])
   XmlNodes
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WinFn {
   RowNumber
   Rank
@@ -316,8 +339,9 @@ pub(all) enum WinFn {
   PercentileCont
   PercentileDisc
   NextValue
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct WindowCall {
   func : WinFn
   args : Array[Expr]
@@ -327,19 +351,21 @@ pub(all) struct WindowCall {
   frame : WindowFrame?
   ty : @types.SqlType
   ignore_nulls : Bool
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct WindowFrame {
   rows : Bool
   start : FrameBound
   end : FrameBound
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum XmlMode {
   XmlRaw
   XmlAuto
   XmlPath
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

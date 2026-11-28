@@ -14,7 +14,7 @@ fn xml_unsupported(what : String) -> @types.SqlError {
 ///|
 /// The first character of `name` that is not allowed in an XML name
 /// (`colon_ok`: ':' counts as allowed).
-fn bad_xml_name_char(name : String, colon_ok : Bool) -> Int? {
+fn bad_xml_name_char(name : String, colon_ok : Bool) -> Int32? {
   for i in 0..<name.length() {
     let c = name.code_unit_at(i).to_int()
     let ok = if i == 0 { @xml.is_name_start(c) } else { @xml.is_name_char(c) }
@@ -29,7 +29,11 @@ fn bad_xml_name_char(name : String, colon_ok : Bool) -> Int? {
 }
 
 ///|
-fn invalid_xml_name(label : String, full : String, c : Int) -> @types.SqlError {
+fn invalid_xml_name(
+  label : String,
+  full : String,
+  c : Int32,
+) -> @types.SqlError {
   let h = c.to_string(radix=16).to_upper()
   let pad = String::make(4 - @cmp.minimum(4, h.length()), '0')
   err(
@@ -225,8 +229,8 @@ fn auto_tables(r : @ast.TableRef, out : Array[(String, String)]) -> Unit {
 fn auto_levels(
   env : Env,
   q : @ast.Query,
-  ncols : Int,
-) -> (Array[String], Array[Int]) raise @types.SqlError {
+  ncols : Int32,
+) -> (Array[String], Array[Int32]) raise @types.SqlError {
   guard q.body is Select(s) else {
     raise xml_unsupported("FOR XML AUTO over set operations")
   }

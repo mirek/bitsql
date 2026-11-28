@@ -9,7 +9,7 @@ fn Session::exec_select_into(
   q : @ast.Query,
   sel : @ast.Select,
   into : @ast.ObjectName,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   self.lock_reads(q)
   let bound = @bind.bind_query(self.env(), {
@@ -105,7 +105,7 @@ fn Session::exec_select_into(
 ///|
 /// INFO 8153 after a statement whose aggregates skipped NULLs (captured:
 /// after the rows, before DONE).
-fn Session::emit_null_warning(self : Session, line : Int) -> Unit {
+fn Session::emit_null_warning(self : Session, line : Int32) -> Unit {
   if self.rt.null_eliminated {
     self.rt.null_eliminated = false
     // captured: none under SET ANSI_WARNINGS OFF
@@ -125,7 +125,7 @@ fn Session::emit_null_warning(self : Session, line : Int) -> Unit {
 fn Session::exec_assignment_select(
   self : Session,
   q : @ast.Query,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   self.lock_reads(q)
   let (bound, targets) = @bind.bind_assignment_select(self.env(), q)
@@ -158,7 +158,7 @@ fn Session::exec_assignment_select(
 fn Session::exec_query(
   self : Session,
   q : @ast.Query,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   let saved_query = self.http_query
   self.http_query = None
@@ -184,8 +184,8 @@ fn Session::exec_bound_query(
   self : Session,
   q : @ast.Query,
   bound : @bind.BoundQuery,
-  line : Int,
-  profile? : @exec.QueryProfile? = None,
+  line : Int32,
+  profile~ : @exec.QueryProfile? = None,
 ) -> Int64 raise {
   self.check_json_index_paths(bound.plan)
   // the wire columns of a bound query (immutable) are those of its last run

@@ -104,7 +104,7 @@ test "vector search oracle cosine-3-20" {
       neighbors: [-183, -171, -180, -156],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -201,
@@ -117,7 +117,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-174, 0.06169790029525757)]
+  let expected : Array[(Int32, Double)] = [(-174, 0.06169790029525757)]
   let found = @store.vector_search(
     nodes,
     -201,
@@ -130,7 +130,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.06169790029525757),
     (-153, 0.11829328536987305),
     (-195, 0.41046416759490967),
@@ -147,7 +147,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.06169790029525757),
     (-153, 0.11829328536987305),
     (-195, 0.41046416759490967),
@@ -166,7 +166,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.06169790029525757),
     (-153, 0.11829328536987305),
     (-195, 0.41046416759490967),
@@ -190,7 +190,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.06169790029525757),
     (-153, 0.11829328536987305),
     (-195, 0.41046416759490967),
@@ -224,7 +224,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.06169790029525757),
     (-153, 0.11829328536987305),
     (-195, 0.41046416759490967),
@@ -258,7 +258,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.06169790029525757),
     (-153, 0.11829328536987305),
     (-195, 0.41046416759490967),
@@ -292,7 +292,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.06169790029525757),
     (-153, 0.11829328536987305),
     (-195, 0.41046416759490967),
@@ -326,7 +326,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -201,
@@ -339,7 +339,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     -201,
@@ -352,7 +352,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.0018991827964782715),
     (-153, 0.1623070240020752),
@@ -369,7 +369,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.0018991827964782715),
     (-153, 0.1623070240020752),
@@ -388,7 +388,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.0018991827964782715),
     (-153, 0.1623070240020752),
@@ -412,7 +412,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.0018991827964782715),
     (-153, 0.1623070240020752),
@@ -446,7 +446,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.0018991827964782715),
     (-153, 0.1623070240020752),
@@ -480,7 +480,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.0018991827964782715),
     (-153, 0.1623070240020752),
@@ -514,7 +514,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.0018991827964782715),
     (-153, 0.1623070240020752),
@@ -548,7 +548,7 @@ test "vector search oracle cosine-3-20" {
     expected,
     msg="cosine-3-20 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -201,
@@ -562,13 +562,13 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-201, 1.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 1.0)]
   let found = @store.vector_search(
     nodes,
     -201,
@@ -582,13 +582,17 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-201, 1.0), (-195, 1.0), (-192, 1.0)]
+  let expected : Array[(Int32, Double)] = [
+    (-201, 1.0),
+    (-195, 1.0),
+    (-192, 1.0),
+  ]
   let found = @store.vector_search(
     nodes,
     -201,
@@ -602,13 +606,13 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -628,13 +632,13 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -659,13 +663,13 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -700,13 +704,13 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -741,13 +745,13 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -782,13 +786,13 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -823,11 +827,11 @@ test "vector search oracle cosine-3-20" {
     expected.map(c => c.1),
     msg="cosine-3-20 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }
 
@@ -3530,7 +3534,7 @@ test "vector search oracle cosine-3-500" {
       neighbors: [-12, 927, 957, -48, 588, 432],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     1074,
@@ -3543,7 +3547,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 4",
   )
-  let expected : Array[(Int, Double)] = [(1191, 0.00027447938919067383)]
+  let expected : Array[(Int32, Double)] = [(1191, 0.00027447938919067383)]
   let found = @store.vector_search(
     nodes,
     1074,
@@ -3556,7 +3560,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1191, 0.00027447938919067383),
     (717, 0.0008296370506286621),
     (525, 0.004756033420562744),
@@ -3573,7 +3577,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1191, 0.00027447938919067383),
     (717, 0.0008296370506286621),
     (525, 0.004756033420562744),
@@ -3592,7 +3596,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1191, 0.00027447938919067383),
     (717, 0.0008296370506286621),
     (525, 0.004756033420562744),
@@ -3616,7 +3620,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1191, 0.00027447938919067383),
     (717, 0.0008296370506286621),
     (525, 0.004756033420562744),
@@ -3661,7 +3665,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1191, 0.00027447938919067383),
     (717, 0.0008296370506286621),
     (525, 0.004756033420562744),
@@ -3723,7 +3727,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1191, 0.00027447938919067383),
     (717, 0.0008296370506286621),
     (525, 0.004756033420562744),
@@ -3838,7 +3842,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1191, 0.00027447938919067383),
     (717, 0.0008296370506286621),
     (525, 0.004756033420562744),
@@ -4352,7 +4356,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     1074,
@@ -4365,7 +4369,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     1074,
@@ -4378,7 +4382,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (768, 0.02690720558166504),
     (705, 0.0277518630027771),
@@ -4395,7 +4399,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (768, 0.02690720558166504),
     (705, 0.0277518630027771),
@@ -4414,7 +4418,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (768, 0.02690720558166504),
     (705, 0.0277518630027771),
@@ -4438,7 +4442,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (768, 0.02690720558166504),
     (705, 0.0277518630027771),
@@ -4483,7 +4487,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (768, 0.02690720558166504),
     (705, 0.0277518630027771),
@@ -4545,7 +4549,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (768, 0.02690720558166504),
     (705, 0.0277518630027771),
@@ -4660,7 +4664,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (768, 0.02690720558166504),
     (705, 0.0277518630027771),
@@ -5174,7 +5178,7 @@ test "vector search oracle cosine-3-500" {
     expected,
     msg="cosine-3-500 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     1074,
@@ -5188,13 +5192,13 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-147, 1.0)]
+  let expected : Array[(Int32, Double)] = [(-147, 1.0)]
   let found = @store.vector_search(
     nodes,
     1074,
@@ -5208,13 +5212,17 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-147, 1.0), (-144, 1.0), (-141, 1.0)]
+  let expected : Array[(Int32, Double)] = [
+    (-147, 1.0),
+    (-144, 1.0),
+    (-141, 1.0),
+  ]
   let found = @store.vector_search(
     nodes,
     1074,
@@ -5228,13 +5236,13 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-147, 1.0),
     (-144, 1.0),
     (-141, 1.0),
@@ -5254,13 +5262,13 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, 1.0),
     (-153, 1.0),
     (-150, 1.0),
@@ -5285,13 +5293,13 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -5337,13 +5345,13 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -5406,13 +5414,13 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -5528,13 +5536,13 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -6049,11 +6057,11 @@ test "vector search oracle cosine-3-500" {
     expected.map(c => c.1),
     msg="cosine-3-500 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }
 
@@ -6829,7 +6837,7 @@ test "vector search oracle cosine-8-96" {
       neighbors: [48, -165, 72, -195, -162, -153, -159, -9, -111, -186],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     36,
@@ -6845,7 +6853,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-117, 0.25271183252334595)]
+  let expected : Array[(Int32, Double)] = [(-117, 0.25271183252334595)]
   let found = @store.vector_search(
     nodes,
     36,
@@ -6861,7 +6869,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.25271183252334595),
     (-81, 0.26331639289855957),
     (-12, 0.3513522148132324),
@@ -6881,7 +6889,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.25271183252334595),
     (-81, 0.26331639289855957),
     (-12, 0.3513522148132324),
@@ -6903,7 +6911,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.25271183252334595),
     (-81, 0.26331639289855957),
     (-12, 0.3513522148132324),
@@ -6930,7 +6938,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.25271183252334595),
     (-81, 0.26331639289855957),
     (-12, 0.3513522148132324),
@@ -6978,7 +6986,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.25271183252334595),
     (-81, 0.26331639289855957),
     (-12, 0.3513522148132324),
@@ -7043,7 +7051,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.25271183252334595),
     (-81, 0.26331639289855957),
     (-12, 0.3513522148132324),
@@ -7156,7 +7164,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.25271183252334595),
     (-81, 0.26331639289855957),
     (-12, 0.3513522148132324),
@@ -7269,7 +7277,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     36,
@@ -7285,7 +7293,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     36,
@@ -7301,7 +7309,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (81, 0.2390618920326233),
     (72, 0.276642382144928),
@@ -7321,7 +7329,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (81, 0.2390618920326233),
     (72, 0.276642382144928),
@@ -7343,7 +7351,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (81, 0.2390618920326233),
     (72, 0.276642382144928),
@@ -7370,7 +7378,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (81, 0.2390618920326233),
     (72, 0.276642382144928),
@@ -7418,7 +7426,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (81, 0.2390618920326233),
     (72, 0.276642382144928),
@@ -7483,7 +7491,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (81, 0.2390618920326233),
     (72, 0.276642382144928),
@@ -7596,7 +7604,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (81, 0.2390618920326233),
     (72, 0.276642382144928),
@@ -7709,7 +7717,7 @@ test "vector search oracle cosine-8-96" {
     expected,
     msg="cosine-8-96 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     36,
@@ -7723,13 +7731,13 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-198, 1.0)]
+  let expected : Array[(Int32, Double)] = [(-198, 1.0)]
   let found = @store.vector_search(
     nodes,
     36,
@@ -7743,13 +7751,17 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-198, 1.0), (-189, 1.0), (-186, 1.0)]
+  let expected : Array[(Int32, Double)] = [
+    (-198, 1.0),
+    (-189, 1.0),
+    (-186, 1.0),
+  ]
   let found = @store.vector_search(
     nodes,
     36,
@@ -7763,13 +7775,13 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, 1.0),
     (-195, 1.0),
     (-189, 1.0),
@@ -7789,13 +7801,13 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, 1.0),
     (-195, 1.0),
     (-192, 1.0),
@@ -7820,13 +7832,13 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -7872,13 +7884,13 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -7941,13 +7953,13 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -8058,13 +8070,13 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -8175,11 +8187,11 @@ test "vector search oracle cosine-8-96" {
     expected.map(c => c.1),
     msg="cosine-8-96 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }
 
@@ -11466,7 +11478,7 @@ test "vector search oracle cosine-16-300" {
       ],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     396,
@@ -11482,7 +11494,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-72, 0.3989105820655823)]
+  let expected : Array[(Int32, Double)] = [(-72, 0.3989105820655823)]
   let found = @store.vector_search(
     nodes,
     396,
@@ -11498,7 +11510,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-72, 0.3989105820655823),
     (279, 0.4057154059410095),
     (-42, 0.41499054431915283),
@@ -11518,7 +11530,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-72, 0.3989105820655823),
     (279, 0.4057154059410095),
     (-42, 0.41499054431915283),
@@ -11540,7 +11552,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-72, 0.3989105820655823),
     (279, 0.4057154059410095),
     (-42, 0.41499054431915283),
@@ -11567,7 +11579,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-72, 0.3989105820655823),
     (279, 0.4057154059410095),
     (-42, 0.41499054431915283),
@@ -11615,7 +11627,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-72, 0.3989105820655823),
     (279, 0.4057154059410095),
     (-42, 0.41499054431915283),
@@ -11680,7 +11692,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-72, 0.3989105820655823),
     (279, 0.4057154059410095),
     (-42, 0.41499054431915283),
@@ -11798,7 +11810,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-72, 0.3989105820655823),
     (279, 0.4057154059410095),
     (-42, 0.41499054431915283),
@@ -12115,7 +12127,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     396,
@@ -12131,7 +12143,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     396,
@@ -12147,7 +12159,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 0.319489061832428),
     (-6, 0.371598482131958),
@@ -12167,7 +12179,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 0.319489061832428),
     (-6, 0.371598482131958),
@@ -12189,7 +12201,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 0.319489061832428),
     (-6, 0.371598482131958),
@@ -12216,7 +12228,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 0.319489061832428),
     (-6, 0.371598482131958),
@@ -12264,7 +12276,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 0.319489061832428),
     (-6, 0.371598482131958),
@@ -12329,7 +12341,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 0.319489061832428),
     (-6, 0.371598482131958),
@@ -12447,7 +12459,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 0.319489061832428),
     (-6, 0.371598482131958),
@@ -12764,7 +12776,7 @@ test "vector search oracle cosine-16-300" {
     expected,
     msg="cosine-16-300 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     396,
@@ -12778,13 +12790,13 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-186, 1.0)]
+  let expected : Array[(Int32, Double)] = [(-186, 1.0)]
   let found = @store.vector_search(
     nodes,
     396,
@@ -12798,13 +12810,17 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-186, 1.0), (-174, 1.0), (-156, 1.0)]
+  let expected : Array[(Int32, Double)] = [
+    (-186, 1.0),
+    (-174, 1.0),
+    (-156, 1.0),
+  ]
   let found = @store.vector_search(
     nodes,
     396,
@@ -12818,13 +12834,13 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, 1.0),
     (-186, 1.0),
     (-174, 1.0),
@@ -12844,13 +12860,13 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, 1.0),
     (-186, 1.0),
     (-183, 1.0),
@@ -12875,13 +12891,13 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -12927,13 +12943,13 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -12996,13 +13012,13 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -13118,13 +13134,13 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 1.0),
     (-198, 1.0),
     (-195, 1.0),
@@ -13439,11 +13455,11 @@ test "vector search oracle cosine-16-300" {
     expected.map(c => c.1),
     msg="cosine-16-300 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }
 
@@ -13551,7 +13567,7 @@ test "vector search oracle euclidean-3-20" {
       neighbors: [-171, -183, -180],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -168,
@@ -13564,7 +13580,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-174, 0.35511133074760437)]
+  let expected : Array[(Int32, Double)] = [(-174, 0.35511133074760437)]
   let found = @store.vector_search(
     nodes,
     -168,
@@ -13577,7 +13593,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.35511133074760437),
     (-153, 0.4498339593410492),
     (-189, 0.7324769496917725),
@@ -13594,7 +13610,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.35511133074760437),
     (-153, 0.4498339593410492),
     (-189, 0.7324769496917725),
@@ -13613,7 +13629,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.35511133074760437),
     (-153, 0.4498339593410492),
     (-189, 0.7324769496917725),
@@ -13637,7 +13653,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.35511133074760437),
     (-153, 0.4498339593410492),
     (-189, 0.7324769496917725),
@@ -13671,7 +13687,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.35511133074760437),
     (-153, 0.4498339593410492),
     (-189, 0.7324769496917725),
@@ -13705,7 +13721,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.35511133074760437),
     (-153, 0.4498339593410492),
     (-189, 0.7324769496917725),
@@ -13739,7 +13755,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, 0.35511133074760437),
     (-153, 0.4498339593410492),
     (-189, 0.7324769496917725),
@@ -13773,7 +13789,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -168,
@@ -13786,7 +13802,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     -168,
@@ -13799,7 +13815,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.3220524489879608),
     (-165, 0.47438421845436096),
@@ -13816,7 +13832,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.3220524489879608),
     (-165, 0.47438421845436096),
@@ -13835,7 +13851,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.3220524489879608),
     (-165, 0.47438421845436096),
@@ -13859,7 +13875,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.3220524489879608),
     (-165, 0.47438421845436096),
@@ -13893,7 +13909,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.3220524489879608),
     (-165, 0.47438421845436096),
@@ -13927,7 +13943,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.3220524489879608),
     (-165, 0.47438421845436096),
@@ -13961,7 +13977,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (-195, 0.3220524489879608),
     (-165, 0.47438421845436096),
@@ -13995,7 +14011,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -168,
@@ -14008,7 +14024,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 22",
   )
-  let expected : Array[(Int, Double)] = [(-168, 0.20559386909008026)]
+  let expected : Array[(Int32, Double)] = [(-168, 0.20559386909008026)]
   let found = @store.vector_search(
     nodes,
     -168,
@@ -14021,7 +14037,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 23",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-168, 0.20559386909008026),
     (-189, 0.3527507185935974),
     (-165, 0.5155771374702454),
@@ -14038,7 +14054,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 24",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-168, 0.20559386909008026),
     (-189, 0.3527507185935974),
     (-165, 0.5155771374702454),
@@ -14057,7 +14073,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 25",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-168, 0.20559386909008026),
     (-189, 0.3527507185935974),
     (-165, 0.5155771374702454),
@@ -14081,7 +14097,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 26",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-168, 0.20559386909008026),
     (-189, 0.3527507185935974),
     (-165, 0.5155771374702454),
@@ -14115,7 +14131,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 27",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-168, 0.20559386909008026),
     (-189, 0.3527507185935974),
     (-165, 0.5155771374702454),
@@ -14149,7 +14165,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 28",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-168, 0.20559386909008026),
     (-189, 0.3527507185935974),
     (-165, 0.5155771374702454),
@@ -14183,7 +14199,7 @@ test "vector search oracle euclidean-3-20" {
     expected,
     msg="euclidean-3-20 step 29",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-168, 0.20559386909008026),
     (-189, 0.3527507185935974),
     (-165, 0.5155771374702454),
@@ -17176,7 +17192,7 @@ test "vector search oracle euclidean-3-500" {
       neighbors: [-12, 174, -48, 87, 105, -63, -39, -147, -138],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     1251,
@@ -17189,7 +17205,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 4",
   )
-  let expected : Array[(Int, Double)] = [(525, 0.1737261265516281)]
+  let expected : Array[(Int32, Double)] = [(525, 0.1737261265516281)]
   let found = @store.vector_search(
     nodes,
     1251,
@@ -17202,7 +17218,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (525, 0.1737261265516281),
     (717, 0.1910247951745987),
     (1137, 0.22535568475723267),
@@ -17219,7 +17235,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (525, 0.1737261265516281),
     (717, 0.1910247951745987),
     (1137, 0.22535568475723267),
@@ -17238,7 +17254,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (525, 0.1737261265516281),
     (717, 0.1910247951745987),
     (1137, 0.22535568475723267),
@@ -17262,7 +17278,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (525, 0.1737261265516281),
     (717, 0.1910247951745987),
     (1137, 0.22535568475723267),
@@ -17307,7 +17323,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (525, 0.1737261265516281),
     (717, 0.1910247951745987),
     (1137, 0.22535568475723267),
@@ -17369,7 +17385,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (525, 0.1737261265516281),
     (717, 0.1910247951745987),
     (1137, 0.22535568475723267),
@@ -17484,7 +17500,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (525, 0.1737261265516281),
     (717, 0.1910247951745987),
     (1137, 0.22535568475723267),
@@ -17998,7 +18014,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     1251,
@@ -18011,7 +18027,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     1251,
@@ -18024,7 +18040,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (993, 0.2829640805721283),
     (171, 0.3329790532588959),
@@ -18041,7 +18057,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (993, 0.2829640805721283),
     (171, 0.3329790532588959),
@@ -18060,7 +18076,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (993, 0.2829640805721283),
     (171, 0.3329790532588959),
@@ -18084,7 +18100,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (993, 0.2829640805721283),
     (171, 0.3329790532588959),
@@ -18129,7 +18145,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (993, 0.2829640805721283),
     (171, 0.3329790532588959),
@@ -18191,7 +18207,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (993, 0.2829640805721283),
     (171, 0.3329790532588959),
@@ -18306,7 +18322,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (993, 0.2829640805721283),
     (171, 0.3329790532588959),
@@ -18820,7 +18836,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     1251,
@@ -18833,7 +18849,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 22",
   )
-  let expected : Array[(Int, Double)] = [(1251, 0.061221834272146225)]
+  let expected : Array[(Int32, Double)] = [(1251, 0.061221834272146225)]
   let found = @store.vector_search(
     nodes,
     1251,
@@ -18846,7 +18862,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 23",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1251, 0.061221834272146225),
     (426, 0.11008837074041367),
     (102, 0.2106715440750122),
@@ -18863,7 +18879,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 24",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1251, 0.061221834272146225),
     (426, 0.11008837074041367),
     (102, 0.2106715440750122),
@@ -18882,7 +18898,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 25",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1251, 0.061221834272146225),
     (426, 0.11008837074041367),
     (102, 0.2106715440750122),
@@ -18906,7 +18922,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 26",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1251, 0.061221834272146225),
     (426, 0.11008837074041367),
     (102, 0.2106715440750122),
@@ -18951,7 +18967,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 27",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1251, 0.061221834272146225),
     (426, 0.11008837074041367),
     (102, 0.2106715440750122),
@@ -19013,7 +19029,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 28",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1251, 0.061221834272146225),
     (426, 0.11008837074041367),
     (102, 0.2106715440750122),
@@ -19128,7 +19144,7 @@ test "vector search oracle euclidean-3-500" {
     expected,
     msg="euclidean-3-500 step 29",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (1251, 0.061221834272146225),
     (426, 0.11008837074041367),
     (102, 0.2106715440750122),
@@ -20516,7 +20532,7 @@ test "vector search oracle euclidean-8-96" {
       ],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -54,
@@ -20532,7 +20548,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-117, 0.9436183571815491)]
+  let expected : Array[(Int32, Double)] = [(-117, 0.9436183571815491)]
   let found = @store.vector_search(
     nodes,
     -54,
@@ -20548,7 +20564,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.9436183571815491),
     (-81, 0.9876247644424438),
     (-33, 1.1084141731262207),
@@ -20568,7 +20584,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.9436183571815491),
     (-81, 0.9876247644424438),
     (-33, 1.1084141731262207),
@@ -20590,7 +20606,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.9436183571815491),
     (-81, 0.9876247644424438),
     (-33, 1.1084141731262207),
@@ -20617,7 +20633,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.9436183571815491),
     (-81, 0.9876247644424438),
     (-33, 1.1084141731262207),
@@ -20665,7 +20681,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.9436183571815491),
     (-81, 0.9876247644424438),
     (-33, 1.1084141731262207),
@@ -20730,7 +20746,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.9436183571815491),
     (-81, 0.9876247644424438),
     (-33, 1.1084141731262207),
@@ -20843,7 +20859,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-117, 0.9436183571815491),
     (-81, 0.9876247644424438),
     (-33, 1.1084141731262207),
@@ -20956,7 +20972,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -54,
@@ -20972,7 +20988,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     -54,
@@ -20988,7 +21004,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (72, 1.1095590591430664),
     (81, 1.175323247909546),
@@ -21008,7 +21024,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (72, 1.1095590591430664),
     (81, 1.175323247909546),
@@ -21030,7 +21046,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (72, 1.1095590591430664),
     (81, 1.175323247909546),
@@ -21057,7 +21073,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (72, 1.1095590591430664),
     (81, 1.175323247909546),
@@ -21105,7 +21121,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (72, 1.1095590591430664),
     (81, 1.175323247909546),
@@ -21170,7 +21186,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (72, 1.1095590591430664),
     (81, 1.175323247909546),
@@ -21283,7 +21299,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (72, 1.1095590591430664),
     (81, 1.175323247909546),
@@ -21396,7 +21412,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -54,
@@ -21409,7 +21425,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 22",
   )
-  let expected : Array[(Int, Double)] = [(-54, 0.9609628319740295)]
+  let expected : Array[(Int32, Double)] = [(-54, 0.9609628319740295)]
   let found = @store.vector_search(
     nodes,
     -54,
@@ -21422,7 +21438,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 23",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-54, 0.9609628319740295),
     (57, 1.0152932405471802),
     (-93, 1.061116337776184),
@@ -21439,7 +21455,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 24",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-54, 0.9609628319740295),
     (57, 1.0152932405471802),
     (-93, 1.061116337776184),
@@ -21458,7 +21474,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 25",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-54, 0.9609628319740295),
     (57, 1.0152932405471802),
     (-93, 1.061116337776184),
@@ -21482,7 +21498,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 26",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-54, 0.9609628319740295),
     (57, 1.0152932405471802),
     (-93, 1.061116337776184),
@@ -21527,7 +21543,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 27",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-54, 0.9609628319740295),
     (57, 1.0152932405471802),
     (-93, 1.061116337776184),
@@ -21589,7 +21605,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 28",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-54, 0.9609628319740295),
     (57, 1.0152932405471802),
     (-93, 1.061116337776184),
@@ -21699,7 +21715,7 @@ test "vector search oracle euclidean-8-96" {
     expected,
     msg="euclidean-8-96 step 29",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-54, 0.9609628319740295),
     (57, 1.0152932405471802),
     (-93, 1.061116337776184),
@@ -25274,7 +25290,7 @@ test "vector search oracle euclidean-16-300" {
       ],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -186,
@@ -25290,7 +25306,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-42, 1.8170509338378906)]
+  let expected : Array[(Int32, Double)] = [(-42, 1.8170509338378906)]
   let found = @store.vector_search(
     nodes,
     -186,
@@ -25306,7 +25322,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-42, 1.8170509338378906),
     (-72, 1.9863656759262085),
     (279, 2.0541000366210938),
@@ -25326,7 +25342,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-42, 1.8170509338378906),
     (-72, 1.9863656759262085),
     (279, 2.0541000366210938),
@@ -25348,7 +25364,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-42, 1.8170509338378906),
     (-72, 1.9863656759262085),
     (279, 2.0541000366210938),
@@ -25375,7 +25391,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-42, 1.8170509338378906),
     (-72, 1.9863656759262085),
     (279, 2.0541000366210938),
@@ -25423,7 +25439,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-42, 1.8170509338378906),
     (-72, 1.9863656759262085),
     (279, 2.0541000366210938),
@@ -25488,7 +25504,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-42, 1.8170509338378906),
     (-72, 1.9863656759262085),
     (279, 2.0541000366210938),
@@ -25606,7 +25622,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-42, 1.8170509338378906),
     (-72, 1.9863656759262085),
     (279, 2.0541000366210938),
@@ -25923,7 +25939,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -186,
@@ -25939,7 +25955,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, 0.0)]
+  let expected : Array[(Int32, Double)] = [(-201, 0.0)]
   let found = @store.vector_search(
     nodes,
     -186,
@@ -25955,7 +25971,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 1.8194206953048706),
     (366, 2.028700351715088),
@@ -25975,7 +25991,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 1.8194206953048706),
     (366, 2.028700351715088),
@@ -25997,7 +26013,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 1.8194206953048706),
     (366, 2.028700351715088),
@@ -26024,7 +26040,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 1.8194206953048706),
     (366, 2.028700351715088),
@@ -26072,7 +26088,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 1.8194206953048706),
     (366, 2.028700351715088),
@@ -26137,7 +26153,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 1.8194206953048706),
     (366, 2.028700351715088),
@@ -26255,7 +26271,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, 0.0),
     (429, 1.8194206953048706),
     (366, 2.028700351715088),
@@ -26572,7 +26588,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -186,
@@ -26585,7 +26601,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 22",
   )
-  let expected : Array[(Int, Double)] = [(-186, 1.4070334434509277)]
+  let expected : Array[(Int32, Double)] = [(-186, 1.4070334434509277)]
   let found = @store.vector_search(
     nodes,
     -186,
@@ -26598,7 +26614,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 23",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-186, 1.4070334434509277),
     (369, 1.5080692768096924),
     (-42, 1.54079008102417),
@@ -26615,7 +26631,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 24",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-186, 1.4070334434509277),
     (369, 1.5080692768096924),
     (-42, 1.54079008102417),
@@ -26634,7 +26650,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 25",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-186, 1.4070334434509277),
     (369, 1.5080692768096924),
     (-42, 1.54079008102417),
@@ -26658,7 +26674,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 26",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-186, 1.4070334434509277),
     (369, 1.5080692768096924),
     (-42, 1.54079008102417),
@@ -26703,7 +26719,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 27",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-186, 1.4070334434509277),
     (369, 1.5080692768096924),
     (-42, 1.54079008102417),
@@ -26765,7 +26781,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 28",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-186, 1.4070334434509277),
     (369, 1.5080692768096924),
     (-42, 1.54079008102417),
@@ -26880,7 +26896,7 @@ test "vector search oracle euclidean-16-300" {
     expected,
     msg="euclidean-16-300 step 29",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-186, 1.4070334434509277),
     (369, 1.5080692768096924),
     (-42, 1.54079008102417),
@@ -27306,7 +27322,7 @@ test "vector search oracle dot-3-20" {
       neighbors: [-171, -174, -186, -153, -201, -195],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -195,
@@ -27319,7 +27335,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-174, -0.8342405557632446)]
+  let expected : Array[(Int32, Double)] = [(-174, -0.8342405557632446)]
   let found = @store.vector_search(
     nodes,
     -195,
@@ -27332,7 +27348,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, -0.8342405557632446),
     (-153, -0.7370408177375793),
     (-198, -0.6301382780075073),
@@ -27349,7 +27365,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, -0.8342405557632446),
     (-153, -0.7370408177375793),
     (-198, -0.6301382780075073),
@@ -27368,7 +27384,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, -0.8342405557632446),
     (-153, -0.7370408177375793),
     (-198, -0.6301382780075073),
@@ -27392,7 +27408,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, -0.8342405557632446),
     (-153, -0.7370408177375793),
     (-198, -0.6301382780075073),
@@ -27426,7 +27442,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, -0.8342405557632446),
     (-153, -0.7370408177375793),
     (-198, -0.6301382780075073),
@@ -27460,7 +27476,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, -0.8342405557632446),
     (-153, -0.7370408177375793),
     (-198, -0.6301382780075073),
@@ -27494,7 +27510,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-174, -0.8342405557632446),
     (-153, -0.7370408177375793),
     (-198, -0.6301382780075073),
@@ -27528,7 +27544,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -195,
@@ -27541,7 +27557,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-195, -0.8782252669334412)]
+  let expected : Array[(Int32, Double)] = [(-195, -0.8782252669334412)]
   let found = @store.vector_search(
     nodes,
     -195,
@@ -27554,7 +27570,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.8782252669334412),
     (-177, -0.7175112962722778),
     (-153, -0.6301725506782532),
@@ -27571,7 +27587,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.8782252669334412),
     (-177, -0.7175112962722778),
     (-153, -0.6301725506782532),
@@ -27590,7 +27606,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.8782252669334412),
     (-177, -0.7175112962722778),
     (-153, -0.6301725506782532),
@@ -27614,7 +27630,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.8782252669334412),
     (-177, -0.7175112962722778),
     (-153, -0.6301725506782532),
@@ -27648,7 +27664,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.8782252669334412),
     (-177, -0.7175112962722778),
     (-153, -0.6301725506782532),
@@ -27682,7 +27698,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.8782252669334412),
     (-177, -0.7175112962722778),
     (-153, -0.6301725506782532),
@@ -27716,7 +27732,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.8782252669334412),
     (-177, -0.7175112962722778),
     (-153, -0.6301725506782532),
@@ -27750,7 +27766,7 @@ test "vector search oracle dot-3-20" {
     expected,
     msg="dot-3-20 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -195,
@@ -27764,13 +27780,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-198, -0.0)]
+  let expected : Array[(Int32, Double)] = [(-198, -0.0)]
   let found = @store.vector_search(
     nodes,
     -195,
@@ -27784,13 +27800,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, -0.0),
     (-195, -0.0),
     (-192, -0.0),
@@ -27808,13 +27824,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -27834,13 +27850,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -27865,13 +27881,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -27906,13 +27922,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -27947,13 +27963,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -27988,13 +28004,13 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -28029,11 +28045,11 @@ test "vector search oracle dot-3-20" {
     expected.map(c => c.1),
     msg="dot-3-20 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }
 
@@ -32420,7 +32436,7 @@ test "vector search oracle dot-3-500" {
       ],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -147,
@@ -32433,7 +32449,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 4",
   )
-  let expected : Array[(Int, Double)] = [(141, -1.5426161289215088)]
+  let expected : Array[(Int32, Double)] = [(141, -1.5426161289215088)]
   let found = @store.vector_search(
     nodes,
     -147,
@@ -32446,7 +32462,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (141, -1.5426161289215088),
     (885, -1.5417397022247314),
     (537, -1.4763143062591553),
@@ -32463,7 +32479,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (141, -1.5426161289215088),
     (885, -1.5417397022247314),
     (537, -1.4763143062591553),
@@ -32482,7 +32498,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (141, -1.5426161289215088),
     (885, -1.5417397022247314),
     (537, -1.4763143062591553),
@@ -32506,7 +32522,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (141, -1.5426161289215088),
     (885, -1.5417397022247314),
     (537, -1.4763143062591553),
@@ -32551,7 +32567,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (141, -1.5426161289215088),
     (885, -1.5417397022247314),
     (537, -1.4763143062591553),
@@ -32613,7 +32629,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (141, -1.5426161289215088),
     (885, -1.5417397022247314),
     (537, -1.4763143062591553),
@@ -32728,7 +32744,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (141, -1.5426161289215088),
     (885, -1.5417397022247314),
     (537, -1.4763143062591553),
@@ -33238,7 +33254,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -147,
@@ -33251,7 +33267,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 13",
   )
-  let expected : Array[(Int, Double)] = [(306, -1.1417615413665771)]
+  let expected : Array[(Int32, Double)] = [(306, -1.1417615413665771)]
   let found = @store.vector_search(
     nodes,
     -147,
@@ -33264,7 +33280,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (306, -1.1417615413665771),
     (765, -1.1114317178726196),
     (807, -0.9855939149856567),
@@ -33281,7 +33297,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (306, -1.1417615413665771),
     (765, -1.1114317178726196),
     (12, -1.0948169231414795),
@@ -33300,7 +33316,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (306, -1.1417615413665771),
     (765, -1.1114317178726196),
     (12, -1.0948169231414795),
@@ -33324,7 +33340,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (306, -1.1417615413665771),
     (765, -1.1114317178726196),
     (12, -1.0948169231414795),
@@ -33369,7 +33385,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (306, -1.1417615413665771),
     (765, -1.1114317178726196),
     (12, -1.0948169231414795),
@@ -33431,7 +33447,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (306, -1.1417615413665771),
     (765, -1.1114317178726196),
     (12, -1.0948169231414795),
@@ -33546,7 +33562,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (306, -1.1417615413665771),
     (765, -1.1114317178726196),
     (12, -1.0948169231414795),
@@ -34056,7 +34072,7 @@ test "vector search oracle dot-3-500" {
     expected,
     msg="dot-3-500 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -147,
@@ -34070,13 +34086,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-195, -0.0)]
+  let expected : Array[(Int32, Double)] = [(-195, -0.0)]
   let found = @store.vector_search(
     nodes,
     -147,
@@ -34090,13 +34106,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.0),
     (-192, -0.0),
     (-186, -0.0),
@@ -34114,13 +34130,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.0),
     (-192, -0.0),
     (-186, -0.0),
@@ -34140,13 +34156,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-195, -0.0),
     (-192, -0.0),
     (-189, -0.0),
@@ -34171,13 +34187,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -34223,13 +34239,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -34292,13 +34308,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -34414,13 +34430,13 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -34931,11 +34947,11 @@ test "vector search oracle dot-3-500" {
     expected.map(c => c.1),
     msg="dot-3-500 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }
 
@@ -36002,7 +36018,7 @@ test "vector search oracle dot-8-96" {
       ],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     36,
@@ -36018,7 +36034,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 4",
   )
-  let expected : Array[(Int, Double)] = [(-111, -1.5494240522384644)]
+  let expected : Array[(Int32, Double)] = [(-111, -1.5494240522384644)]
   let found = @store.vector_search(
     nodes,
     36,
@@ -36034,7 +36050,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-111, -1.5494240522384644),
     (-81, -1.3118722438812256),
     (-117, -1.2854293584823608),
@@ -36054,7 +36070,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-111, -1.5494240522384644),
     (-81, -1.3118722438812256),
     (-117, -1.2854293584823608),
@@ -36076,7 +36092,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-111, -1.5494240522384644),
     (-81, -1.3118722438812256),
     (-117, -1.2854293584823608),
@@ -36103,7 +36119,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-111, -1.5494240522384644),
     (-81, -1.3118722438812256),
     (-117, -1.2854293584823608),
@@ -36151,7 +36167,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-111, -1.5494240522384644),
     (-81, -1.3118722438812256),
     (-117, -1.2854293584823608),
@@ -36216,7 +36232,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-111, -1.5494240522384644),
     (-81, -1.3118722438812256),
     (-117, -1.2854293584823608),
@@ -36329,7 +36345,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-111, -1.5494240522384644),
     (-81, -1.3118722438812256),
     (-117, -1.2854293584823608),
@@ -36442,7 +36458,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     36,
@@ -36458,7 +36474,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, -2.245181083679199)]
+  let expected : Array[(Int32, Double)] = [(-201, -2.245181083679199)]
   let found = @store.vector_search(
     nodes,
     36,
@@ -36474,7 +36490,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -2.245181083679199),
     (81, -2.0530803203582764),
     (-42, -1.8771591186523438),
@@ -36494,7 +36510,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -2.245181083679199),
     (81, -2.0530803203582764),
     (-42, -1.8771591186523438),
@@ -36516,7 +36532,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -2.245181083679199),
     (81, -2.0530803203582764),
     (-42, -1.8771591186523438),
@@ -36543,7 +36559,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -2.245181083679199),
     (81, -2.0530803203582764),
     (-42, -1.8771591186523438),
@@ -36591,7 +36607,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -2.245181083679199),
     (81, -2.0530803203582764),
     (-42, -1.8771591186523438),
@@ -36656,7 +36672,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -2.245181083679199),
     (81, -2.0530803203582764),
     (-42, -1.8771591186523438),
@@ -36769,7 +36785,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -2.245181083679199),
     (81, -2.0530803203582764),
     (-42, -1.8771591186523438),
@@ -36882,7 +36898,7 @@ test "vector search oracle dot-8-96" {
     expected,
     msg="dot-8-96 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     36,
@@ -36896,13 +36912,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-198, -0.0)]
+  let expected : Array[(Int32, Double)] = [(-198, -0.0)]
   let found = @store.vector_search(
     nodes,
     36,
@@ -36916,13 +36932,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, -0.0),
     (-195, -0.0),
     (-189, -0.0),
@@ -36940,13 +36956,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, -0.0),
     (-195, -0.0),
     (-192, -0.0),
@@ -36966,13 +36982,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -36997,13 +37013,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -37049,13 +37065,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -37118,13 +37134,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -37235,13 +37251,13 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -37352,11 +37368,11 @@ test "vector search oracle dot-8-96" {
     expected.map(c => c.1),
     msg="dot-8-96 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }
 
@@ -40836,7 +40852,7 @@ test "vector search oracle dot-16-300" {
       neighbors: [213, 534, 486, -195, -111, 483, 375, 132],
     },
   ]
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -129,
@@ -40852,7 +40868,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 4",
   )
-  let expected : Array[(Int, Double)] = [(279, -3.080677032470703)]
+  let expected : Array[(Int32, Double)] = [(279, -3.080677032470703)]
   let found = @store.vector_search(
     nodes,
     -129,
@@ -40868,7 +40884,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 5",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (279, -3.080677032470703),
     (-39, -3.0388312339782715),
     (-72, -2.972672462463379),
@@ -40888,7 +40904,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 6",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (279, -3.080677032470703),
     (-39, -3.0388312339782715),
     (-72, -2.972672462463379),
@@ -40910,7 +40926,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 7",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (279, -3.080677032470703),
     (-39, -3.0388312339782715),
     (-72, -2.972672462463379),
@@ -40937,7 +40953,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 8",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (279, -3.080677032470703),
     (-39, -3.0388312339782715),
     (-72, -2.972672462463379),
@@ -40985,7 +41001,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 9",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (279, -3.080677032470703),
     (-39, -3.0388312339782715),
     (-72, -2.972672462463379),
@@ -41050,7 +41066,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 10",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (279, -3.080677032470703),
     (-39, -3.0388312339782715),
     (-72, -2.972672462463379),
@@ -41168,7 +41184,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 11",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (279, -3.080677032470703),
     (-39, -3.0388312339782715),
     (-72, -2.972672462463379),
@@ -41485,7 +41501,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 12",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -129,
@@ -41501,7 +41517,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 13",
   )
-  let expected : Array[(Int, Double)] = [(-201, -5.801323413848877)]
+  let expected : Array[(Int32, Double)] = [(-201, -5.801323413848877)]
   let found = @store.vector_search(
     nodes,
     -129,
@@ -41517,7 +41533,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 14",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -5.801323413848877),
     (-123, -3.700331211090088),
     (-6, -3.496738910675049),
@@ -41537,7 +41553,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 15",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -5.801323413848877),
     (-123, -3.700331211090088),
     (-6, -3.496738910675049),
@@ -41559,7 +41575,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 16",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -5.801323413848877),
     (-123, -3.700331211090088),
     (-6, -3.496738910675049),
@@ -41586,7 +41602,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 17",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -5.801323413848877),
     (-123, -3.700331211090088),
     (-6, -3.496738910675049),
@@ -41634,7 +41650,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 18",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -5.801323413848877),
     (-123, -3.700331211090088),
     (-6, -3.496738910675049),
@@ -41699,7 +41715,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 19",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -5.801323413848877),
     (-123, -3.700331211090088),
     (-6, -3.496738910675049),
@@ -41817,7 +41833,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 20",
   )
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -5.801323413848877),
     (-123, -3.700331211090088),
     (-6, -3.496738910675049),
@@ -42134,7 +42150,7 @@ test "vector search oracle dot-16-300" {
     expected,
     msg="dot-16-300 step 21",
   )
-  let expected : Array[(Int, Double)] = []
+  let expected : Array[(Int32, Double)] = []
   let found = @store.vector_search(
     nodes,
     -129,
@@ -42148,13 +42164,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 22",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [(-198, -0.0)]
+  let expected : Array[(Int32, Double)] = [(-198, -0.0)]
   let found = @store.vector_search(
     nodes,
     -129,
@@ -42168,13 +42184,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 23",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, -0.0),
     (-189, -0.0),
     (-186, -0.0),
@@ -42192,13 +42208,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 24",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, -0.0),
     (-189, -0.0),
     (-186, -0.0),
@@ -42218,13 +42234,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 25",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-198, -0.0),
     (-195, -0.0),
     (-189, -0.0),
@@ -42249,13 +42265,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 26",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -42301,13 +42317,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 27",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -42370,13 +42386,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 28",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -42492,13 +42508,13 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 29",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
-  let expected : Array[(Int, Double)] = [
+  let expected : Array[(Int32, Double)] = [
     (-201, -0.0),
     (-198, -0.0),
     (-195, -0.0),
@@ -42813,10 +42829,10 @@ test "vector search oracle dot-16-300" {
     expected.map(c => c.1),
     msg="dot-16-300 step 30",
   )
-  let keys : Set[Int] = Set([])
+  let keys : Set[Int32] = Set([])
   for candidate in found {
     assert_true(!keys.contains(candidate.key))
     assert_true(nodes.any(n => n.key == candidate.key))
-    keys.add(candidate.key) |> ignore
+    keys.insert(candidate.key) |> ignore
   }
 }

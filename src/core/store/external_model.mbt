@@ -2,13 +2,13 @@
 /// External models have a database-local namespace independent of objects.
 /// Definitions are transactional; their ID allocator belongs to the server.
 pub(all) struct ExternalModel {
-  id : Int
+  id : Int32
   name : String
-  principal_id : Int
+  principal_id : Int32
   location : String
   api_format : String
   model : String
-  credential_id : Int?
+  credential_id : Int32?
   parameters : @types.JsonData?
   local_runtime_path : String?
   created : Int64

@@ -2,17 +2,18 @@
 /// A candidate supplied in ascending source-distance order. The caller owns
 /// tie ordering; pruning must preserve it. Keys are clustered INT primary keys.
 pub(all) struct VectorCandidate {
-  key : Int
+  key : Int32
   vector : @types.VectorData
   distance : Double
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum VectorMetric {
   Cosine
   Euclidean
   Dot
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn VectorMetric::text(self : VectorMetric) -> String {
@@ -32,7 +33,7 @@ pub fn VectorMetric::text(self : VectorMetric) -> String {
 pub fn vector_prune(
   candidates : Array[VectorCandidate],
   metric : VectorMetric,
-) -> Array[Int] raise @types.SqlError {
+) -> Array[Int32] raise @types.SqlError {
   let factors = Array::make(candidates.length(), 0.0)
   let next = Array::make(candidates.length(), 0)
   let selected = Array::make(candidates.length(), false)

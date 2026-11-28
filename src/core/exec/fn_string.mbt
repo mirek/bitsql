@@ -9,7 +9,7 @@
 fn text(
   v : @types.Value,
   t : @types.SqlType,
-  dates? : @types.DateSettings = @types.default_date_settings,
+  dates~ : @types.DateSettings = @types.default_date_settings,
 ) -> String? raise @types.SqlError {
   match v {
     Null => None
@@ -131,7 +131,7 @@ fn cap_text(s : String, t : @types.SqlType) -> String {
 /// Simple case mapping of a UTF-16 unit: ASCII, Latin-1, Latin Extended-A,
 /// Greek and Cyrillic (captured: LOWER(N'ÀBC') is 'àbc'; scripts beyond
 /// these are left unchanged, unverified).
-fn case_unit(c : Int, upper : Bool) -> Int {
+fn case_unit(c : Int32, upper : Bool) -> Int32 {
   let pair = (lo_even : Bool) => {
     // Latin Extended-A pairs: upper/lower alternate
     let is_upper = (c % 2 == 0) == lo_even
@@ -227,7 +227,7 @@ fn text_chars(s : String, sc : Bool) -> Array[String] {
 }
 
 ///|
-fn unit_str(s : String, i : Int) -> String {
+fn unit_str(s : String, i : Int32) -> String {
   s.unsafe_substring(start=i, end=i + 1)
 }
 
@@ -273,7 +273,7 @@ fn trim_text(
   coll : @types.Collation,
   ansi : Bool,
 ) -> String {
-  let hit = (i : Int) => {
+  let hit = (i : Int32) => {
     match set {
       None => s.code_unit_at(i).to_int() == 0x20
       Some(chars) => in_trim_set(unit_str(s, i), chars, coll, ansi)
@@ -307,7 +307,7 @@ fn units_equal(
 }
 
 ///|
-fn temporal_bytes(scale : Int, base : Int) -> Int {
+fn temporal_bytes(scale : Int32, base : Int32) -> Int32 {
   base + (if scale <= 2 { 0 } else if scale <= 4 { 1 } else { 2 })
 }
 
@@ -389,7 +389,7 @@ fn substring_length_error() -> @types.SqlError {
 }
 
 ///|
-fn soundex_code(c : Int) -> Int {
+fn soundex_code(c : Int32) -> Int32 {
   match c.unsafe_to_char() {
     'B' | 'F' | 'P' | 'V' => 1
     'C' | 'G' | 'J' | 'K' | 'Q' | 'S' | 'X' | 'Z' => 2
@@ -406,7 +406,7 @@ fn soundex_code(c : Int) -> Int {
 /// letters and the bytes 0xC0-0xFF except × and ÷ (captured: 'ébc' is
 /// É120, non-ASCII letters code like vowels; Š, Œ, Ÿ (0x8A, 0x8C, 0x9F)
 /// end the input: captured-runs/soundex-difference #009).
-fn is_soundex_letter(c : Int) -> Bool {
+fn is_soundex_letter(c : Int32) -> Bool {
   (c >= 'A'.to_int() && c <= 'Z'.to_int()) ||
   (c >= 'a'.to_int() && c <= 'z'.to_int()) ||
   (c >= 0xC0 && c <= 0xFF && c != 0xD7 && c != 0xF7)
@@ -422,7 +422,7 @@ fn is_soundex_letter(c : Int) -> Bool {
 fn soundex_with(
   s0 : String,
   dedupe_first : Bool,
-  legacy? : Bool = false,
+  legacy~ : Bool = false,
 ) -> String {
   // nvarchar input converts to varchar first (best fit: 'Łódź' is L320,
   // fullwidth letters read as ASCII)
@@ -474,7 +474,7 @@ fn soundex(s : String) -> String {
 /// else +1 per digit of a found in b's digits. Fits all 26 captured pairs,
 /// including the asymmetric DIFFERENCE('Washington', 'Washer') = 3 vs 2;
 /// other inputs are unverified.
-fn difference(a : String, b : String, legacy? : Bool = false) -> Int {
+fn difference(a : String, b : String, legacy~ : Bool = false) -> Int32 {
   let x = soundex_with(a, false, legacy~)
   let y = soundex_with(b, false, legacy~)
   let mut score = if x.code_unit_at(0) == y.code_unit_at(0) { 1 } else { 0 }
@@ -505,10 +505,10 @@ fn difference(a : String, b : String, legacy? : Bool = false) -> Int {
 fn coll_find(
   hay : String,
   needle : String,
-  from : Int,
+  from : Int32,
   coll : @types.Collation,
   ansi : Bool,
-) -> (Int, Int)? {
+) -> (Int32, Int32)? {
   if needle.length() == 0 {
     return None
   }
@@ -527,7 +527,7 @@ fn coll_find(
   // ignorable code units never take part in a match (captured: CHARINDEX
   // of N'ab' in N'a'+NCHAR(0xAD)+N'b' is 0, of N'b' after a surrogate pair
   // 3, of a surrogate pair 0; captured-runs/charindex-patindex #042-#049)
-  let ignored = (k : Int) => @types.collation_ignores(hay[k].to_int(), coll)
+  let ignored = (k : Int32) => @types.collation_ignores(hay[k].to_int(), coll)
   if needle.iter().all(c => @types.collation_ignores(c.to_int(), coll)) {
     return None
   }
@@ -624,10 +624,10 @@ fn call_string(
   v : Array[@types.Value],
   args : Array[@ir.Expr],
   e : @ir.Expr,
-  dates? : @types.DateSettings = @types.default_date_settings,
+  dates~ : @types.DateSettings = @types.default_date_settings,
 ) -> @types.Value? raise @types.SqlError {
   let any_null = v.iter().any(x => x is Null)
-  let str = (i : Int) => text(v[i], args[i].ty, dates~)
+  let str = (i : Int32) => text(v[i], args[i].ty, dates~)
   let r : @types.Value = match name {
     "CONCAT_OPERATOR" => {
       if any_null {
@@ -779,7 +779,7 @@ fn call_string(
       if len < 0L {
         raise substring_length_error()
       }
-      let slice = (total : Int) => {
+      let slice = (total : Int32) => {
         let from = @cmp.maximum(start, 1L)
         let to = if v.length() == 2 {
           total.to_int64() + 1L
@@ -886,7 +886,7 @@ fn call_string(
       // `_SC` collations count a surrogate pair as one character (captured:
       // CHARINDEX(N'b', 😀b COLLATE …_SC) is 2)
       let sc = coll.supplementary()
-      let pair_at = (k : Int) => {
+      let pair_at = (k : Int32) => {
         k + 1 < h.length() &&
         h[k].to_int() >= 0xD800 &&
         h[k].to_int() <= 0xDBFF &&
@@ -1122,7 +1122,7 @@ fn call_string(
 
 ///|
 /// Characters of a string counting a surrogate pair once.
-fn code_points(s : String) -> Int {
+fn code_points(s : String) -> Int32 {
   let mut n = 0
   for i in 0..<s.length() {
     let u = s.code_unit_at(i).to_int()
@@ -1159,7 +1159,7 @@ let char_values : FixedArray[@types.Value] = FixedArray::makei(256, n => {
 fn char_value(
   v : @types.Value,
   ansi : Bool,
-  collation? : @types.Collation = @types.default_collation,
+  collation~ : @types.Collation = @types.default_collation,
 ) -> @types.Value raise @types.SqlError {
   char_code(int_of(v).unwrap_or(-1L), ansi, collation~)
 }
@@ -1169,7 +1169,7 @@ fn char_value(
 fn char_code(
   n : Int64,
   ansi : Bool,
-  collation? : @types.Collation = @types.default_collation,
+  collation~ : @types.Collation = @types.default_collation,
 ) -> @types.Value {
   let limit = if ansi { 255L } else { 0xFFFFL }
   if n < 0L || n > limit {

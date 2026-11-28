@@ -1,13 +1,14 @@
 ///|
 /// TDS packet header length in bytes.
-pub const HEADER_LEN : Int = 8
+pub const HEADER_LEN : Int32 = 8
 
 ///|
 /// Default packet size before LOGIN7 negotiates another.
-pub const DEFAULT_PACKET_SIZE : Int = 4096
+pub const DEFAULT_PACKET_SIZE : Int32 = 4096
 
 ///|
 /// Packet type byte (MS-TDS 2.2.3.1.1).
+#derive(Debug, Eq)
 pub(all) enum PacketType {
   SqlBatch // 0x01
   Rpc // 0x03
@@ -18,11 +19,11 @@ pub(all) enum PacketType {
   Login7 // 0x10
   Sspi // 0x11
   Prelogin // 0x12
-  Other(Int)
-} derive(Debug, Eq)
+  Other(Int32)
+}
 
 ///|
-pub fn PacketType::from_byte(b : Int) -> PacketType {
+pub fn PacketType::from_byte(b : Int32) -> PacketType {
   match b {
     0x01 => SqlBatch
     0x03 => Rpc
@@ -38,7 +39,7 @@ pub fn PacketType::from_byte(b : Int) -> PacketType {
 }
 
 ///|
-pub fn PacketType::to_byte(self : PacketType) -> Int {
+pub fn PacketType::to_byte(self : PacketType) -> Int32 {
   match self {
     SqlBatch => 0x01
     Rpc => 0x03
@@ -54,22 +55,23 @@ pub fn PacketType::to_byte(self : PacketType) -> Int {
 }
 
 ///|
-pub const STATUS_EOM : Int = 0x01
+pub const STATUS_EOM : Int32 = 0x01
 
 ///|
-pub const STATUS_IGNORE : Int = 0x02
+pub const STATUS_IGNORE : Int32 = 0x02
 
 ///|
-pub const STATUS_RESET_CONNECTION : Int = 0x08
+pub const STATUS_RESET_CONNECTION : Int32 = 0x08
 
 ///|
 /// One reassembled client message: all packets up to and including EOM.
+#derive(Debug)
 pub(all) struct Message {
   ty : PacketType
   /// OR of every packet's status byte (IGNORE / RESETCONNECTION live here).
-  status : Int
+  status : Int32
   payload : Bytes
-} derive(Debug)
+}
 
 ///|
 /// Incremental, pure message reassembler. Feed raw socket chunks with
@@ -77,13 +79,13 @@ pub(all) struct Message {
 pub struct Reassembler {
   pending : Buffer // bytes not yet forming a full packet
   body : Buffer // payload of the message in progress
-  mut ty : Int // -1 when no message is in progress
-  mut status : Int
-  max_message : Int
+  mut ty : Int32 // -1 when no message is in progress
+  mut status : Int32
+  max_message : Int32
 }
 
 ///|
-pub fn Reassembler::new(max_message? : Int = 64 * 1024 * 1024) -> Reassembler {
+pub fn Reassembler::new(max_message~ : Int32 = 64 * 1024 * 1024) -> Reassembler {
   { pending: Buffer(), body: Buffer(), ty: -1, status: 0, max_message, }
 }
 
@@ -92,7 +94,7 @@ pub fn Reassembler::push(
   self : Reassembler,
   chunk : BytesView,
 ) -> Array[Message] raise TdsError {
-  self.pending.write_bytes(chunk)
+  self.pending.write_bytesview(chunk)
   let out = []
   let data = self.pending.to_bytes()
   let mut pos = 0
@@ -111,7 +113,7 @@ pub fn Reassembler::push(
     }
     self.ty = ty
     self.status = self.status | status
-    self.body.write_bytes(data[pos + HEADER_LEN:pos + len])
+    self.body.write_bytesview(data[pos + HEADER_LEN:pos + len])
     if self.body.length() > self.max_message {
       raise Malformed("message exceeds \{self.max_message} bytes")
     }
@@ -128,7 +130,7 @@ pub fn Reassembler::push(
     }
   }
   self.pending.reset()
-  self.pending.write_bytes(data[pos:])
+  self.pending.write_bytesview(data[pos:])
   out
 }
 
@@ -139,10 +141,10 @@ pub fn Reassembler::push(
 pub fn frame(
   ty : PacketType,
   payload : BytesView,
-  packet_size? : Int = DEFAULT_PACKET_SIZE,
-  spid? : Int = 0,
-  first_packet_id? : Int = 1,
-  end_of_message? : Bool = true,
+  packet_size~ : Int32 = DEFAULT_PACKET_SIZE,
+  spid~ : Int32 = 0,
+  first_packet_id~ : Int32 = 1,
+  end_of_message~ : Bool = true,
 ) -> Bytes {
   let room = packet_size - HEADER_LEN
   let w = Writer::new(size_hint=payload.length() + HEADER_LEN)

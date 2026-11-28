@@ -25,54 +25,58 @@ pub fn version() -> String
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct Config {
   server_name : String
-  version : (Int, Int, Int)
+  version : (Int32, Int32, Int32)
   default_database : String
   databases : Array[String]
   auto_create_databases : Bool
   max_request_work : Int64
   tls : Bool
-} derive(@debug.Debug)
+}
 pub fn Config::default() -> Self
 
 type Engine
-pub fn Engine::enable_monitoring(Self, Int64, Int, Int64) -> Unit
+pub fn Engine::enable_monitoring(Self, Int64, Int32, Int64) -> Unit
 pub fn Engine::handle(Self, Event) -> Array[Output]
 pub fn Engine::new(Config, Int64) -> Self
 pub fn Engine::seed(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Event {
   input : Input
   now : Int64
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Input {
-  Connected(Int)
-  Received(Int, Bytes)
-  Closed(Int)
-  TimerFired(Int)
+  Connected(Int32)
+  Received(Int32, Bytes)
+  Closed(Int32)
+  TimerFired(Int32)
   SystemFacts(Array[(String, Int64)])
-  MonitoringStarted(Int, Int64)
-  CpuUsed(Int, Int64)
-  Measured(Int, Int64)
+  MonitoringStarted(Int32, Int64)
+  CpuUsed(Int32, Int64)
+  Measured(Int32, Int64)
   Resume
-  HttpCompleted(Int, Int, @types.HttpResult)
-} derive(Eq, @debug.Debug)
+  HttpCompleted(Int32, Int32, @types.HttpResult)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Output {
-  Send(Int, Bytes)
-  Close(Int)
-  SetTimer(Int, Int)
-  CancelTimer(Int)
+  Send(Int32, Bytes)
+  Close(Int32)
+  SetTimer(Int32, Int32)
+  CancelTimer(Int32)
   Yield
   Log(String)
-  StartTls(Int)
-  EndTls(Int)
-  Sample(Int)
-  FetchHttp(Int, Int, @types.HttpRequest)
-  CancelHttp(Int, Int)
-} derive(Eq, @debug.Debug)
+  StartTls(Int32)
+  EndTls(Int32)
+  Sample(Int32)
+  FetchHttp(Int32, Int32, @types.HttpRequest)
+  CancelHttp(Int32, Int32)
+}
 
 // Type aliases
 

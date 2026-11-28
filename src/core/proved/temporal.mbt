@@ -7,10 +7,10 @@
 /// Proleptic Gregorian date → days since 0001-01-01. Any day 1..31 is
 /// accepted (no validation), and the result stays in the date range.
 pub fn days_from_civil(
-  year : Int,
-  month : Int,
-  day : Int,
-) -> Int where {
+  year : Int32,
+  month : Int32,
+  day : Int32,
+) -> Int32 where {
   proof_require: 1 <= year && year <= 9999,
   proof_require: 1 <= month && month <= 12,
   proof_require: 1 <= day && day <= 31,
@@ -28,8 +28,8 @@ pub fn days_from_civil(
 ///|
 /// Days since 0001-01-01 → (year, month, day).
 pub fn civil_from_days(
-  days : Int,
-) -> (Int, Int, Int) where {
+  days : Int32,
+) -> (Int32, Int32, Int32) where {
   proof_require: 0 <= days && days <= 3652058,
   proof_ensure: result => civil_shape(result),
 } {
@@ -48,7 +48,7 @@ pub fn civil_from_days(
 ///|
 /// 10^(7 - scale) ticks: the unit of a temporal scale.
 pub fn scale_unit(
-  scale : Int,
+  scale : Int32,
 ) -> Int64 where {
   proof_require: 0 <= scale && scale <= 7,
   proof_ensure: result => result == pow10(7 - scale),
@@ -71,7 +71,7 @@ pub fn scale_unit(
 /// `2024-02-29T23:59:59.9999999` as DATETIME2(0) is `2024-03-01 00:00:00`).
 pub fn round_ticks(
   ticks : Int64,
-  scale : Int,
+  scale : Int32,
 ) -> Int64 where {
   proof_require: 0L <= ticks && ticks <= 3155378975999999999L,
   proof_require: 0 <= scale && scale <= 7,
@@ -94,7 +94,7 @@ pub fn round_ticks(
 /// rounds, like datetime2.
 pub fn round_time_ticks(
   ticks : Int64,
-  scale : Int,
+  scale : Int32,
 ) -> Int64 where {
   proof_require: 0L <= ticks && ticks < 864000000000L,
   proof_require: 0 <= scale && scale <= 7,

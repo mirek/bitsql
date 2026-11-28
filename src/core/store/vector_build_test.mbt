@@ -27,9 +27,9 @@ fn vector_build_string(value : Json) -> String raise {
 ///|
 fn vector_build_fixture(
   text : String,
-  dimensions : Int,
+  dimensions : Int32,
   base : @types.VectorBase,
-) -> (Array[(Int, @types.VectorData)], Array[(Int, Array[Int])]) raise {
+) -> (Array[(Int32, @types.VectorData)], Array[(Int32, Array[Int32])]) raise {
   let input = []
   let expected = []
   for entry in vector_build_array(@json.parse(text)) {
@@ -53,7 +53,7 @@ fn vector_build_fixture(
 }
 
 ///|
-fn vector_search_fixture(text : String) -> Array[(Int, Double)] raise {
+fn vector_search_fixture(text : String) -> Array[(Int32, Double)] raise {
   vector_build_array(@json.parse(text)).map(entry => {
     let fields = vector_build_array(entry)
     (vector_build_number(fields[0]).to_int(), vector_build_number(fields[1]))

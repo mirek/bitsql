@@ -2,9 +2,9 @@
 /// Select the closest sample row to the oracle's running average. The caller
 /// supplies the repeatable sample in source scan order.
 pub fn vector_seed(
-  sample : Array[(Int, @types.VectorData)],
+  sample : Array[(Int32, @types.VectorData)],
   metric : VectorMetric,
-) -> Int? raise @types.SqlError {
+) -> Int32? raise @types.SqlError {
   if sample.is_empty() {
     return None
   }
@@ -16,7 +16,7 @@ pub fn vector_seed(
     Some(vector) => vector
     None => return None
   }
-  let mut selected : (Int, Double)? = None
+  let mut selected : (Int32, Double)? = None
   for (key, vector) in sample {
     let distance = mean.distance(vector, metric.text())
     match selected {

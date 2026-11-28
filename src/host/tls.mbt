@@ -195,7 +195,7 @@ priv struct TlsWire {
   unwrap : @tds.Reassembler
   mut wrapped : Bool
   mut input : Bytes
-  mut input_pos : Int
+  mut input_pos : Int32
   flight : @buffer.Buffer
   /// The session once its handshake completed, until released.
   mut tls : @tls.Tls?
@@ -204,7 +204,7 @@ priv struct TlsWire {
   mut ended : Bool
   mut finished : Bool
   /// Replies currently inside `Tls::write` (it suspends while flushing).
-  mut writers : Int
+  mut writers : Int32
   /// Signalled when `writers` drops to 0.
   idle : @async.CondVar
 }
@@ -309,7 +309,7 @@ impl @io.Reader for TlsWire with fn _direct_read(self, buf, offset~, max_len~) {
         guard msg.ty is Prelogin else {
           fail("TLS handshake: expected a PRELOGIN packet")
         }
-        payload.write_bytes(msg.payload)
+        payload.write_bytesview(msg.payload)
       }
       self.input = payload.to_bytes()
     } else {

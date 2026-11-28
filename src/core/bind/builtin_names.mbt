@@ -57,7 +57,7 @@ fn sql_server_builtins() -> Set[String] {
   let set : Set[String] = Set([])
   for line in sql_server_builtin_text.split("\n") {
     for word in line.split(" ") {
-      set.add(word.to_owned())
+      set.insert(word.to_owned())
     }
   }
   sql_server_builtin_set.val = Some(set)

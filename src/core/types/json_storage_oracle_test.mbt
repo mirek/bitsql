@@ -1480,7 +1480,7 @@ test "native JSON mutation json-modify-allocation string-capacity-0" {
   let original = @types.JsonData::parse("{\"a\":\"\"}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 46),
     ("$.a", "{\"a\":\"\"}", 46),
     ("$.a", "{\"a\":\"w\"}", 49),
@@ -1504,7 +1504,7 @@ test "native JSON mutation json-modify-allocation string-capacity-1" {
   let original = @types.JsonData::parse("{\"a\":\"x\"}")
   let mut value = original
   let mut previous_size = 46
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 46),
     ("$.a", "{\"a\":\"z\"}", 46),
     ("$.a", "{\"a\":\"ww\"}", 50),
@@ -1528,7 +1528,7 @@ test "native JSON mutation json-modify-allocation string-capacity-7" {
   let original = @types.JsonData::parse("{\"a\":\"xxxxxxx\"}")
   let mut value = original
   let mut previous_size = 52
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 52),
     ("$.a", "{\"a\":\"zzzzzzz\"}", 61),
     ("$.a", "{\"a\":\"wwwwwwww\"}", 71),
@@ -1552,7 +1552,7 @@ test "native JSON mutation json-modify-allocation string-capacity-8" {
   let original = @types.JsonData::parse("{\"a\":\"xxxxxxxx\"}")
   let mut value = original
   let mut previous_size = 53
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 53),
     ("$.a", "{\"a\":\"zzzzzzzz\"}", 63),
     ("$.a", "{\"a\":\"wwwwwwwww\"}", 74),
@@ -1576,7 +1576,7 @@ test "native JSON mutation json-modify-allocation string-capacity-15" {
   let original = @types.JsonData::parse("{\"a\":\"xxxxxxxxxxxxxxx\"}")
   let mut value = original
   let mut previous_size = 60
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 60),
     ("$.a", "{\"a\":\"zzzzzzzzzzzzzzz\"}", 77),
     ("$.a", "{\"a\":\"wwwwwwwwwwwwwwww\"}", 95),
@@ -1600,7 +1600,7 @@ test "native JSON mutation json-modify-allocation string-capacity-16" {
   let original = @types.JsonData::parse("{\"a\":\"xxxxxxxxxxxxxxxx\"}")
   let mut value = original
   let mut previous_size = 61
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 61),
     ("$.a", "{\"a\":\"zzzzzzzzzzzzzzzz\"}", 79),
     ("$.a", "{\"a\":\"wwwwwwwwwwwwwwwww\"}", 98),
@@ -1626,7 +1626,7 @@ test "native JSON mutation json-modify-allocation string-capacity-31" {
   )
   let mut value = original
   let mut previous_size = 76
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 76),
     ("$.a", "{\"a\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}", 109),
     ("$.a", "{\"a\":\"wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\"}", 143),
@@ -1652,7 +1652,7 @@ test "native JSON mutation json-modify-allocation string-capacity-127" {
   )
   let mut value = original
   let mut previous_size = 172
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 172),
     (
       "$.a", "{\"a\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}",
@@ -1690,7 +1690,7 @@ test "native JSON mutation json-modify-allocation string-capacity-128" {
   )
   let mut value = original
   let mut previous_size = 174
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"y\"}", 174),
     (
       "$.a", "{\"a\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}",
@@ -1726,7 +1726,7 @@ test "native JSON mutation json-modify-allocation replace-null" {
   let original = @types.JsonData::parse("{\"a\":null}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 46),
     ("$.a", "{\"a\":536870912}", 55),
     ("$.a", "{\"a\":1.5}", 55),
@@ -1751,7 +1751,7 @@ test "native JSON mutation json-modify-allocation replace-bool" {
   let original = @types.JsonData::parse("{\"a\":true}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 46),
     ("$.a", "{\"a\":536870912}", 55),
     ("$.a", "{\"a\":1.5}", 55),
@@ -1776,7 +1776,7 @@ test "native JSON mutation json-modify-allocation replace-inline" {
   let original = @types.JsonData::parse("{\"a\":0}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 46),
     ("$.a", "{\"a\":536870912}", 55),
     ("$.a", "{\"a\":1.5}", 55),
@@ -1801,7 +1801,7 @@ test "native JSON mutation json-modify-allocation replace-int64" {
   let original = @types.JsonData::parse("{\"a\":536870912}")
   let mut value = original
   let mut previous_size = 52
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 52),
     ("$.a", "{\"a\":536870912}", 61),
     ("$.a", "{\"a\":1.5}", 61),
@@ -1826,7 +1826,7 @@ test "native JSON mutation json-modify-allocation replace-decimal" {
   let original = @types.JsonData::parse("{\"a\":1.25}")
   let mut value = original
   let mut previous_size = 52
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 52),
     ("$.a", "{\"a\":536870912}", 61),
     ("$.a", "{\"a\":1.5}", 61),
@@ -1851,7 +1851,7 @@ test "native JSON mutation json-modify-allocation replace-string" {
   let original = @types.JsonData::parse("{\"a\":\"abc\"}")
   let mut value = original
   let mut previous_size = 48
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 48),
     ("$.a", "{\"a\":536870912}", 57),
     ("$.a", "{\"a\":1.5}", 57),
@@ -1876,7 +1876,7 @@ test "native JSON mutation json-modify-allocation replace-empty-array" {
   let original = @types.JsonData::parse("{\"a\":[]}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 46),
     ("$.a", "{\"a\":536870912}", 55),
     ("$.a", "{\"a\":1.5}", 55),
@@ -1901,7 +1901,7 @@ test "native JSON mutation json-modify-allocation replace-array" {
   let original = @types.JsonData::parse("{\"a\":[1,2]}")
   let mut value = original
   let mut previous_size = 55
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 58),
     ("$.a", "{\"a\":536870912}", 67),
     ("$.a", "{\"a\":1.5}", 67),
@@ -1926,7 +1926,7 @@ test "native JSON mutation json-modify-allocation replace-empty-object" {
   let original = @types.JsonData::parse("{\"a\":{}}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 46),
     ("$.a", "{\"a\":536870912}", 55),
     ("$.a", "{\"a\":1.5}", 55),
@@ -1951,7 +1951,7 @@ test "native JSON mutation json-modify-allocation replace-object" {
   let original = @types.JsonData::parse("{\"a\":{\"k\":1}}")
   let mut value = original
   let mut previous_size = 64
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":\"x\"}", 67),
     ("$.a", "{\"a\":536870912}", 76),
     ("$.a", "{\"a\":1.5}", 76),
@@ -1976,7 +1976,7 @@ test "native JSON mutation json-modify-allocation insert-empty" {
   let original = @types.JsonData::parse("{}")
   let mut value = original
   let mut previous_size = 18
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.new", "{\"new\":1}", 59),
     ("$.new", "{\"new\":2}", 59),
     ("$.new", "{}", 59),
@@ -1999,7 +1999,7 @@ test "native JSON mutation json-modify-allocation insert-one" {
   let original = @types.JsonData::parse("{\"a\":1}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.new", "{\"a\":1,\"new\":1}", 86),
     ("$.new", "{\"a\":1,\"new\":2}", 86),
     ("$.new", "{\"a\":1}", 86),
@@ -2022,7 +2022,7 @@ test "native JSON mutation json-modify-allocation insert-two" {
   let original = @types.JsonData::parse("{\"a\":1,\"b\":2}")
   let mut value = original
   let mut previous_size = 60
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.new", "{\"a\":1,\"b\":2,\"new\":1}", 109),
     ("$.new", "{\"a\":1,\"b\":2,\"new\":2}", 109),
     ("$.new", "{\"a\":1,\"b\":2}", 109),
@@ -2045,7 +2045,7 @@ test "native JSON mutation json-modify-allocation insert-nested" {
   let original = @types.JsonData::parse("{\"a\":1,\"b\":{\"c\":2}}")
   let mut value = original
   let mut previous_size = 81
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.new", "{\"a\":1,\"b\":{\"c\":2},\"new\":1}", 138),
     ("$.new", "{\"a\":1,\"b\":{\"c\":2},\"new\":2}", 138),
     ("$.new", "{\"a\":1,\"b\":{\"c\":2}}", 138),
@@ -2068,7 +2068,7 @@ test "native JSON mutation json-modify-allocation dictionary-known-key" {
   let original = @types.JsonData::parse("{\"a\":{\"b\":1}}")
   let mut value = original
   let mut previous_size = 64
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.b", "{\"a\":{\"b\":1},\"b\":2}", 86),
     ("$.b", "{\"a\":{\"b\":1}}", 86),
     ("$.b", "{\"a\":{\"b\":1},\"b\":3}", 86),
@@ -2090,7 +2090,7 @@ test "native JSON mutation json-modify-allocation dictionary-nested-known" {
   let original = @types.JsonData::parse("{\"a\":{\"b\":1}}")
   let mut value = original
   let mut previous_size = 64
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a.b", "{\"a\":{\"b\":2}}", 64),
     ("$.a.b", "{\"a\":{}}", 64),
     ("$.a.b", "{\"a\":{\"b\":3}}", 64),
@@ -2112,7 +2112,7 @@ test "native JSON mutation json-modify-allocation dictionary-nested-new" {
   let original = @types.JsonData::parse("{\"a\":{\"b\":1}}")
   let mut value = original
   let mut previous_size = 64
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a.c", "{\"a\":{\"b\":1,\"c\":2}}", 105),
     ("$.a.c", "{\"a\":{\"b\":1}}", 105),
     ("$.a.c", "{\"a\":{\"b\":1,\"c\":3}}", 105),
@@ -2134,7 +2134,7 @@ test "native JSON mutation json-modify-allocation dictionary-missing-parent" {
   let original = @types.JsonData::parse("{\"a\":{\"b\":1}}")
   let mut value = original
   let mut previous_size = 64
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.missing.x", "{\"a\":{\"b\":1}}", 64),
     ("$.missing.x", "{\"a\":{\"b\":1}}", 64),
     ("$.missing.x", "{\"a\":{\"b\":1}}", 64),
@@ -2156,7 +2156,7 @@ test "native JSON mutation json-modify-allocation array-$[0]" {
   let original = @types.JsonData::parse("[1,2]")
   let mut value = original
   let mut previous_size = 30
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$[0]", "[3,2]", 30),
     ("$[0]", "[null,2]", 30),
     ("$[0]", "[4,2]", 30),
@@ -2178,7 +2178,7 @@ test "native JSON mutation json-modify-allocation array-$[1]" {
   let original = @types.JsonData::parse("[1,2]")
   let mut value = original
   let mut previous_size = 30
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$[1]", "[1,3]", 30),
     ("$[1]", "[1,null]", 30),
     ("$[1]", "[1,4]", 30),
@@ -2200,7 +2200,7 @@ test "native JSON mutation json-modify-allocation array-$[2]" {
   let original = @types.JsonData::parse("[1,2]")
   let mut value = original
   let mut previous_size = 30
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$[2]", "[1,2]", 30),
     ("$[2]", "[1,2]", 30),
     ("$[2]", "[1,2]", 30),
@@ -2222,7 +2222,7 @@ test "native JSON mutation json-modify-allocation array-$[3]" {
   let original = @types.JsonData::parse("[1,2]")
   let mut value = original
   let mut previous_size = 30
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$[3]", "[1,2]", 30),
     ("$[3]", "[1,2]", 30),
     ("$[3]", "[1,2]", 30),
@@ -2244,7 +2244,7 @@ test "native JSON mutation json-modify-allocation array-append-$" {
   let original = @types.JsonData::parse("[1,2]")
   let mut value = original
   let mut previous_size = 30
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("append $", "[1,2,3]", 50),
     ("append $", "[1,2,3,null]", 50),
     ("append $", "[1,2,3,null,4]", 86),
@@ -2266,7 +2266,7 @@ test "native JSON mutation json-modify-allocation array-strict-$[0]" {
   let original = @types.JsonData::parse("[1,2]")
   let mut value = original
   let mut previous_size = 30
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("strict $[0]", "[3,2]", 30),
     ("strict $[0]", "[null,2]", 30),
     ("strict $[0]", "[4,2]", 30),
@@ -2288,7 +2288,7 @@ test "native JSON mutation json-modify-allocation document-$.a" {
   let original = @types.JsonData::parse("{\"a\":1}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":{\"b\":2}}", 84),
     ("$.a", "{\"a\":[1,2]}", 96),
     ("$.a", "{\"a\":{\"c\":3}}", 109),
@@ -2310,7 +2310,7 @@ test "native JSON mutation json-modify-allocation document-strict-$.a" {
   let original = @types.JsonData::parse("{\"a\":1}")
   let mut value = original
   let mut previous_size = 43
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("strict $.a", "{\"a\":{\"b\":2}}", 84),
     ("strict $.a", "{\"a\":[1,2]}", 96),
     ("strict $.a", "{\"a\":{\"c\":3}}", 109),
@@ -2334,7 +2334,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-00" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":1,\"y\":true},\"s\":\"abcdefgh\"}", 181,
     ),
@@ -2421,7 +2421,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-01" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":1,\"y\":true},\"s\":\"abcdefgh\"}", 181,
     ),
@@ -2505,7 +2505,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-02" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":0,\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 124),
     (
       "$.b.y", "{\"a\":0,\"b\":{\"x\":1,\"y\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},\"s\":\"abcdefgh\"}",
@@ -2590,7 +2590,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-03" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b", "{\"a\":[1,2,3],\"b\":{\"x\":{\"y\":\"z\"}},\"s\":\"abcdefgh\"}", 218,
     ),
@@ -2674,7 +2674,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-04" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b.x", "{\"a\":[1,2,3],\"b\":{\"x\":{\"x\":{\"y\":\"z\"}}},\"s\":\"abcdefgh\"}",
       218,
@@ -2756,7 +2756,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-05" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.b.x", "{\"a\":[1,2,3],\"b\":{\"x\":\"\"},\"s\":\"abcdefgh\"}", 124),
     ("$.b.x", "{\"a\":[1,2,3],\"b\":{\"x\":false},\"s\":\"abcdefgh\"}", 124),
     ("$.b", "{\"a\":[1,2,3],\"b\":\"x\",\"s\":\"abcdefgh\"}", 127),
@@ -2835,7 +2835,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-06" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.c", "{\"a\":[1,2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\",\"c\":-536870913}",
       208,
@@ -2911,7 +2911,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-07" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":1,\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 124),
     ("$.a[0]", "{\"a\":1,\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 124),
     ("$.a", "{\"a\":\"\",\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 124),
@@ -2984,7 +2984,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-08" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":1,\"y\":0},\"s\":\"abcdefgh\"}", 181),
     (
       "append $.a", "{\"a\":[1,2,3,[1,2,3]],\"b\":{\"x\":1,\"y\":0},\"s\":\"abcdefgh\"}",
@@ -3069,7 +3069,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-09" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.a", "{\"a\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"b\":{\"x\":1},\"s\":\"abcdefgh\"}",
       255,
@@ -3151,7 +3151,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-10" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "append $.a", "{\"a\":[1,2,3,{\"x\":1}],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}",
       162,
@@ -3219,7 +3219,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-11" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a", "{\"a\":-536870913,\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 133),
     (
       "$.c", "{\"a\":-536870913,\"b\":{\"x\":1},\"s\":\"abcdefgh\",\"c\":\"\"}",
@@ -3304,7 +3304,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-12" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.s", "{\"a\":[1,2,3],\"b\":{\"x\":1},\"s\":[1,2,3]}", 140),
     ("$.a", "{\"a\":{\"x\":{\"y\":\"z\"}},\"b\":{\"x\":1},\"s\":[1,2,3]}", 234),
     (
@@ -3385,7 +3385,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-13" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a[0]", "{\"a\":[\"x\",2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 127),
     ("$.a[0]", "{\"a\":[{},2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 127),
     (
@@ -3464,7 +3464,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-14" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.a[0]", "{\"a\":[{},2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 124),
     (
       "$.a", "{\"a\":{\"x\":{\"y\":\"z\"}},\"b\":{\"x\":1},\"s\":\"abcdefgh\"}",
@@ -3543,7 +3543,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-15" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":1,\"y\":false},\"s\":\"abcdefgh\"}",
       181,
@@ -3619,7 +3619,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-16" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b.x", "{\"a\":[1,2,3],\"b\":{\"x\":[{\"x\":1},{\"y\":2}]},\"s\":\"abcdefgh\"}",
       227,
@@ -3704,7 +3704,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-17" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":1,\"y\":1},\"s\":\"abcdefgh\"}", 181),
     ("$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":1,\"y\":0},\"s\":\"abcdefgh\"}", 181),
     (
@@ -3786,7 +3786,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-18" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "append $.a", "{\"a\":[1,2,3,null],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 152,
     ),
@@ -3867,7 +3867,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-19" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.c", "{\"a\":[1,2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\",\"c\":536870912}",
       208,
@@ -3955,7 +3955,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-20" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.b", "{\"a\":[1,2,3],\"b\":[1,2,3],\"s\":\"abcdefgh\"}", 140),
     ("$.a[0]", "{\"a\":[{},2,3],\"b\":[1,2,3],\"s\":\"abcdefgh\"}", 140),
     (
@@ -4031,7 +4031,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-21" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b.x", "{\"a\":[1,2,3],\"b\":{\"x\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},\"s\":\"abcdefgh\"}",
       255,
@@ -4119,7 +4119,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-22" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.c", "{\"a\":[1,2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\",\"c\":{\"x\":1}}",
       245,
@@ -4204,7 +4204,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-23" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "append $.a", "{\"a\":[1,2,3,[1,2,3]],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}",
       168,
@@ -4281,7 +4281,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-24" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.s", "{\"a\":[1,2,3],\"b\":{\"x\":1},\"s\":1}", 124),
     (
       "$.a[0]", "{\"a\":[[{\"x\":1},{\"y\":2}],2,3],\"b\":{\"x\":1},\"s\":1}", 227,
@@ -4362,7 +4362,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-25" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.s", "{\"a\":[1,2,3],\"b\":{\"x\":1},\"s\":{}}", 124),
     ("$.a", "{\"a\":\"x\",\"b\":{\"x\":1},\"s\":{}}", 127),
     (
@@ -4417,7 +4417,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-26" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.a[0]", "{\"a\":[536870912,2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 133,
     ),
@@ -4495,7 +4495,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-27" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("$.b.x", "{\"a\":[1,2,3],\"b\":{\"x\":\"x\"},\"s\":\"abcdefgh\"}", 127),
     (
       "$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":\"x\",\"y\":\"x\"},\"s\":\"abcdefgh\"}",
@@ -4577,7 +4577,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-28" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.a[0]", "{\"a\":[{\"x\":1},2,3],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 134,
     ),
@@ -4663,7 +4663,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-29" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.b.y", "{\"a\":[1,2,3],\"b\":{\"x\":1,\"y\":false},\"s\":\"abcdefgh\"}",
       181,
@@ -4748,7 +4748,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-30" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     (
       "$.a", "{\"a\":[{\"x\":1},{\"y\":2}],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}",
       227,
@@ -4824,7 +4824,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-31" {
   )
   let mut value = original
   let mut previous_size = 124
-  let mutations : Array[(String, String, Int)] = [
+  let mutations : Array[(String, String, Int32)] = [
     ("append $.a", "{\"a\":[1,2,3,[]],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 152),
     ("$.b", "{\"a\":[1,2,3,[]],\"b\":1,\"s\":\"abcdefgh\"}", 152),
     ("$.b", "{\"a\":[1,2,3,[]],\"b\":{\"x\":1},\"s\":\"abcdefgh\"}", 162),
@@ -4882,7 +4882,7 @@ test "native JSON mutation json-allocation-sequences alloc-sequence-31" {
 }
 
 ///|
-fn json_storage_keys(n : Int, array_objects? : Bool = false) -> String {
+fn json_storage_keys(n : Int32, array_objects~ : Bool = false) -> String {
   let out = StringBuilder()
   out.write_string(if array_objects { "[" } else { "{" })
   for i in 0..<n {

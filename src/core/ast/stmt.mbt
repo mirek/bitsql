@@ -1,16 +1,18 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct Stmt {
   kind : StmtKind
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
 /// A BACKUP/RESTORE device: `DISK|URL|TAPE = 'path' | @v` (kind
 /// upper-cased), or a logical backup device name or variable (kind "").
+#derive(Eq, Debug)
 pub(all) struct BackupDevice {
   kind : String
   value : Expr
-} derive(Eq, Debug)
+}
 
 ///|
 /// A BACKUP/RESTORE `WITH` option: the name upper-cased, `= value` when
@@ -18,22 +20,25 @@ pub(all) struct BackupDevice {
 /// `MOVE 'logical' TO 'physical'` the logical name as `value` and the
 /// physical one as `move_to`. Parenthesized arguments (COMPRESSION
 /// (ALGORITHM = ...), ENCRYPTION (...)) set `args`.
+#derive(Eq, Debug)
 pub(all) struct BackupOption {
   name : String
   value : Expr?
   move_to : Expr?
   args : Bool
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CreateMode {
   Create
   Alter
   CreateOrAlter
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum StmtKind {
   Select(Query)
   Insert(Insert)
@@ -59,7 +64,7 @@ pub(all) enum StmtKind {
     index~ : Ident?,
     table~ : ObjectName,
     action~ : String,
-    options~ : Array[OptionKV]
+    options~ : Array[OptionKV],
   )
   CreateView(CreateView)
   CreateProcedure(CreateProcedure)
@@ -113,7 +118,7 @@ pub(all) enum StmtKind {
     log~ : Bool,
     database~ : Expr,
     devices~ : Array[BackupDevice],
-    options~ : Array[BackupOption]
+    options~ : Array[BackupOption],
   )
   /// `RESTORE DATABASE|LOG|HEADERONLY|FILELISTONLY|VERIFYONLY|... [name]
   /// [FROM device, ...] [WITH option, ...]`: the kind upper-cased.
@@ -121,7 +126,7 @@ pub(all) enum StmtKind {
     kind~ : String,
     database~ : Expr?,
     devices~ : Array[BackupDevice],
-    options~ : Array[BackupOption]
+    options~ : Array[BackupOption],
   )
   /// Re-throw when `args` is empty, else number, message, state.
   Throw(Array[Expr])
@@ -145,10 +150,11 @@ pub(all) enum StmtKind {
   CreateDatabase(Ident, collate~ : Ident?)
   /// `ALTER DATABASE name|CURRENT ...`; `target` None is CURRENT.
   AlterDatabase(target~ : Ident?, AlterDatabaseAction)
-} derive(Eq, Debug)
+}
 
 ///|
 /// What an ALTER DATABASE statement does.
+#derive(Eq, Debug)
 pub(all) enum AlterDatabaseAction {
   /// `COLLATE name`
   Collate(Ident)
@@ -161,18 +167,20 @@ pub(all) enum AlterDatabaseAction {
   /// Anything else (MODIFY, ADD FILE, SCOPED CONFIGURATION, ...): its
   /// leading words, upper-cased, for the emulator error.
   OtherAction(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// One `SET` option of ALTER DATABASE: upper-cased name and value (`ON`,
 /// `100`, `SIMPLE`, ...; None for bare options such as SINGLE_USER).
+#derive(Eq, Debug)
 pub(all) struct DatabaseOption {
   name : String
   value : String?
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum DropKind {
   DropTable
   DropView
@@ -184,25 +192,28 @@ pub(all) enum DropKind {
   DropSequence
   DropSynonym
   DropDatabase
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct OutputClause {
   items : Array[SelectItem]
   /// `INTO target (columns)`
   into : (TableRef, Array[Ident])?
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum InsertSource {
   InsertValues(Array[Array[Expr]])
   InsertQuery(Query)
   InsertExec(Exec)
   DefaultValues
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Insert {
   ctes : Array[Cte]
   top : Top?
@@ -211,9 +222,10 @@ pub(all) struct Insert {
   output : Array[OutputClause]
   source : InsertSource
   options : Array[QueryHint]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SetTarget {
   /// `col` / `t.col`
   SetColumn(Array[Ident])
@@ -221,9 +233,10 @@ pub(all) enum SetTarget {
   SetVariable(String)
   /// `@v = col = expr`
   SetVarColumn(String, Array[Ident])
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct SetClause {
   /// Column method statement, distinct from a method call on the RHS.
   mutator : Bool
@@ -231,9 +244,10 @@ pub(all) struct SetClause {
   op : AssignOp
   value : Expr
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Update {
   ctes : Array[Cte]
   top : Top?
@@ -246,9 +260,10 @@ pub(all) struct Update {
   current_of : Ident?
   current_of_global : Bool
   options : Array[QueryHint]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Delete {
   ctes : Array[Cte]
   top : Top?
@@ -259,16 +274,18 @@ pub(all) struct Delete {
   current_of : Ident?
   current_of_global : Bool
   options : Array[QueryHint]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum MergeMatch {
   Matched
   NotMatchedByTarget
   NotMatchedBySource
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum MergeAction {
   MergeUpdate(Array[SetClause])
   MergeDelete
@@ -276,19 +293,21 @@ pub(all) enum MergeAction {
   MergeInsert(
     columns~ : Array[Ident],
     values~ : Array[Expr],
-    default_values~ : Bool
+    default_values~ : Bool,
   )
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct MergeWhen {
   match_ : MergeMatch
   condition : Expr?
   action : MergeAction
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Merge {
   ctes : Array[Cte]
   top : Top?
@@ -298,64 +317,72 @@ pub(all) struct Merge {
   whens : Array[MergeWhen]
   output : Array[OutputClause]
   options : Array[QueryHint]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Identity {
   seed : String?
   increment : String?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RefAction {
   NoAction
   Cascade
   SetNull
   SetDefault
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ForeignRef {
   table : ObjectName
   columns : Array[Ident]
   on_delete : RefAction?
   on_update : RefAction?
   not_for_replication : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct IndexColumn {
   name : Ident
   desc : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 /// `name = value` option (index / table / constraint WITH (...)), upper-cased
 /// name, value as raw text.
+#derive(Eq, Debug)
 pub(all) struct OptionKV {
   name : String
   value : String?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ColumnConstraintKind {
   ColPrimaryKey(clustered~ : Bool?, options~ : Array[OptionKV])
   ColUnique(clustered~ : Bool?, options~ : Array[OptionKV])
   ColCheck(Expr, not_for_replication~ : Bool)
   ColDefault(Expr)
   ColReferences(ForeignRef)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ColumnConstraint {
   name : Ident?
   kind : ColumnConstraintKind
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
 /// Column definition. Computed columns have `type_ == None` and
 /// `computed == Some(expr)`. `nullable` is `None` when not written.
+#derive(Eq, Debug)
 pub(all) struct ColumnDef {
   name : Ident
   type_ : TypeName?
@@ -368,9 +395,10 @@ pub(all) struct ColumnDef {
   sparse : Bool
   constraints : Array[ColumnConstraint]
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TableConstraintKind {
   PrimaryKey(clustered~ : Bool?, Array[IndexColumn], options~ : Array[OptionKV])
   Unique(clustered~ : Bool?, Array[IndexColumn], options~ : Array[OptionKV])
@@ -378,9 +406,10 @@ pub(all) enum TableConstraintKind {
   Check(Expr, not_for_replication~ : Bool)
   /// `DEFAULT expr FOR column` (ALTER TABLE ... ADD CONSTRAINT).
   DefaultFor(Expr, Ident)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TableConstraint {
   name : Ident?
   kind : TableConstraintKind
@@ -389,21 +418,23 @@ pub(all) struct TableConstraint {
   /// (`c int CONSTRAINT fk FOREIGN KEY (c) REFERENCES …`): binds like a
   /// table constraint, but a column-level FOREIGN KEY takes one column.
   column_level : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 /// Column and table-constraint list shared by CREATE TABLE, table variables,
 /// table types and multi-statement TVF return tables.
+#derive(Eq, Debug)
 pub(all) struct TableBody {
   columns : Array[ColumnDef]
   constraints : Array[TableConstraint]
   /// Inline `INDEX ix [UNIQUE] [CLUSTERED] (cols) ...` definitions.
   indexes : Array[InlineIndex]
-} derive(Eq, Debug)
+}
 
 ///|
 /// `INDEX name [UNIQUE] [CLUSTERED | NONCLUSTERED] (cols) [INCLUDE (cols)]
 /// [WHERE filter] [WITH (options)]` inside CREATE TABLE.
+#derive(Eq, Debug)
 pub(all) struct InlineIndex {
   name : Ident
   unique : Bool
@@ -412,17 +443,19 @@ pub(all) struct InlineIndex {
   included : Array[Ident]
   where_ : Expr?
   options : Array[OptionKV]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct CreateTable {
   name : ObjectName
   body : TableBody
   on_filegroup : Ident?
   options : Array[OptionKV]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum AlterTableAction {
   /// `[WITH CHECK|NOCHECK] ADD ...`
   Add(TableBody, with_check~ : Bool?)
@@ -431,7 +464,7 @@ pub(all) enum AlterTableAction {
     TypeName,
     collate~ : Ident?,
     nullable~ : Bool?,
-    options~ : Array[String]
+    options~ : Array[String],
   )
   /// Items are (is_column, if_exists, name).
   DropItems(Array[(Bool, Bool, Ident)])
@@ -441,9 +474,10 @@ pub(all) enum AlterTableAction {
   /// `ENABLE|DISABLE TRIGGER ALL|names`; empty names means ALL.
   EnableTriggers(enable~ : Bool, Array[Ident])
   SetOptions(Array[OptionKV])
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct CreateIndex {
   json_paths : Array[String]?
   vector : Bool
@@ -457,9 +491,10 @@ pub(all) struct CreateIndex {
   where_ : Expr?
   options : Array[OptionKV]
   on_filegroup : Ident?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct CreateView {
   mode : CreateMode
   name : ObjectName
@@ -470,9 +505,10 @@ pub(all) struct CreateView {
   check_option : Bool
   /// Source text of the whole CREATE statement.
   definition : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Param {
   name : String
   type_ : TypeName
@@ -481,9 +517,10 @@ pub(all) struct Param {
   output : Bool
   read_only : Bool
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct CreateProcedure {
   mode : CreateMode
   name : ObjectName
@@ -492,17 +529,19 @@ pub(all) struct CreateProcedure {
   options : Array[String]
   body : Array[Stmt]
   definition : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum FuncReturns {
   Scalar(TypeName, Array[Stmt])
   InlineTable(Query)
   /// Multi-statement TVF: `RETURNS @t TABLE (...) AS BEGIN ... END`.
   TableVariable(String, TableBody, Array[Stmt])
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct CreateFunction {
   mode : CreateMode
   name : ObjectName
@@ -510,24 +549,27 @@ pub(all) struct CreateFunction {
   returns : FuncReturns
   options : Array[String]
   definition : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TriggerTiming {
   After
   /// `FOR` is a synonym of AFTER; kept distinct for fidelity of definitions.
   For
   InsteadOf
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum DmlEvent {
   OnInsert
   OnUpdate
   OnDelete
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct CreateTrigger {
   mode : CreateMode
   name : ObjectName
@@ -538,27 +580,30 @@ pub(all) struct CreateTrigger {
   not_for_replication : Bool
   body : Array[Stmt]
   definition : String
-} derive(Eq, Debug)
+}
 
 ///|
 /// `CREATE TYPE n FROM base [NULL|NOT NULL]` or `CREATE TYPE n AS TABLE (...)`.
+#derive(Eq, Debug)
 pub(all) struct CreateType {
   name : ObjectName
   base : TypeName?
   nullable : Bool?
   table : TableBody?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PermissionAction {
   Grant
   Deny
   Revoke
-} derive(Eq, Debug)
+}
 
 ///|
 /// GRANT / DENY / REVOKE, parse only. Permissions are upper-cased words
 /// (`SELECT`, `VIEW DEFINITION`).
+#derive(Eq, Debug)
 pub(all) struct Permission {
   action : PermissionAction
   permissions : Array[String]
@@ -569,17 +614,19 @@ pub(all) struct Permission {
   principals : Array[Ident]
   grant_option : Bool
   cascade : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct DeclareVar {
   name : String
   type_ : TypeName
   init : Expr?
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Cursor {
   name : Ident
   /// Upper-cased options in source order (`LOCAL`, `STATIC`, `READ_ONLY`,
@@ -591,42 +638,47 @@ pub(all) struct Cursor {
   /// ISO syntax (`[INSENSITIVE] [SCROLL] CURSOR FOR`): its options come
   /// first in `options`, followed by any (invalid, 1049) T-SQL ones.
   iso : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SetValue {
   On
   Off
   /// Bare word such as `mdy`, `us_english`, `LOW`.
   Word(String)
   ValueExpr(Expr)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ExecArg {
   name : String?
   /// DEFAULT is `ExprKind::Default`; a bare word is `Column([word])`.
   value : Expr
   output : Bool
   span : Span
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ExecTarget {
   ExecProc(ObjectName)
   /// `EXEC @proc_name_var`
   ExecVar(String)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Exec {
   return_var : String?
   target : ExecTarget
   args : Array[ExecArg]
   with_recompile : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum FetchOrientation {
   Next
   Prior
@@ -634,12 +686,13 @@ pub(all) enum FetchOrientation {
   Last
   Absolute(Expr)
   Relative(Expr)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Fetch {
   orientation : FetchOrientation
   cursor : Ident
   global : Bool
   into : Array[String]
-} derive(Eq, Debug)
+}

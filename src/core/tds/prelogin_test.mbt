@@ -28,7 +28,7 @@ test "encryption negotiation without TLS" {
 
 ///|
 test "encryption negotiation with TLS (captured replies)" {
-  let reply = (c : Int) => @tds.negotiate_encryption(Some(c), tls=true)
+  let reply = (c : Int32) => @tds.negotiate_encryption(Some(c), tls=true)
   assert_eq(reply(@tds.ENCRYPT_OFF), Some(@tds.ENCRYPT_OFF))
   assert_eq(reply(@tds.ENCRYPT_ON), Some(@tds.ENCRYPT_ON))
   assert_eq(reply(@tds.ENCRYPT_NOT_SUP), Some(@tds.ENCRYPT_NOT_SUP))

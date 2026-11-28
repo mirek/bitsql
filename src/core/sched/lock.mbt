@@ -3,13 +3,14 @@
 /// and tables, plus IS/IX for application locks (sp_getapplock
 /// IntentShared/IntentExclusive). Pages, escalation and Range* modes are
 /// deliberately absent.
+#derive(Debug, Eq)
 pub(all) enum LockMode {
   IS
   IX
   S
   U
   X
-} derive(Debug, Eq)
+}
 
 ///|
 /// SQL Server's compatibility matrix restricted to IS/IX/S/U/X.
@@ -39,28 +40,31 @@ pub fn LockMode::max(self : LockMode, other : LockMode) -> LockMode {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Duration {
   Statement
   Transaction
   /// Held until released explicitly or the session ends (session-owned
   /// application locks).
   Session
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Bound[K] {
   Unbounded
   Inclusive(K)
   Exclusive(K)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Key interval on one index. A point key is `[k, k]`; a seek predicate
 /// `k > 5` is `(5, +inf)`; `HOLDLOCK` on an absent key locks its point.
+#derive(Debug, Eq)
 pub(all) struct Interval[K] {
   lo : Bound[K]
   hi : Bound[K]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn[K] Interval::point(k : K) -> Interval[K] {
@@ -77,14 +81,14 @@ pub fn[K] Interval::all() -> Interval[K] {
 pub fn[K] Interval::overlaps(
   self : Interval[K],
   other : Interval[K],
-  cmp : (K, K) -> Int,
+  cmp : (K, K) -> Int32,
 ) -> Bool {
   // self.lo <= other.hi && other.lo <= self.hi, respecting exclusivity
   lo_before_hi(self.lo, other.hi, cmp) && lo_before_hi(other.lo, self.hi, cmp)
 }
 
 ///|
-fn[K] lo_before_hi(lo : Bound[K], hi : Bound[K], cmp : (K, K) -> Int) -> Bool {
+fn[K] lo_before_hi(lo : Bound[K], hi : Bound[K], cmp : (K, K) -> Int32) -> Bool {
   match (lo, hi) {
     (Unbounded, _) | (_, Unbounded) => true
     (Inclusive(a), Inclusive(b)) => cmp(a, b) <= 0
@@ -95,18 +99,19 @@ fn[K] lo_before_hi(lo : Bound[K], hi : Bound[K], cmp : (K, K) -> Int) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Resource[K] {
   /// One key of `index` on `table` (a row lock); same as a point
   /// `KeyRange` but a single allocation, since DML takes one per row.
-  Key(table~ : Int, index~ : Int, K)
+  Key(table~ : Int32, index~ : Int32, K)
   /// Interval of keys of `index` on `table`.
-  KeyRange(table~ : Int, index~ : Int, Interval[K])
+  KeyRange(table~ : Int32, index~ : Int32, Interval[K])
   /// Whole table: the fallback when no index matches the predicate.
-  WholeTable(Int)
-} derive(Debug, Eq)
+  WholeTable(Int32)
+}
 
 ///|
-pub fn[K] Resource::table(self : Resource[K]) -> Int {
+pub fn[K] Resource::table(self : Resource[K]) -> Int32 {
   match self {
     Key(table~, _, ..) | KeyRange(table~, _, ..) => table
     WholeTable(t) => t
@@ -118,7 +123,7 @@ pub fn[K] Resource::table(self : Resource[K]) -> Int {
 pub fn[K] Resource::overlaps(
   self : Resource[K],
   other : Resource[K],
-  cmp : (K, K) -> Int,
+  cmp : (K, K) -> Int32,
 ) -> Bool {
   match (self, other) {
     (WholeTable(a), r) | (r, WholeTable(a)) => r.table() == a
@@ -139,7 +144,7 @@ pub fn[K] Resource::overlaps(
 fn[K] Interval::contains(
   self : Interval[K],
   k : K,
-  cmp : (K, K) -> Int,
+  cmp : (K, K) -> Int32,
 ) -> Bool {
   let above_lo = match self.lo {
     Unbounded => true
@@ -155,7 +160,7 @@ fn[K] Interval::contains(
 }
 
 ///|
-fn[K] bound_eq(a : Bound[K], b : Bound[K], cmp : (K, K) -> Int) -> Bool {
+fn[K] bound_eq(a : Bound[K], b : Bound[K], cmp : (K, K) -> Int32) -> Bool {
   match (a, b) {
     (Unbounded, Unbounded) => true
     (Inclusive(x), Inclusive(y)) | (Exclusive(x), Exclusive(y)) =>
@@ -169,7 +174,7 @@ fn[K] bound_eq(a : Bound[K], b : Bound[K], cmp : (K, K) -> Int) -> Bool {
 pub fn[K] Resource::same(
   self : Resource[K],
   other : Resource[K],
-  cmp : (K, K) -> Int,
+  cmp : (K, K) -> Int32,
 ) -> Bool {
   match (self, other) {
     (WholeTable(a), WholeTable(b)) => a == b

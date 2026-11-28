@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Step {
   Key(String)
   /// `[n]`, also `[n to n]`. Indexes above Int's range are clamped (they
   /// never match an element).
-  Index(Int)
+  Index(Int32)
   /// `.*`: every member value of an object.
   AnyKey
   /// `[*]`: every element of an array.
@@ -11,7 +12,7 @@ pub(all) enum Step {
   /// `[a to b]` with a < b (SQL Server 2025 advanced accessor).
   Range(Int64, Int64)
   Elements(Array[(Int64, Int64)])
-} derive(Debug, Eq)
+}
 
 ///|
 /// True for the advanced accessors that can select several values.
@@ -20,11 +21,12 @@ pub fn Step::is_multi(self : Step) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Path {
   strict : Bool
   append : Bool
   steps : Array[Step]
-} derive(Debug, Eq)
+}
 
 ///|
 fn Path::is_multi(self : Path) -> Bool {
@@ -56,11 +58,11 @@ const ADVANCED_COMMA : String = "Comma operator not yet supported for advanced J
 /// are ASCII words `[A-Za-z_][A-Za-z0-9_]*`.
 priv struct PathLexer {
   text : String
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
-fn PathLexer::at(self : PathLexer, i : Int) -> Int {
+fn PathLexer::at(self : PathLexer, i : Int32) -> Int32 {
   if i < self.text.length() {
     self.text.code_unit_at(i).to_int()
   } else {
@@ -69,7 +71,7 @@ fn PathLexer::at(self : PathLexer, i : Int) -> Int {
 }
 
 ///|
-fn PathLexer::peek(self : PathLexer) -> Int {
+fn PathLexer::peek(self : PathLexer) -> Int32 {
   self.at(self.pos)
 }
 
@@ -81,7 +83,7 @@ fn PathLexer::ws(self : PathLexer) -> Unit {
 }
 
 ///|
-fn PathLexer::fail(self : PathLexer, state : Int, pos? : Int) -> JsonError {
+fn PathLexer::fail(self : PathLexer, state : Int32, pos? : Int32) -> JsonError {
   JsonError(
     13607,
     state,
@@ -90,13 +92,13 @@ fn PathLexer::fail(self : PathLexer, state : Int, pos? : Int) -> JsonError {
 }
 
 ///|
-fn is_word_start(c : Int) -> Bool {
-  c is (0x41..=0x5A | 0x61..=0x7A | 0x5F)
+fn is_word_start(c : Int32) -> Bool {
+  c is (0x41..<=0x5A | 0x61..<=0x7A | 0x5F)
 }
 
 ///|
-fn is_word_char(c : Int) -> Bool {
-  is_word_start(c) || c is (0x30..=0x39)
+fn is_word_char(c : Int32) -> Bool {
+  is_word_start(c) || c is (0x30..<=0x39)
 }
 
 ///|
@@ -121,10 +123,10 @@ fn is_keyword(w : String) -> Bool {
 ///|
 /// The error for an unexpected token at `pos`: 14 for a known token or
 /// the end, otherwise `unknown` (22 outside brackets, 21 inside).
-fn PathLexer::unexpected_token(self : PathLexer, unknown : Int) -> JsonError {
+fn PathLexer::unexpected_token(self : PathLexer, unknown : Int32) -> JsonError {
   let c = self.peek()
   let known = c < 0 ||
-    c is (0x24 | 0x2E | 0x5B | 0x5D | 0x2A | 0x2C | 0x22 | 0x30..=0x39) ||
+    c is (0x24 | 0x2E | 0x5B | 0x5D | 0x2A | 0x2C | 0x22 | 0x30..<=0x39) ||
     is_keyword(self.word_at())
   self.fail(if known { 14 } else { unknown })
 }
@@ -135,8 +137,8 @@ fn PathLexer::unexpected_token(self : PathLexer, unknown : Int) -> JsonError {
 /// `$[4294967297]` fails at its last digit). A word character right after
 /// the digits is 15.
 fn PathLexer::number(self : PathLexer) -> Int64 raise JsonError {
-  let mut v : UInt = 0
-  while self.peek() is (0x30..=0x39) {
+  let mut v : UInt32 = 0
+  while self.peek() is (0x30..<=0x39) {
     let next = v * 10U + (self.peek() - 0x30).reinterpret_as_uint()
     if next < v {
       raise self.fail(16)
@@ -151,7 +153,7 @@ fn PathLexer::number(self : PathLexer) -> Int64 raise JsonError {
 }
 
 ///|
-fn clamp_index(v : Int64) -> Int {
+fn clamp_index(v : Int64) -> Int32 {
   if v > 2147483647L {
     2147483647
   } else {
@@ -181,7 +183,7 @@ fn PathLexer::bracket(self : PathLexer, native : Bool) -> Step raise JsonError {
     // one element: n | last | (n | last) to (n | last)
     let mut lo : Int64 = -1
     let mut element_last = false
-    if self.peek() is (0x30..=0x39) {
+    if self.peek() is (0x30..<=0x39) {
       lo = self.number()
     } else if self.word_at() == "last" {
       self.pos += 4
@@ -197,7 +199,7 @@ fn PathLexer::bracket(self : PathLexer, native : Bool) -> Step raise JsonError {
       }
       self.pos += 2
       self.ws()
-      if self.peek() is (0x30..=0x39) {
+      if self.peek() is (0x30..<=0x39) {
         hi = self.number()
         if hi < lo {
           raise JsonError(13660, 1, ADVANCED_REVERSED)
@@ -255,8 +257,8 @@ fn PathLexer::bracket(self : PathLexer, native : Bool) -> Step raise JsonError {
 /// `allow_append`). See `PathLexer` for the error states.
 pub fn parse_path(
   path : String,
-  allow_append? : Bool = false,
-  native? : Bool = false,
+  allow_append~ : Bool = false,
+  native~ : Bool = false,
 ) -> Path raise JsonError {
   let lx : PathLexer = { text: path, pos: 0, }
   lx.ws()
@@ -320,7 +322,7 @@ pub fn parse_path(
             lx.pos += w.length()
             steps.push(Key(w))
           }
-          0x30..=0x39 => {
+          0x30..<=0x39 => {
             // a number where a key belongs: `.1a` is 15, `.1` is 14
             let start = lx.pos
             ignore(lx.number())

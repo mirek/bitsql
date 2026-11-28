@@ -3,7 +3,7 @@
 /// counted: each successful sp_getapplock needs one sp_releaseapplock.
 priv struct AppLock {
   mut mode : String
-  mut count : Int
+  mut count : Int32
 }
 
 ///|
@@ -251,11 +251,11 @@ fn Session::exec_applock_proc(
 /// with a plain 224 and the CATCH runs (captured: gaps-applock #042).
 fn Session::xp_userlock_error(
   self : Session,
-  number : Int,
-  state : Int,
+  number : Int32,
+  state : Int32,
   message : String,
   t193 : () -> Unit,
-) -> Int raise {
+) -> Int32 raise {
   self.rt.error = number
   if self.try_depth > 0 {
     let e = @types.sql_error(number, message, state~)
@@ -293,7 +293,7 @@ fn Session::getapplock(
   text : (String) -> String?,
   vals : Map[String, @types.Value],
   t193 : () -> Unit,
-) -> Int raise {
+) -> Int32 raise {
   let resource = text("@resource")
   t193()
   self.done(192)
@@ -461,7 +461,7 @@ fn Session::releaseapplock(
   self : Session,
   text : (String) -> String?,
   t193 : () -> Unit,
-) -> Int raise {
+) -> Int32 raise {
   let resource = text("@resource")
   t193()
   self.done(192)
@@ -547,7 +547,7 @@ fn Session::applock_fn(
   name : String,
   args : Array[@types.Value],
 ) -> @types.Value? raise @types.SqlError {
-  let text = (k : Int) => {
+  let text = (k : Int32) => {
     match args.get(k) {
       Some(String(s)) => Some(s)
       _ => None

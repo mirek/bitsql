@@ -2,16 +2,16 @@
 /// Immutable database configuration. OFF remembers the requested operation mode.
 priv struct QueryStoreOptions {
   enabled : Bool
-  operation : Int
-  capture : Int
+  operation : Int32
+  capture : Int32
   cleanup : Bool
   waits : Bool
-  numbers : Map[String, Int]
+  numbers : Map[String, Int32]
 }
 
 ///|
 /// Shared by every default: option changes copy `numbers` before writing.
-let default_query_store_numbers : Map[String, Int] = Map([
+let default_query_store_numbers : Map[String, Int32] = Map([
   ("DATA_FLUSH_INTERVAL_SECONDS", 900),
   ("INTERVAL_LENGTH_MINUTES", 60),
   ("MAX_STORAGE_SIZE_MB", 1000),
@@ -36,7 +36,7 @@ fn QueryStoreOptions::default(db : String) -> QueryStoreOptions {
 }
 
 ///|
-fn QueryStoreOptions::number(self : QueryStoreOptions, key : String) -> Int {
+fn QueryStoreOptions::number(self : QueryStoreOptions, key : String) -> Int32 {
   self.numbers.get(key).unwrap_or(0)
 }
 
@@ -134,7 +134,7 @@ fn Session::alter_query_store(
     raise @types.sql_error(5069, "ALTER DATABASE statement failed.")
   }
   let mut q = db.query_store
-  let numbers : Map[String, Int] = Map([])
+  let numbers : Map[String, Int32] = Map([])
   for k, v in q.numbers {
     numbers[k] = v
   }

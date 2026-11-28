@@ -10,7 +10,7 @@
 ///|
 /// Digits of |d| rounded half away from zero to `dec` decimals, after
 /// SQL Server's 17-significant-digit reading of the double.
-fn round_digits(d : Double, dec : Int) -> (String, String) {
+fn round_digits(d : Double, dec : Int32) -> (String, String) {
   let x = @types.double_to_decimal17(d.abs()).rescale(dec)
   let s = x.to_string()
   match s.find(".") {
@@ -67,10 +67,10 @@ fn str_format(x : Double, len : Int64, dec : Int64) -> String? {
 /// point position (`value = 0.d1d2… × 10^scale`) and the sign.
 priv struct NumBuf {
   mut digits : Array[Char]
-  mut scale : Int
+  mut scale : Int32
   mut negative : Bool
   /// 0 integer, 1 decimal (SqlDecimal / SqlMoney), 2 double, 3 single
-  kind : Int
+  kind : Int32
 }
 
 ///|
@@ -79,7 +79,7 @@ fn NumBuf::is_zero(self : NumBuf) -> Bool {
 }
 
 ///|
-fn NumBuf::digit(self : NumBuf, i : Int) -> Char {
+fn NumBuf::digit(self : NumBuf, i : Int32) -> Char {
   if i >= 0 && i < self.digits.length() {
     self.digits[i]
   } else {
@@ -90,9 +90,9 @@ fn NumBuf::digit(self : NumBuf, i : Int) -> Char {
 ///|
 fn buf_of_text(
   text : String,
-  point : Int,
+  point : Int32,
   negative : Bool,
-  kind : Int,
+  kind : Int32,
 ) -> NumBuf {
   // `text` = all digits of the coefficient, `point` = digits after the
   // decimal point
@@ -122,7 +122,7 @@ fn buf_of_text(
 fn num_buf(
   v : @types.Value,
   t : @types.SqlType,
-  precision? : Int = 0,
+  precision~ : Int32 = 0,
 ) -> NumBuf? {
   match v {
     Float(d) => {
@@ -177,7 +177,7 @@ fn num_buf(
 ///|
 /// .NET RoundNumber (.NET Framework): keep `pos` digits, round half up,
 /// drop trailing zeros; a zero result loses its sign.
-fn round_buf(b : NumBuf, pos : Int) -> Unit {
+fn round_buf(b : NumBuf, pos : Int32) -> Unit {
   let n = b.digits.length()
   let mut i = 0
   while i < pos && i < n {
@@ -213,7 +213,7 @@ fn round_buf(b : NumBuf, pos : Int) -> Unit {
 ///|
 /// Integer digits with group separators (`sizes` from the right, the last
 /// size repeating; 0 stops grouping).
-fn group_digits(ip : String, sep : String, sizes : Array[Int]) -> String {
+fn group_digits(ip : String, sep : String, sizes : Array[Int32]) -> String {
   if sep == "" || sizes.length() == 0 {
     return ip
   }
@@ -240,9 +240,9 @@ fn group_digits(ip : String, sep : String, sizes : Array[Int]) -> String {
 /// `dec` decimals of an already rounded buffer.
 fn fixed_text(
   b : NumBuf,
-  dec : Int,
+  dec : Int32,
   group : String,
-  sizes : Array[Int],
+  sizes : Array[Int32],
   dec_sep : String,
 ) -> String {
   let ip = StringBuilder()
@@ -277,9 +277,9 @@ fn nz(c : Char) -> Char {
 
 ///|
 fn exponent_text(
-  value : Int,
+  value : Int32,
   ch : Char,
-  min_digits : Int,
+  min_digits : Int32,
   positive_sign : Bool,
   c : CultureData,
 ) -> String {
@@ -302,7 +302,7 @@ fn exponent_text(
 /// .NET FormatGeneral.
 fn general_text(
   b : NumBuf,
-  max_digits : Int,
+  max_digits : Int32,
   exp_char : Char,
   suppress_scientific : Bool,
   c : CultureData,
@@ -354,7 +354,7 @@ fn apply_pattern(pattern : String, number : String) -> String {
 ///|
 /// .NET ParseFormatSpecifier: a letter followed by up to two digits (a
 /// third digit makes it custom) is a standard format.
-fn standard_spec(f : String) -> (Char, Int)? {
+fn standard_spec(f : String) -> (Char, Int32)? {
   if f.length() == 0 {
     return Some(('G', -1))
   }
@@ -365,7 +365,7 @@ fn standard_spec(f : String) -> (Char, Int)? {
   let mut i = 1
   let mut n = -1
   let len = f.length()
-  let dig = (k : Int) => {
+  let dig = (k : Int32) => {
     let u = f.code_unit_at(k).to_int()
     if u >= 0x30 && u <= 0x39 {
       Some(u - 0x30)
@@ -395,7 +395,7 @@ fn standard_spec(f : String) -> (Char, Int)? {
 /// A standard numeric format; None is a FormatException (NULL).
 fn standard_number(
   spec : Char,
-  prec : Int,
+  prec : Int32,
   v : @types.Value,
   t : @types.SqlType,
   c : CultureData,
@@ -569,7 +569,7 @@ fn buf_value(b : NumBuf) -> Double {
 ///|
 /// .NET FindSection: the start of section `n` (0 positive, 1 negative,
 /// 2 zero) of a custom format, 0 when it is missing or empty.
-fn find_section(f : Array[Char], n : Int) -> Int {
+fn find_section(f : Array[Char], n : Int32) -> Int32 {
   if n == 0 {
     return 0
   }
@@ -610,7 +610,7 @@ fn custom_number(
   b : NumBuf,
   format : String,
   c : CultureData,
-  literal? : Bool = false,
+  literal~ : Bool = false,
 ) -> String {
   let f = format.to_array()
   let len = f.length()
@@ -745,7 +745,7 @@ fn custom_number(
     adjust = b.scale - decimal_pos
   }
   // group separator positions (counted from the decimal point)
-  let sep_pos : Array[Int] = []
+  let sep_pos : Array[Int32] = []
   if thousand_seps && c.n_group != "" {
     let sizes = c.n_sizes
     let mut idx = 0
@@ -910,15 +910,15 @@ fn custom_number(
 /// A date/time value as .NET sees it: DateTime (datetime, datetime2,
 /// smalldatetime, date) or DateTimeOffset (offset Some).
 priv struct NetDate {
-  year : Int
-  month : Int
-  day : Int
-  weekday : Int // 0 = Sunday
-  hour : Int
-  minute : Int
-  second : Int
+  year : Int32
+  month : Int32
+  day : Int32
+  weekday : Int32 // 0 = Sunday
+  hour : Int32
+  minute : Int32
+  second : Int32
   ticks : Int64 // 100 ns within the second
-  offset : Int?
+  offset : Int32?
 }
 
 ///|
@@ -939,7 +939,7 @@ fn net_date(m : Moment) -> NetDate {
 }
 
 ///|
-fn pad_n(n : Int64, w : Int) -> String {
+fn pad_n(n : Int64, w : Int32) -> String {
   let s = n.to_string()
   if s.length() < w {
     "0".repeat(w - s.length()) + s

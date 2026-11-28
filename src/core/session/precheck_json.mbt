@@ -4,7 +4,7 @@
 /// `SELECT 1 AS k; SELECT 2 AS v FOR JSON AUTO` returns only the error):
 /// 13620 for ROOT with WITHOUT_ARRAY_WRAPPER, 13600 for FOR JSON AUTO
 /// without a table (no FROM, or only table-valued functions).
-fn precheck_json(stmts : Array[@ast.Stmt]) -> (@types.SqlError, Int)? {
+fn precheck_json(stmts : Array[@ast.Stmt]) -> (@types.SqlError, Int32)? {
   let c : JsonCheck = { failure: None, }
   for s in stmts {
     c.stmt(s)
@@ -14,11 +14,11 @@ fn precheck_json(stmts : Array[@ast.Stmt]) -> (@types.SqlError, Int)? {
 
 ///|
 priv struct JsonCheck {
-  mut failure : (@types.SqlError, Int)?
+  mut failure : (@types.SqlError, Int32)?
 }
 
 ///|
-fn JsonCheck::query(self : JsonCheck, q : @ast.Query, line : Int) -> Unit {
+fn JsonCheck::query(self : JsonCheck, q : @ast.Query, line : Int32) -> Unit {
   if self.failure is Some(_) {
     return
   }

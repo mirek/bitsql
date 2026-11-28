@@ -1,38 +1,39 @@
 ///|
-pub const DONE_FINAL : Int = 0x00
+pub const DONE_FINAL : Int32 = 0x00
 
 ///|
-pub const DONE_MORE : Int = 0x01
+pub const DONE_MORE : Int32 = 0x01
 
 ///|
-pub const DONE_ERROR : Int = 0x02
+pub const DONE_ERROR : Int32 = 0x02
 
 ///|
-pub const DONE_INXACT : Int = 0x04
+pub const DONE_INXACT : Int32 = 0x04
 
 ///|
-pub const DONE_COUNT : Int = 0x10
+pub const DONE_COUNT : Int32 = 0x10
 
 ///|
-pub const DONE_ATTN : Int = 0x20
+pub const DONE_ATTN : Int32 = 0x20
 
 ///|
-pub const DONE_SRVERROR : Int = 0x100
+pub const DONE_SRVERROR : Int32 = 0x100
 
 ///|
 /// Which of the three DONE tokens to emit.
+#derive(Debug, Eq)
 pub(all) enum DoneKind {
   Done // 0xFD
   DoneProc // 0xFE
   DoneInProc // 0xFF
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn write_done(
   w : Writer,
   kind : DoneKind,
-  status : Int,
-  cur_cmd : Int,
+  status : Int32,
+  cur_cmd : Int32,
   row_count : Int64,
 ) -> Unit {
   w.u8(
@@ -52,13 +53,13 @@ pub fn write_done(
 pub fn write_message(
   w : Writer,
   is_error~ : Bool,
-  number~ : Int,
-  state~ : Int,
-  class~ : Int,
+  number~ : Int32,
+  state~ : Int32,
+  class~ : Int32,
   message~ : String,
   server~ : String,
   procedure~ : String,
-  line~ : Int,
+  line~ : Int32,
 ) -> Unit {
   let body = Writer::new()
   body.i32le(number)
@@ -82,7 +83,7 @@ pub fn write_loginack(
   w : Writer,
   tds_version~ : Int64,
   prog_name~ : String,
-  version~ : (Int, Int, Int, Int),
+  version~ : (Int32, Int32, Int32, Int32),
 ) -> Unit {
   let body = Writer::new()
   body.u8(1) // SQL_TSQL
@@ -100,16 +101,17 @@ pub fn write_loginack(
 
 ///|
 /// ENVCHANGE kinds the server emits.
+#derive(Debug, Eq)
 pub(all) enum EnvChange {
   Database(String, String) // new, old
   Language(String, String)
-  PacketSize(Int, Int) // sent as strings on the wire
+  PacketSize(Int32, Int32) // sent as strings on the wire
   Collation(Bytes, Bytes) // raw 5-byte collations
   BeginTransaction(UInt64)
   CommitTransaction(UInt64)
   RollbackTransaction(UInt64)
   ResetConnectionAck
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn write_envchange(w : Writer, e : EnvChange) -> Unit {
@@ -165,29 +167,30 @@ pub fn write_envchange(w : Writer, e : EnvChange) -> Unit {
 }
 
 ///|
-pub const COL_NULLABLE : Int = 0x0001
+pub const COL_NULLABLE : Int32 = 0x0001
 
 ///|
-pub const COL_CASE_SENSITIVE : Int = 0x0002
+pub const COL_CASE_SENSITIVE : Int32 = 0x0002
 
 ///|
-pub const COL_UPDATEABLE_UNKNOWN : Int = 0x0008
+pub const COL_UPDATEABLE_UNKNOWN : Int32 = 0x0008
 
 ///|
-pub const COL_IDENTITY : Int = 0x0010
+pub const COL_IDENTITY : Int32 = 0x0010
 
 ///|
-pub const COL_COMPUTED : Int = 0x0020
+pub const COL_COMPUTED : Int32 = 0x0020
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Column {
   name : String
   type_info : TypeInfo
   /// COLMETADATA flags word (COL_* bits). SQL Server sets usUpdateable and
   /// fComputed in ways that only captures reveal; the binder decides.
-  flags : Int
-  user_type : Int
-} derive(Debug, Eq)
+  flags : Int32
+  user_type : Int32
+}
 
 ///|
 pub fn write_colmetadata(w : Writer, cols : ArrayView[Column]) -> Unit {
@@ -224,7 +227,7 @@ pub fn write_row(
 }
 
 ///|
-pub fn write_return_status(w : Writer, status : Int) -> Unit {
+pub fn write_return_status(w : Writer, status : Int32) -> Unit {
   w.u8(0x79)
   w.i32le(status)
 }
@@ -232,7 +235,7 @@ pub fn write_return_status(w : Writer, status : Int) -> Unit {
 ///|
 pub fn write_return_value(
   w : Writer,
-  ordinal~ : Int,
+  ordinal~ : Int32,
   name~ : String,
   udf~ : Bool,
   type_info~ : TypeInfo,
@@ -250,28 +253,28 @@ pub fn write_return_value(
 
 ///|
 /// SQL Server CurCmd values used in DONE tokens.
-pub const CMD_SELECT : Int = 0xC1
+pub const CMD_SELECT : Int32 = 0xC1
 
 ///|
-pub const CMD_INSERT : Int = 0xC3
+pub const CMD_INSERT : Int32 = 0xC3
 
 ///|
-pub const CMD_DELETE : Int = 0xC4
+pub const CMD_DELETE : Int32 = 0xC4
 
 ///|
-pub const CMD_UPDATE : Int = 0xC5
+pub const CMD_UPDATE : Int32 = 0xC5
 
 ///|
-pub const CMD_EXECUTE : Int = 0xE0
+pub const CMD_EXECUTE : Int32 = 0xE0
 
 ///|
-pub const CMD_CONDITIONAL : Int = 0xC0
+pub const CMD_CONDITIONAL : Int32 = 0xC0
 
 ///|
 /// ORDER (0xA9): 1-based projected ordinals of the ORDER BY keys, 0 for a
 /// key that is not projected. Sent between COLMETADATA and the first ROW.
 /// Emission rules are subtle (captured-runs/order-token); the binder decides.
-pub fn write_order(w : Writer, ordinals : ArrayView[Int]) -> Unit {
+pub fn write_order(w : Writer, ordinals : ArrayView[Int32]) -> Unit {
   w.u8(0xA9)
   w.u16le(ordinals.length() * 2)
   for o in ordinals {
@@ -315,7 +318,7 @@ pub fn write_nbcrow(
 
 ///|
 /// Bytes a NULL takes in ROW encoding for this type.
-fn null_size(ti : TypeInfo) -> Int {
+fn null_size(ti : TypeInfo) -> Int32 {
   if ti.is_plp() {
     return 8
   }
@@ -369,12 +372,13 @@ pub fn write_tabname(w : Writer, tables : ArrayView[Array[String]]) -> Unit {
 /// One COLINFO entry: 1-based result column, 1-based TABNAME table (0 for
 /// an expression), status bits (0x04 expression, 0x08 key, 0x10 hidden,
 /// 0x20 different name) and the base column name when it differs.
+#derive(Debug, Eq)
 pub(all) struct ColInfo {
-  column : Int
-  table : Int
-  status : Int
+  column : Int32
+  table : Int32
+  status : Int32
   base_name : String?
-} derive(Debug, Eq)
+}
 
 ///|
 /// COLINFO (0xA5): browse-mode column information, after TABNAME.

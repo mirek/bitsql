@@ -1,7 +1,7 @@
 // Expected texts are from captures (harness/corpus/xml/type, methods).
 
 ///|
-fn rt(s : String, preserve? : Bool = false) -> String {
+fn rt(s : String, preserve~ : Bool = false) -> String {
   try @xml.parse(s, preserve~) catch {
     @xml.Sql(n, _, m) => "error \{n}: \{m}"
     @xml.Unsupported(m) => "unsupported: \{m}"

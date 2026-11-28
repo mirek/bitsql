@@ -3,7 +3,7 @@
 
 ///|
 /// (zone, UTC ticks of an offset change, offset before, offset after)
-let tz_sql_transitions : Array[(String, Int64, Int, Int)] = [
+let tz_sql_transitions : Array[(String, Int64, Int32, Int32)] = [
   ("Aleutian Standard Time", 599344272000000000L, -600, -540),
   ("Aleutian Standard Time", 599525676000000000L, -540, -600),
   ("Aleutian Standard Time", 600293808000000000L, -600, -540),
@@ -6153,7 +6153,7 @@ let tz_sql_transitions : Array[(String, Int64, Int, Int)] = [
 
 ///|
 /// (zone, local datetime2 ticks, UTC ticks of the result, offset shown)
-let tz_sql_local : Array[(String, Int64, Int64, Int)] = [
+let tz_sql_local : Array[(String, Int64, Int64, Int32)] = [
   ("Aleutian Standard Time", 621437255999999999L, 621437615999999999L, -600),
   ("Aleutian Standard Time", 621437256000000000L, 621437616000000000L, -540),
   ("Aleutian Standard Time", 621437274000000000L, 621437634000000000L, -540),

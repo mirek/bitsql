@@ -17,7 +17,7 @@ fn vector_build_candidates(
 }
 
 ///|
-fn vector_build_batch_size(processed : Int, alignment : Int) -> Int {
+fn vector_build_batch_size(processed : Int32, alignment : Int32) -> Int32 {
   let mut size = 256
   for
     (threshold, next) in [
@@ -46,10 +46,10 @@ fn vector_build_batch_size(processed : Int, alignment : Int) -> Int {
 /// Seed selection and SQL option validation belong to the index construction
 /// caller. The seed and subsequent batches use separate reciprocal-edge phases.
 pub fn vector_build(
-  input : Array[(Int, @types.VectorData)],
-  start : Int,
+  input : Array[(Int32, @types.VectorData)],
+  start : Int32,
   metric : VectorMetric,
-  alignment? : Int = 480,
+  alignment~ : Int32 = 480,
 ) -> VectorGraph raise @types.SqlError {
   if alignment <= 0 {
     raise @types.not_supported("invalid vector graph batch alignment")
@@ -77,14 +77,14 @@ pub fn vector_build(
     let updated = { ..node, neighbors: vector_prune(candidates, metric), }
     graph = { ..graph, nodes: graph.nodes.add(node.key, updated), }
   }
-  let pending : Map[Int, Array[Int]] = Map([])
+  let pending : Map[Int32, Array[Int32]] = Map([])
   let mut position = @cmp.minimum(initial, others.length())
   let mut processed = seed.length()
   while position < others.length() {
     let size = vector_build_batch_size(processed, alignment)
     let end = position + @cmp.minimum(size, others.length() - position)
     let before_batch = graph
-    let reciprocal : Map[Int, Array[Int]] = Map([])
+    let reciprocal : Map[Int32, Array[Int32]] = Map([])
     for i in position..<end {
       let node = others[i]
       let candidates = before_batch.walk(node.vector, metric, 48, 8, true)

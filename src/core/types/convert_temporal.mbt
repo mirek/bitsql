@@ -4,9 +4,9 @@
 ///|
 /// A temporal source reduced to local civil parts.
 priv struct Instant {
-  days : Int?
+  days : Int32?
   time : Int64?
-  offset : Int?
+  offset : Int32?
 }
 
 ///|
@@ -26,7 +26,7 @@ fn parse_text(
   s : String,
   from : SqlType,
   to : SqlType,
-  style : Int?,
+  style : Int32?,
   dates : DateSettings,
 ) -> ParsedTemporal raise SqlError {
   let n = style.unwrap_or(0)
@@ -74,7 +74,7 @@ fn parse_text_style(
   from : SqlType,
   to : SqlType,
   st : DateStyle,
-  n : Int,
+  n : Int32,
   legacy : Bool,
 ) -> ParsedTemporal raise SqlError {
   parse_date_string(s, if legacy { Legacy } else { Modern }, st) catch {
@@ -157,7 +157,7 @@ fn to_temporal(
   v : Value,
   from : SqlType,
   to : SqlType,
-  style : Int?,
+  style : Int32?,
   dates : DateSettings,
 ) -> Value raise SqlError {
   let ff = from.family()
@@ -283,8 +283,8 @@ fn numeric_to_legacy(
 /// A legacy datetime of `to` from days since 1900-01-01 plus 1/300 s units
 /// (0..one day), range-checked (`overflow` when out of range).
 fn legacy_from_units(
-  days : Int,
-  units : Int,
+  days : Int32,
+  units : Int32,
   to : SqlType,
   overflow : SqlError,
 ) -> Value raise SqlError {

@@ -5,7 +5,7 @@
 fn Session::alter_target(
   self : Session,
   name : @ast.ObjectName,
-) -> (Int, @store.Table) raise {
+) -> (Int32, @store.Table) raise {
   match self.find_table(name) {
     Some(x) => x
     None => {
@@ -19,7 +19,7 @@ fn Session::alter_target(
 }
 
 ///|
-fn display_name(scope : Int, t : @store.Table) -> String {
+fn display_name(scope : Int32, t : @store.Table) -> String {
   if scope == 1 {
     t.name
   } else {
@@ -59,7 +59,7 @@ fn Session::exec_alter_table(
 /// Duplicate key check for a new unique index over existing rows (1505).
 fn Session::check_unique_build(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   ix : @store.Index,
   rows : Array[(Int64, @store.Row)],
@@ -97,7 +97,7 @@ fn Session::check_unique_build(
 /// Validates CHECK / FOREIGN KEY constraints added WITH CHECK (547).
 fn Session::validate_constraints(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   checks : Array[@store.Check],
   fks : Array[@store.ForeignKey],
@@ -150,7 +150,7 @@ fn Session::validate_constraints(
 ///|
 fn Session::alter_add(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   body : @ast.TableBody,
   with_check : Bool,
@@ -174,7 +174,7 @@ fn Session::alter_add(
   for c in body.columns {
     for k in c.constraints {
       if k.kind is ColPrimaryKey(..) {
-        pk_cols.add(c.name.name.to_lower())
+        pk_cols.insert(c.name.name.to_lower())
       }
     }
   }
@@ -301,9 +301,9 @@ fn Session::alter_add(
 /// - foreign keys (either side): any type change, growing included.
 fn Session::column_dependents(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
-  ord : Int,
+  ord : Int32,
   change : (@types.SqlType, Bool)?,
 ) -> Array[String] {
   let col = t.columns[ord]
@@ -470,8 +470,8 @@ fn Session::dependents_error(
 
 ///|
 /// Column ordinal remapping after a column is removed.
-fn remap_after_drop(t : @store.Table, ord : Int) -> @store.Table {
-  let m = (i : Int) => if i > ord { i - 1 } else { i }
+fn remap_after_drop(t : @store.Table, ord : Int32) -> @store.Table {
+  let m = (i : Int32) => if i > ord { i - 1 } else { i }
   {
     ..t,
     columns: t.columns.filter(c => c.column_id != t.columns[ord].column_id),
@@ -496,7 +496,7 @@ fn remap_after_drop(t : @store.Table, ord : Int) -> @store.Table {
 ///|
 fn Session::alter_drop(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t0 : @store.Table,
   items : Array[(Bool, Bool, @ast.Ident)],
 ) -> Unit raise {
@@ -648,7 +648,7 @@ fn Session::alter_drop(
 ///|
 fn Session::alter_column(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   col : @ast.Ident,
   type_ : @ast.TypeName,
@@ -747,7 +747,7 @@ fn Session::alter_column(
 ///|
 fn Session::alter_check_constraints(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   enable : Bool,
   names : Array[@ast.Ident],
@@ -894,7 +894,7 @@ fn Session::filter_terms(
       _ => None
     }
   }
-  let constant = (x : @ast.Expr, ci : Int) => {
+  let constant = (x : @ast.Expr, ci : Int32) => {
     if expr_column_names(x).length() > 0 || expr_has_subquery(x) {
       return None
     }
@@ -954,7 +954,7 @@ fn Session::filter_terms(
 fn index_with_options(
   options : Array[@ast.OptionKV],
   unique : Bool,
-) -> (Int, Bool, Bool) raise @types.SqlError {
+) -> (Int32, Bool, Bool) raise @types.SqlError {
   let mut fill_factor = 0
   let mut ignore_dup_key = false
   let mut drop_existing = false
@@ -1003,7 +1003,7 @@ fn Session::index_filter(
   where_ : @ast.Expr?,
   t : @store.Table,
   unique : Bool,
-) -> (String?, Array[Int], Array[@store.FilterTerm]) raise {
+) -> (String?, Array[Int32], Array[@store.FilterTerm]) raise {
   match where_ {
     Some(w) => {
       for n in expr_column_names(w) {
@@ -1255,7 +1255,7 @@ fn Session::exec_drop_index(
     }
     // a missing table is state 6, a missing index state 7 (captured:
     // captured-runs drop-index #005, #007, #008)
-    let missing = (state : Int) => {
+    let missing = (state : Int32) => {
       @types.sql_error(
         3701,
         "Cannot drop the index '\{object_text(table)}.\{ixname}', because it does not exist or you do not have permission.",
@@ -1339,7 +1339,7 @@ fn check_columns(text : String) -> Array[String] {
 /// `key` (lowercased).
 fn Session::constraint_owner(
   self : Session,
-  scope : Int,
+  scope : Int32,
   key : String,
 ) -> @store.Table? {
   for t in self.db_of(scope).tables() {

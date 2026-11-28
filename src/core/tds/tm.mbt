@@ -2,16 +2,17 @@
 /// A TDS transaction manager request (MS-TDS 2.2.6.9), as tedious sends it
 /// for beginTransaction / commitTransaction / rollbackTransaction /
 /// saveTransaction (mssql's Transaction).
+#derive(Debug, Eq)
 pub(all) enum TmRequest {
   /// Isolation level (0 = no change, 1 READ UNCOMMITTED … 5 SNAPSHOT), name.
-  Begin(Int, String)
+  Begin(Int32, String)
   /// Name; `begin_new` = (isolation, name) when fBeginXact is set.
-  Commit(String, begin_new~ : (Int, String)?)
-  Rollback(String, begin_new~ : (Int, String)?)
+  Commit(String, begin_new~ : (Int32, String)?)
+  Rollback(String, begin_new~ : (Int32, String)?)
   Save(String)
   /// TM_GET_DTC_ADDRESS, TM_PROPAGATE_XACT, TM_PROMOTE_XACT (distributed).
-  Unsupported(Int)
-} derive(Debug, Eq)
+  Unsupported(Int32)
+}
 
 ///|
 /// Transaction names are B_VARCHAR whose length byte tedious writes as a
@@ -23,7 +24,7 @@ fn read_tm_name(r : Reader) -> String raise TdsError {
 }
 
 ///|
-fn read_begin_new(r : Reader) -> (Int, String)? raise TdsError {
+fn read_begin_new(r : Reader) -> (Int32, String)? raise TdsError {
   if r.at_end() {
     return None
   }

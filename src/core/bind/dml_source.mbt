@@ -6,9 +6,9 @@
 pub(all) struct DmlLeaf {
   plan : @ir.Plan
   columns : Array[ColumnRef]
-  visible : Int
-  base : Int
-  rowid : Int
+  visible : Int32
+  base : Int32
+  rowid : Int32
 }
 
 ///|
@@ -17,10 +17,10 @@ pub(all) struct DmlLeaf {
 pub(all) struct DmlSource {
   plan : @ir.Plan
   columns : Array[ColumnRef]
-  leaf_start : Int
-  leaf_width : Int
-  base : Int
-  rowid : Int
+  leaf_start : Int32
+  leaf_width : Int32
+  base : Int32
+  rowid : Int32
 }
 
 ///|
@@ -85,12 +85,12 @@ pub fn bind_dml_source(
   from : Array[@ast.TableRef],
   target : TableBinding,
   target_names : Array[String],
-  view? : DmlLeaf? = None,
+  view~ : DmlLeaf? = None,
 ) -> DmlSource raise @types.SqlError {
-  let found : Ref[(Int, DmlLeaf)?] = Ref(None)
+  let found : Ref[(Int32, DmlLeaf)?] = Ref(None)
   fn leaf(
     r : @ast.TableRef,
-    offset : Int,
+    offset : Int32,
   ) -> (@ir.Plan, Array[ColumnRef]) raise @types.SqlError {
     let take = (q : String) => {
       let l = match view {

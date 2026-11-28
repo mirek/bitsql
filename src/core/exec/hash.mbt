@@ -2,17 +2,17 @@
 // (RFC 1321), SHA-1, SHA-256 and SHA-512 (FIPS 180-4).
 
 ///|
-fn rotl32(x : UInt, n : Int) -> UInt {
+fn rotl32(x : UInt32, n : Int32) -> UInt32 {
   (x << n) | (x >> (32 - n))
 }
 
 ///|
-fn rotr32(x : UInt, n : Int) -> UInt {
+fn rotr32(x : UInt32, n : Int32) -> UInt32 {
   (x >> n) | (x << (32 - n))
 }
 
 ///|
-fn rotr64(x : UInt64, n : Int) -> UInt64 {
+fn rotr64(x : UInt64, n : Int32) -> UInt64 {
   (x >> n) | (x << (64 - n))
 }
 
@@ -21,8 +21,8 @@ fn rotr64(x : UInt64, n : Int) -> UInt64 {
 /// little- or big-endian) so the total is a multiple of `block`.
 fn md_pad(
   msg : Bytes,
-  block : Int,
-  len_bytes : Int,
+  block : Int32,
+  len_bytes : Int32,
   big_endian : Bool,
 ) -> Array[Byte] {
   let out = msg.to_array()
@@ -40,7 +40,7 @@ fn md_pad(
 }
 
 ///|
-fn le32(a : Array[Byte], i : Int) -> UInt {
+fn le32(a : Array[Byte], i : Int32) -> UInt32 {
   a[i].to_uint() |
   (a[i + 1].to_uint() << 8) |
   (a[i + 2].to_uint() << 16) |
@@ -48,7 +48,7 @@ fn le32(a : Array[Byte], i : Int) -> UInt {
 }
 
 ///|
-fn be32(a : Array[Byte], i : Int) -> UInt {
+fn be32(a : Array[Byte], i : Int32) -> UInt32 {
   (a[i].to_uint() << 24) |
   (a[i + 1].to_uint() << 16) |
   (a[i + 2].to_uint() << 8) |
@@ -56,7 +56,7 @@ fn be32(a : Array[Byte], i : Int) -> UInt {
 }
 
 ///|
-fn be64(a : Array[Byte], i : Int) -> UInt64 {
+fn be64(a : Array[Byte], i : Int32) -> UInt64 {
   let mut x = 0UL
   for k in 0..<8 {
     x = (x << 8) | a[i + k].to_uint64()
@@ -65,24 +65,24 @@ fn be64(a : Array[Byte], i : Int) -> UInt64 {
 }
 
 ///|
-fn words_le(ws : Array[UInt]) -> Bytes {
+fn words_le(ws : Array[UInt32]) -> Bytes {
   Bytes::makei(ws.length() * 4, i => (ws[i / 4] >> (8 * (i % 4))).to_byte())
 }
 
 ///|
-fn words_be(ws : Array[UInt]) -> Bytes {
+fn words_be(ws : Array[UInt32]) -> Bytes {
   Bytes::makei(ws.length() * 4, i => (ws[i / 4] >> (8 * (3 - i % 4))).to_byte())
 }
 
 ///|
-let md5_s : Array[Int] = [
+let md5_s : Array[Int32] = [
   7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9,
   14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
   4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
 ]
 
 ///|
-let md5_k : Array[UInt] = [
+let md5_k : Array[UInt32] = [
   0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613,
   0xfd469501, 0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193,
   0xa679438e, 0x49b40821, 0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d,
@@ -139,9 +139,9 @@ fn md4(msg : Bytes) -> Bytes {
     let mut b = h[1]
     let mut c = h[2]
     let mut d = h[3]
-    let ff = (x : UInt, y : UInt, z : UInt) => (x & y) | (x.lnot() & z)
-    let gg = (x : UInt, y : UInt, z : UInt) => (x & y) | (x & z) | (y & z)
-    let hh = (x : UInt, y : UInt, z : UInt) => x ^ y ^ z
+    let ff = (x : UInt32, y : UInt32, z : UInt32) => (x & y) | (x.lnot() & z)
+    let gg = (x : UInt32, y : UInt32, z : UInt32) => (x & y) | (x & z) | (y & z)
+    let hh = (x : UInt32, y : UInt32, z : UInt32) => x ^ y ^ z
     let r1 = [3, 7, 11, 19]
     for i in 0..<16 {
       let t = rotl32(a + ff(b, c, d) + x[i], r1[i % 4])
@@ -181,7 +181,7 @@ fn sha1(msg : Bytes) -> Bytes {
   let m = md_pad(msg, 64, 8, true)
   let h = [0x67452301U, 0xEFCDAB89U, 0x98BADCFEU, 0x10325476U, 0xC3D2E1F0U]
   for off = 0; off < m.length(); off = off + 64 {
-    let w : Array[UInt] = Array::make(80, 0U)
+    let w : Array[UInt32] = Array::make(80, 0U)
     for i in 0..<16 {
       w[i] = be32(m, off + i * 4)
     }
@@ -220,7 +220,7 @@ fn sha1(msg : Bytes) -> Bytes {
 }
 
 ///|
-let sha256_k : Array[UInt] = [
+let sha256_k : Array[UInt32] = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
   0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
   0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
@@ -241,7 +241,7 @@ fn sha256(msg : Bytes) -> Bytes {
     0x1f83d9abU, 0x5be0cd19U,
   ]
   for off = 0; off < m.length(); off = off + 64 {
-    let w : Array[UInt] = Array::make(64, 0U)
+    let w : Array[UInt32] = Array::make(64, 0U)
     for i in 0..<16 {
       w[i] = be32(m, off + i * 4)
     }

@@ -34,13 +34,13 @@ priv suberror InflateError {
 ///|
 priv struct BitReader {
   data : BytesView
-  mut pos : Int
-  mut bits : Int
-  mut count : Int
+  mut pos : Int32
+  mut bits : Int32
+  mut count : Int32
 }
 
 ///|
-fn BitReader::need(self : BitReader, n : Int) -> Unit raise InflateError {
+fn BitReader::need(self : BitReader, n : Int32) -> Unit raise InflateError {
   while self.count < n {
     if self.pos >= self.data.length() {
       raise NeedInput
@@ -52,7 +52,7 @@ fn BitReader::need(self : BitReader, n : Int) -> Unit raise InflateError {
 }
 
 ///|
-fn BitReader::take(self : BitReader, n : Int) -> Int raise InflateError {
+fn BitReader::take(self : BitReader, n : Int32) -> Int32 raise InflateError {
   if n == 0 {
     return 0
   }
@@ -66,12 +66,12 @@ fn BitReader::take(self : BitReader, n : Int) -> Int raise InflateError {
 ///|
 /// Canonical Huffman decoding table (puff.c style).
 priv struct Huffman {
-  count : FixedArray[Int]
-  symbol : FixedArray[Int]
+  count : FixedArray[Int32]
+  symbol : FixedArray[Int32]
 }
 
 ///|
-fn Huffman::build(lengths : ArrayView[Int]) -> Huffman raise InflateError {
+fn Huffman::build(lengths : ArrayView[Int32]) -> Huffman raise InflateError {
   let count = FixedArray::make(16, 0)
   for l in lengths {
     count[l] += 1
@@ -103,7 +103,7 @@ fn Huffman::build(lengths : ArrayView[Int]) -> Huffman raise InflateError {
 }
 
 ///|
-fn BitReader::decode(self : BitReader, h : Huffman) -> Int raise InflateError {
+fn BitReader::decode(self : BitReader, h : Huffman) -> Int32 raise InflateError {
   let mut code = 0
   let mut first = 0
   let mut index = 0
@@ -122,25 +122,25 @@ fn BitReader::decode(self : BitReader, h : Huffman) -> Int raise InflateError {
 }
 
 ///|
-let length_base : FixedArray[Int] = [
+let length_base : FixedArray[Int32] = [
   3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83,
   99, 115, 131, 163, 195, 227, 258,
 ]
 
 ///|
-let length_extra : FixedArray[Int] = [
+let length_extra : FixedArray[Int32] = [
   0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5,
   5, 0,
 ]
 
 ///|
-let dist_base : FixedArray[Int] = [
+let dist_base : FixedArray[Int32] = [
   1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769,
   1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
 ]
 
 ///|
-let dist_extra : FixedArray[Int] = [
+let dist_extra : FixedArray[Int32] = [
   0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11,
   12, 12, 13, 13,
 ]

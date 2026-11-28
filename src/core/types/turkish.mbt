@@ -30,8 +30,8 @@ fn turkish_input(s : String) -> String {
 
 ///|
 fn push_collation_unit(
-  out : Array[Int],
-  raw : Int,
+  out : Array[Int32],
+  raw : Int32,
   c : Collation,
   word_sort : Bool,
 ) -> Unit {
@@ -45,7 +45,7 @@ fn push_collation_unit(
     }
     return
   }
-  let special : (Int, Bool)? = match raw {
+  let special : (Int32, Bool)? = match raw {
     0x49 => Some((letter_primary('i') - 1, true))
     0x131 => Some((letter_primary('i') - 1, false))
     0x130 => Some((letter_primary('i'), true))

@@ -1,5 +1,5 @@
 ///|
-fn ascii_word(c : Int) -> Bool {
+fn ascii_word(c : Int32) -> Bool {
   (c >= 65 && c <= 90) ||
   (c >= 97 && c <= 122) ||
   (c >= 48 && c <= 57) ||
@@ -7,7 +7,7 @@ fn ascii_word(c : Int) -> Bool {
 }
 
 ///|
-fn assertion(kind : Int, text : Bytes, pos : Int) -> Bool {
+fn assertion(kind : Int32, text : Bytes, pos : Int32) -> Bool {
   let before = if pos == 0 { -1 } else { text[pos - 1].to_int() }
   let after = if pos == text.length() { -1 } else { text[pos].to_int() }
   match kind {
@@ -23,7 +23,7 @@ fn assertion(kind : Int, text : Bytes, pos : Int) -> Bool {
 ///|
 /// Decode a scalar at a UTF-8 byte boundary. Byte atoms can also begin inside
 /// a scalar, but rune atoms cannot. Inputs originate from UTF-8 encoding.
-fn rune_at(text : Bytes, pos : Int) -> (Int, Int)? {
+fn rune_at(text : Bytes, pos : Int32) -> (Int32, Int32)? {
   if pos >= text.length() {
     return None
   }
@@ -55,14 +55,14 @@ fn rune_at(text : Bytes, pos : Int) -> (Int, Int)? {
 }
 
 ///|
-fn in_ranges(value : Int, ranges : Array[(Int, Int)]) -> Bool {
+fn in_ranges(value : Int32, ranges : Array[(Int32, Int32)]) -> Bool {
   ranges.iter().any(r => value >= r.0 && value <= r.1)
 }
 
 ///|
 fn rune_matches(
-  value : Int,
-  ranges : Array[(Int, Int)],
+  value : Int32,
+  ranges : Array[(Int32, Int32)],
   negate : Bool,
   fold : Bool,
 ) -> Bool {
@@ -85,16 +85,16 @@ fn rune_matches(
 pub fn Program::find(
   self : Program,
   text : Bytes,
-  start : Int,
+  start : Int32,
   charge : (Int64) -> Unit raise @types.SqlError,
 ) -> Match? raise @types.SqlError {
   if start < 0 || start > text.length() {
     return None
   }
   let seen : Set[Int64] = Set([])
-  let log : Array[(Int, Int, Int)] = []
+  let log : Array[(Int32, Int32, Int32)] = []
   for begin in start..<(text.length() + 1) {
-    let stack : Array[(Int, Int, Int)] = [(self.entry, begin, -1)]
+    let stack : Array[(Int32, Int32, Int32)] = [(self.entry, begin, -1)]
     while !stack.is_empty() {
       let (pc, pos, saves) = stack.pop().unwrap()
       let key = (pc.to_int64() << 32) | pos.to_int64()
@@ -107,7 +107,7 @@ pub fn Program::find(
           "regular expression matching exceeded the state budget",
         )
       }
-      seen.add(key)
+      seen.insert(key)
       charge(1L)
       match self.code[pc] {
         Accept => {
@@ -160,7 +160,7 @@ pub fn Program::find(
 ///|
 /// Advance after an empty match without splitting a UTF-8 scalar. The
 /// terminal boundary advances past the input so iteration terminates.
-pub fn next_boundary(text : Bytes, pos : Int) -> Int {
+pub fn next_boundary(text : Bytes, pos : Int32) -> Int32 {
   match rune_at(text, pos) {
     Some((_, length)) => pos + length
     None => pos + 1
@@ -169,7 +169,7 @@ pub fn next_boundary(text : Bytes, pos : Int) -> Int {
 
 ///|
 /// Expand simple-fold equivalence before complementing a nested class.
-fn fold_ranges(ranges : Array[(Int, Int)]) -> Array[(Int, Int)] {
+fn fold_ranges(ranges : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
   let out = ranges.copy()
   for (a, b, _) in unicode_fold_ranges() {
     for value in a..<=b {
@@ -185,7 +185,7 @@ fn fold_ranges(ranges : Array[(Int, Int)]) -> Array[(Int, Int)] {
     }
   }
   out.sort_by((a, b) => a.0.compare(b.0))
-  let merged : Array[(Int, Int)] = []
+  let merged : Array[(Int32, Int32)] = []
   for (a, b) in out {
     let last = merged.length() - 1
     if last >= 0 && a <= merged[last].1 + 1 {

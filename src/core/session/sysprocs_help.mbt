@@ -7,7 +7,7 @@
 ///|
 /// A result column of a system procedure: name, type and the captured TDS
 /// flags (1 nullable, 8 updateable, 0x20 computed).
-fn spc(name : String, ty : @types.SqlType, flags : Int) -> @tds.Column {
+fn spc(name : String, ty : @types.SqlType, flags : Int32) -> @tds.Column {
   { name, type_info: type_info(ty, (flags & 1) != 0), flags, user_type: 0, }
 }
 
@@ -17,17 +17,17 @@ fn sysname_t() -> @types.SqlType {
 }
 
 ///|
-fn nvc(n : Int) -> @types.SqlType {
+fn nvc(n : Int32) -> @types.SqlType {
   NVarChar(Some(n), @types.default_collation)
 }
 
 ///|
-fn vch(n : Int) -> @types.SqlType {
+fn vch(n : Int32) -> @types.SqlType {
   VarChar(Some(n), @types.default_collation)
 }
 
 ///|
-fn opt_i(x : Int?) -> @types.Value {
+fn opt_i(x : Int32?) -> @types.Value {
   match x {
     Some(n) => Int(n)
     None => Null
@@ -35,7 +35,7 @@ fn opt_i(x : Int?) -> @types.Value {
 }
 
 ///|
-fn opt_si(x : Int?) -> @types.Value {
+fn opt_si(x : Int32?) -> @types.Value {
   match x {
     Some(n) => SmallInt(n)
     None => Null
@@ -50,7 +50,7 @@ fn Session::sp_result(
   self : Session,
   cols : Array[@tds.Column],
   rows : Array[Array[@types.Value]],
-  order? : Array[Int] = [],
+  order~ : Array[Int32] = [],
 ) -> Unit {
   self.out.push(ResultSet(cols))
   if !order.is_empty() {
@@ -65,7 +65,7 @@ fn Session::sp_result(
 ///|
 /// Internal statement completions of a system procedure: `-1` is a CurCmd
 /// 192 completion without a count, `n >= 0` a 193 completion counting n.
-fn Session::sp_dones(self : Session, seq : Array[Int]) -> Unit {
+fn Session::sp_dones(self : Session, seq : Array[Int32]) -> Unit {
   for c in seq {
     if c < 0 {
       self.done(192)
@@ -80,8 +80,8 @@ fn Session::sp_dones(self : Session, seq : Array[Int]) -> Unit {
 fn Session::sp_info(
   self : Session,
   proc : String,
-  line : Int,
-  number : Int,
+  line : Int32,
+  number : Int32,
   text : String,
 ) -> Unit {
   self.out.push(
@@ -102,8 +102,8 @@ fn Session::sp_info(
 fn Session::sp_error(
   self : Session,
   proc : String,
-  line : Int,
-  number : Int,
+  line : Int32,
+  number : Int32,
   text : String,
 ) -> Unit {
   self.out.push(
@@ -164,7 +164,7 @@ fn Session::run_sysproc(
   self : Session,
   return_var : String?,
   nocount : Bool,
-  body : () -> Int raise,
+  body : () -> Int32 raise,
 ) -> Unit raise {
   self.rt.nest_level += 1
   let saved = self.nocount
@@ -243,7 +243,7 @@ fn Session::help_proc_run(
   self : Session,
   name : String,
   a : Map[String, @types.Value],
-) -> Int raise {
+) -> Int32 raise {
   match name {
     "sp_help" => self.sp_help(arg_text(a, "@objname"))
     "sp_helptext" => {
@@ -294,7 +294,7 @@ fn Session::rpc_help_proc(
   self : Session,
   name : String,
   params : Array[(String, @types.Value)],
-) -> Int? raise {
+) -> Int32? raise {
   guard help_proc_spec(name) is Some((names, nocount)) else { return None }
   let a : Map[String, @types.Value] = Map([])
   for i, p in params {
@@ -332,7 +332,7 @@ fn Session::rpc_help_proc(
 /// sys.columns facts SQL Server's sp_help prints as Prec / Scale: char(5)
 /// left-justified; real and float have no scale (captured).
 fn help_prec_scale(t : @types.SqlType) -> (@types.Value, @types.Value) {
-  let pad = (n : Int) => {
+  let pad = (n : Int32) => {
     let s = n.to_string()
     @types.Value::String(s + " ".repeat(@cmp.maximum(0, 5 - s.length())))
   }
@@ -461,7 +461,7 @@ fn Session::help_identity_rowguid(
 ///|
 /// sp_help @objname (captured for tables, views, procedures, alias and
 /// table types, missing objects).
-fn Session::sp_help(self : Session, objname : String?) -> Int raise {
+fn Session::sp_help(self : Session, objname : String?) -> Int32 raise {
   guard objname is Some(written) else {
     raise @types.not_supported("sp_help without an object name")
   }
@@ -631,7 +631,7 @@ fn Session::sp_help(self : Session, objname : String?) -> Int raise {
 fn Session::help_param(
   self : Session,
   p : @ast.Param,
-  order : Int,
+  order : Int32,
 ) -> Array[@types.Value] raise {
   let t = match self.decl_type(p.type_, self.db_collation()) {
     ScalarDecl(t, None, _) => t
@@ -641,7 +641,7 @@ fn Session::help_param(
       )
   }
   let (_, _, len, p0, sc) = type_ids(t)
-  let (prec, scale) : (Int, @types.Value) = match t {
+  let (prec, scale) : (Int32, @types.Value) = match t {
     TinyInt
     | SmallInt
     | Int
@@ -772,7 +772,7 @@ fn Session::help_table(
 }
 
 ///|
-fn collate_cmp(a : String, b : String) -> Int {
+fn collate_cmp(a : String, b : String) -> Int32 {
   (@types.compare(String(a), String(b), collation=@types.default_collation) catch {
     _ => None
   }).unwrap_or(0)
@@ -797,7 +797,7 @@ fn Session::help_constraints(
 ) -> Array[Array[@types.Value]] {
   let items : Array[(String, Array[Array[@types.Value]])] = []
   let na = @types.Value::String("(n/a)")
-  let keys = (cols : Array[(Int, Bool)]) => {
+  let keys = (cols : Array[(Int32, Bool)]) => {
     cols
     .map(c => t.columns[c.0].name + (if c.1 { "(-)" } else { "" }))
     .join(", ")
@@ -994,7 +994,7 @@ fn helptext_lines(text : String) -> Array[String] {
 }
 
 ///|
-fn Session::sp_helptext(self : Session, objname : String?) -> Int raise {
+fn Session::sp_helptext(self : Session, objname : String?) -> Int32 raise {
   guard objname is Some(written) else {
     raise @types.not_supported("sp_helptext without an object name")
   }
@@ -1116,9 +1116,11 @@ fn Session::odbc_objects(
 fn odbc_column(
   t : @types.SqlType,
   nullable : Bool,
-) -> (Int, String, Int, Int, Int?, Int?, Int, Int?, Int?, Int) {
+) -> (Int32, String, Int32, Int32, Int32?, Int32?, Int32, Int32?, Int32?, Int32) {
   let nn = !nullable
-  let temporal = (base : Int, s : Int) => base + (if s > 0 { s + 1 } else { 0 })
+  let temporal = (base : Int32, s : Int32) => {
+    base + (if s > 0 { s + 1 } else { 0 })
+  }
   match t {
     Bit => (-7, "bit", 1, 1, None, None, -7, None, None, 50)
     TinyInt =>
@@ -1488,7 +1490,7 @@ fn odbc_column(
 fn Session::sp_columns(
   self : Session,
   a : Map[String, @types.Value],
-) -> Int raise {
+) -> Int32 raise {
   if a.contains("@odbcver") {
     raise @types.not_supported("sp_columns @ODBCVer")
   }
@@ -1593,7 +1595,7 @@ fn Session::sp_columns(
 fn Session::sp_tables(
   self : Session,
   a : Map[String, @types.Value],
-) -> Int raise {
+) -> Int32 raise {
   if a.contains("@table_type") || a.contains("@fusepattern") {
     raise @types.not_supported("sp_tables @table_type / @fUsePattern")
   }
@@ -1658,7 +1660,7 @@ fn Session::sp_tables(
 fn Session::sp_pkeys(
   self : Session,
   a : Map[String, @types.Value],
-) -> Int raise {
+) -> Int32 raise {
   let owner = arg_text(a, "@table_owner")
   // names are compared, not matched as patterns (captured: 'v2_%' and
   // 'r_' find nothing); a NULL name finds nothing
@@ -1737,11 +1739,11 @@ fn Session::odbc_exact(
 fn Session::sysproc_fail(
   self : Session,
   proc : String,
-  line : Int,
+  line : Int32,
   e : @types.SqlError,
-  after? : Int? = None,
-  try_246? : Bool = false,
-) -> Int raise {
+  after~ : Int32? = None,
+  try_246~ : Bool = false,
+) -> Int32 raise {
   self.rt.error = e.number()
   if self.try_depth > 0 {
     if try_246 {
@@ -1778,9 +1780,9 @@ fn Session::sysproc_fail(
 fn Session::qualifier_error(
   self : Session,
   proc : String,
-  line : Int,
-  after? : Int? = None,
-) -> Int raise {
+  line : Int32,
+  after~ : Int32? = None,
+) -> Int32 raise {
   self.sysproc_fail(
     proc,
     line,
@@ -1794,7 +1796,7 @@ fn Session::qualifier_error(
 
 ///|
 /// ODBC update/delete rule codes of sp_fkeys (1 = NO ACTION, captured).
-fn odbc_rule(a : @store.RefAction) -> Int {
+fn odbc_rule(a : @store.RefAction) -> Int32 {
   match a {
     Cascade => 0
     NoAction => 1
@@ -1808,7 +1810,7 @@ fn odbc_rule(a : @store.RefAction) -> Int {
 fn Session::sp_fkeys(
   self : Session,
   a : Map[String, @types.Value],
-) -> Int raise {
+) -> Int32 raise {
   let pk_name = arg_text(a, "@pktable_name")
   let fk_name = arg_text(a, "@fktable_name")
   if pk_name is None && fk_name is None {
@@ -1954,7 +1956,7 @@ fn Session::sp_fkeys(
 // ----------------------------------------------------------------- sp_who
 
 ///|
-fn pad_to(s : String, n : Int) -> String {
+fn pad_to(s : String, n : Int32) -> String {
   if s.length() >= n {
     s
   } else {
@@ -1965,7 +1967,10 @@ fn pad_to(s : String, n : Int) -> String {
 ///|
 /// sp_who for the caller's own session id or an unknown login (15007);
 /// other forms list system sessions bitsql does not have.
-fn Session::sp_who(self : Session, a : Map[String, @types.Value]) -> Int raise {
+fn Session::sp_who(
+  self : Session,
+  a : Map[String, @types.Value],
+) -> Int32 raise {
   guard arg_text(a, "@loginame") is Some(who) else {
     raise @types.not_supported("sp_who without a session id")
   }
@@ -2018,7 +2023,7 @@ fn Session::sp_who(self : Session, a : Map[String, @types.Value]) -> Int raise {
 
 ///|
 /// A non-negative decimal number, or -1.
-fn digits_value(s : String) -> Int {
+fn digits_value(s : String) -> Int32 {
   if s.is_empty() || s.length() > 9 {
     return -1
   }

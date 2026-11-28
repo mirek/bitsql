@@ -9,13 +9,14 @@
 // SQL Server's static typing so value() rejects non-singletons (2389).
 
 ///|
+#derive(Eq)
 priv enum Tok {
   TName(String)
   TStr(String)
   TNum(Double)
   TPunct(String)
   TEnd
-} derive(Eq)
+}
 
 ///|
 fn tok_text(t : Tok) -> String {
@@ -28,7 +29,7 @@ fn tok_text(t : Tok) -> String {
 }
 
 ///|
-fn xq_name_char(c : Int) -> Bool {
+fn xq_name_char(c : Int32) -> Bool {
   is_name_char(c) && c != 0x3A
 }
 
@@ -173,6 +174,7 @@ fn syntax_error(meth : String, near : String) -> XmlError {
 }
 
 ///|
+#derive(Debug)
 priv enum Axis {
   Child
   Desc
@@ -180,9 +182,10 @@ priv enum Axis {
   AttrAxis
   SelfAxis
   Parent
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 priv enum Test {
   Named(String)
   Wild
@@ -190,16 +193,18 @@ priv enum Test {
   NodeTest
   CommentTest
   PiTest
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 priv struct Step {
   axis : Axis
   ntest : Test
   preds : Array[XExpr]
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 priv enum XExpr {
   Root
   Ctx
@@ -209,31 +214,33 @@ priv enum XExpr {
   Num(Double)
   Fn(String, Array[XExpr])
   /// sql:variable / sql:column value number i
-  Ext(Int)
+  Ext(Int32)
   Cmp(String, XExpr, XExpr)
   Arith(String, XExpr, XExpr)
   And(XExpr, XExpr)
   Or(XExpr, XExpr)
-} derive(Debug)
+}
 
 ///|
 /// A compiled XQuery expression for one xml meth call.
+#derive(Debug)
 pub struct XPath {
   priv expr : XExpr
   meth : String
   /// sql:variable("@v") / sql:column("t.c") references in order of first
   /// use: (is_column, name); their values are passed to evaluation.
   externals : Array[(Bool, String)]
-} derive(Debug)
+}
 
 ///|
 /// A sql:variable / sql:column value as XQuery sees it.
+#derive(Debug)
 pub(all) enum Ext {
   ExtNull
   ExtNum(Double)
   ExtStr(String)
   ExtBool(Bool)
-} derive(Debug)
+}
 
 ///|
 pub fn XPath::externals(self : XPath) -> Array[(Bool, String)] {
@@ -243,7 +250,7 @@ pub fn XPath::externals(self : XPath) -> Array[(Bool, String)] {
 ///|
 priv struct XParser {
   toks : Array[Tok]
-  mut pos : Int
+  mut pos : Int32
   meth : String
   externals : Array[(Bool, String)]
 }
@@ -254,7 +261,7 @@ fn XParser::peek(self : XParser) -> Tok {
 }
 
 ///|
-fn XParser::peek_at(self : XParser, k : Int) -> Tok {
+fn XParser::peek_at(self : XParser, k : Int32) -> Tok {
   let i = self.pos + k
   if i < self.toks.length() {
     self.toks[i]
@@ -787,8 +794,8 @@ pub fn XPath::check_query(self : XPath) -> Unit raise XmlError {
 /// element for attributes, `attr` >= 0).
 priv struct NRef {
   node : Node
-  path : Array[Int]
-  attr : Int
+  path : Array[Int32]
+  attr : Int32
 }
 
 ///|
@@ -815,7 +822,7 @@ fn is_doc(r : NRef) -> Bool {
 }
 
 ///|
-fn resolve(x : Xml, path : Array[Int], attr : Int) -> NRef {
+fn resolve(x : Xml, path : Array[Int32], attr : Int32) -> NRef {
   let mut node : Node = Element(doc_name, [], x.nodes)
   for i in path {
     match node {
@@ -939,7 +946,7 @@ fn collect_text(n : Node, sb : StringBuilder) -> Unit {
 }
 
 ///|
-fn compare_order(a : NRef, b : NRef) -> Int {
+fn compare_order(a : NRef, b : NRef) -> Int32 {
   let n = if a.path.length() < b.path.length() {
     a.path.length()
   } else {
@@ -980,8 +987,8 @@ fn doc_order(nodes : Array[NRef]) -> Array[NRef] {
 priv struct Env {
   x : Xml
   ctx : NRef
-  pos : Int
-  size : Int
+  pos : Int32
+  size : Int32
   ext : Array[Ext]
 }
 
@@ -1067,7 +1074,7 @@ fn format_number(d : Double) -> String {
 }
 
 ///|
-fn cmp_holds(op : String, c : Int) -> Bool {
+fn cmp_holds(op : String, c : Int32) -> Bool {
   match op {
     "=" => c == 0
     "!=" => c != 0
@@ -1283,7 +1290,7 @@ fn call(
   name : String,
   args : Array[XExpr],
 ) -> Array[Item] raise XmlError {
-  let arity = fn(n : Int) raise XmlError {
+  let arity = fn(n : Int32) raise XmlError {
     if args.length() != n {
       raise Unsupported("XQuery \{name}() with \{args.length()} arguments")
     }
@@ -1420,7 +1427,7 @@ fn run(x : Xml, p : XPath, ext : Array[Ext]) -> Array[Item] raise XmlError {
 pub fn value(
   x : Xml,
   p : XPath,
-  ext? : Array[Ext] = [],
+  ext~ : Array[Ext] = [],
 ) -> String? raise XmlError {
   match run(x, p, ext) {
     [] => None
@@ -1434,7 +1441,7 @@ pub fn value(
 
 ///|
 /// exist(): is the result non-empty? (A boolean result counts by value.)
-pub fn exist(x : Xml, p : XPath, ext? : Array[Ext] = []) -> Bool raise XmlError {
+pub fn exist(x : Xml, p : XPath, ext~ : Array[Ext] = []) -> Bool raise XmlError {
   match run(x, p, ext) {
     [] => false
     [B(b)] => b
@@ -1445,7 +1452,7 @@ pub fn exist(x : Xml, p : XPath, ext? : Array[Ext] = []) -> Bool raise XmlError 
 ///|
 /// query(): the result sequence as a new untyped xml fragment; adjacent
 /// atomic values are separated by a space.
-pub fn query(x : Xml, p : XPath, ext? : Array[Ext] = []) -> Xml raise XmlError {
+pub fn query(x : Xml, p : XPath, ext~ : Array[Ext] = []) -> Xml raise XmlError {
   let out : Array[Node] = []
   let mut prev_atomic = false
   for i in run(x, p, ext) {
@@ -1490,7 +1497,7 @@ pub fn query(x : Xml, p : XPath, ext? : Array[Ext] = []) -> Xml raise XmlError {
 pub fn nodes(
   x : Xml,
   p : XPath,
-  ext? : Array[Ext] = [],
+  ext~ : Array[Ext] = [],
 ) -> Array[Xml] raise XmlError {
   let out = []
   for i in run(x, p, ext) {

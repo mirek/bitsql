@@ -5,12 +5,12 @@ pub struct Writer {
 }
 
 ///|
-pub fn Writer::new(size_hint? : Int = 64) -> Writer {
-  { buf: Buffer(size_hint~), }
+pub fn Writer::new(size_hint~ : Int32 = 64) -> Writer {
+  { buf: Buffer(capacity=size_hint), }
 }
 
 ///|
-pub fn Writer::length(self : Writer) -> Int {
+pub fn Writer::length(self : Writer) -> Int32 {
   self.buf.length()
 }
 
@@ -20,24 +20,24 @@ pub fn Writer::to_bytes(self : Writer) -> Bytes {
 }
 
 ///|
-pub fn Writer::u8(self : Writer, v : Int) -> Unit {
+pub fn Writer::u8(self : Writer, v : Int32) -> Unit {
   self.buf.write_byte(v.to_byte())
 }
 
 ///|
-pub fn Writer::u16le(self : Writer, v : Int) -> Unit {
+pub fn Writer::u16le(self : Writer, v : Int32) -> Unit {
   self.buf.write_byte(v.to_byte())
   self.buf.write_byte((v >> 8).to_byte())
 }
 
 ///|
-pub fn Writer::u16be(self : Writer, v : Int) -> Unit {
+pub fn Writer::u16be(self : Writer, v : Int32) -> Unit {
   self.buf.write_byte((v >> 8).to_byte())
   self.buf.write_byte(v.to_byte())
 }
 
 ///|
-pub fn Writer::i32le(self : Writer, v : Int) -> Unit {
+pub fn Writer::i32le(self : Writer, v : Int32) -> Unit {
   self.buf.write_int_le(v)
 }
 
@@ -63,7 +63,7 @@ pub fn Writer::u64le(self : Writer, v : UInt64) -> Unit {
 
 ///|
 pub fn Writer::bytes(self : Writer, b : BytesView) -> Unit {
-  self.buf.write_bytes(b)
+  self.buf.write_bytesview(b)
 }
 
 ///|
@@ -119,9 +119,9 @@ pub fn from_hex(s : String) -> Bytes {
   let mut hi = -1
   for c in s {
     let v = match c {
-      '0'..='9' => c.to_int() - '0'.to_int()
-      'a'..='f' => c.to_int() - 'a'.to_int() + 10
-      'A'..='F' => c.to_int() - 'A'.to_int() + 10
+      '0'..<='9' => c.to_int() - '0'.to_int()
+      'a'..<='f' => c.to_int() - 'a'.to_int() + 10
+      'A'..<='F' => c.to_int() - 'A'.to_int() + 10
       _ => -1
     }
     if v < 0 {

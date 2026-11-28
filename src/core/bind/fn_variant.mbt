@@ -40,7 +40,7 @@ fn v_nvarchar() -> @types.SqlType {
 ///|
 /// The rule for argument `i` (0-based) of built-in `name` (upper case);
 /// None when `name` is not a built-in this table knows.
-fn variant_arg_rule(name : String, i : Int) -> VariantArg? {
+fn variant_arg_rule(name : String, i : Int32) -> VariantArg? {
   let lower = name.to_lower()
   let inv = Invalid(lower)
   let int_ : VariantArg = Implicit(Int)
@@ -423,7 +423,7 @@ fn bind_variant_fn(
   call : @ast.FuncCall,
 ) -> @ir.Expr? raise @types.SqlError {
   let args = call.args
-  let text_arg = (i : Int, t : @types.SqlType) => {
+  let text_arg = (i : Int32, t : @types.SqlType) => {
     let x = bind_expr(env, args[i])
     if is_null_lit(x) {
       x

@@ -20,22 +20,22 @@ pub struct TableData {
 /// An immutable database value: catalog plus data. Every write returns a new
 /// `Db`; snapshots and rollback keep old values (design: storage-concurrency).
 pub struct Db {
-  priv names : PMap[String, Int] // "schema.name" lowercased → object id
-  priv tables : PMap[Int, Table]
-  priv data : PMap[Int, TableData]
-  priv modules : PMap[Int, Module]
-  priv schemas : PMap[String, (String, Int)] // lowercased name → (name, id)
-  priv types : PMap[Int, UserType] // user_type_id → type
-  priv type_names : PMap[String, Int] // "schema.name" lowercased → id
+  priv names : PMap[String, Int32] // "schema.name" lowercased → object id
+  priv tables : PMap[Int32, Table]
+  priv data : PMap[Int32, TableData]
+  priv modules : PMap[Int32, Module]
+  priv schemas : PMap[String, (String, Int32)] // lowercased name → (name, id)
+  priv types : PMap[Int32, UserType] // user_type_id → type
+  priv type_names : PMap[String, Int32] // "schema.name" lowercased → id
   priv props : PMap[String, ExtendedProperty] // xprops.mbt
   priv external_models : PMap[String, ExternalModel]
-  priv configurations : PMap[Int, (Int, Int)] // configured, active; master only
+  priv configurations : PMap[Int32, (Int32, Int32)] // configured, active; master only
 }
 
 ///|
 /// Schemas present in every new database (captured: sys.schemas of a fresh
 /// SQL Server 2025 database; principal_id equals schema_id).
-let builtin_schemas : Array[(String, Int)] = [
+let builtin_schemas : Array[(String, Int32)] = [
   ("dbo", 1),
   ("guest", 2),
   ("INFORMATION_SCHEMA", 3),
@@ -52,17 +52,17 @@ let builtin_schemas : Array[(String, Int)] = [
 ]
 
 ///|
-fn str_cmp(a : String, b : String) -> Int {
+fn str_cmp(a : String, b : String) -> Int32 {
   a.compare(b)
 }
 
 ///|
-fn int_cmp(a : Int, b : Int) -> Int {
+fn int_cmp(a : Int32, b : Int32) -> Int32 {
   a.compare(b)
 }
 
 ///|
-fn i64_cmp(a : Int64, b : Int64) -> Int {
+fn i64_cmp(a : Int64, b : Int64) -> Int32 {
   a.compare(b)
 }
 
@@ -96,7 +96,7 @@ pub fn Db::lookup_type(self : Db, schema : String, name : String) -> UserType? {
 }
 
 ///|
-pub fn Db::get_type(self : Db, id : Int) -> UserType? {
+pub fn Db::get_type(self : Db, id : Int32) -> UserType? {
   self.types.get(id)
 }
 
@@ -108,7 +108,7 @@ pub fn Db::user_types(self : Db) -> Array[UserType] {
 
 ///|
 /// Next user_type_id (SQL Server starts at 257, after sysname's 256).
-pub fn Db::next_type_id(self : Db) -> Int {
+pub fn Db::next_type_id(self : Db) -> Int32 {
   let mut m = 256
   for kv in self.types.iter() {
     if kv.0 > m {
@@ -128,7 +128,7 @@ pub fn Db::add_type(self : Db, t : UserType) -> Db {
 }
 
 ///|
-pub fn Db::drop_type(self : Db, id : Int) -> Db {
+pub fn Db::drop_type(self : Db, id : Int32) -> Db {
   match self.types.get(id) {
     Some(t) =>
       {
@@ -146,17 +146,17 @@ pub fn qualified_key(schema : String, name : String) -> String {
 }
 
 ///|
-pub fn Db::lookup(self : Db, schema : String, name : String) -> Int? {
+pub fn Db::lookup(self : Db, schema : String, name : String) -> Int32? {
   self.names.get(qualified_key(schema, name))
 }
 
 ///|
-pub fn Db::table(self : Db, id : Int) -> Table? {
+pub fn Db::table(self : Db, id : Int32) -> Table? {
   self.tables.get(id)
 }
 
 ///|
-pub fn Db::get_module(self : Db, id : Int) -> Module? {
+pub fn Db::get_module(self : Db, id : Int32) -> Module? {
   self.modules.get(id)
 }
 
@@ -176,13 +176,13 @@ pub fn Db::modules(self : Db) -> Array[Module] {
 }
 
 ///|
-pub fn Db::schema_id(self : Db, name : String) -> Int? {
+pub fn Db::schema_id(self : Db, name : String) -> Int32? {
   self.schemas.get(name.to_lower()).map(s => s.1)
 }
 
 ///|
 /// Schema name by id (as created).
-pub fn Db::schema_name(self : Db, id : Int) -> String? {
+pub fn Db::schema_name(self : Db, id : Int32) -> String? {
   for kv in self.schemas.iter() {
     if kv.1.1 == id {
       return Some(kv.1.0)
@@ -193,7 +193,7 @@ pub fn Db::schema_name(self : Db, id : Int) -> String? {
 
 ///|
 /// All schemas as (name, schema_id), ordered by id.
-pub fn Db::schema_names(self : Db) -> Array[(String, Int)] {
+pub fn Db::schema_names(self : Db) -> Array[(String, Int32)] {
   let out = self.schemas.iter().map(kv => kv.1).collect()
   out.sort_by((a, b) => a.1.compare(b.1))
   out
@@ -201,7 +201,7 @@ pub fn Db::schema_names(self : Db) -> Array[(String, Int)] {
 
 ///|
 /// Next free user schema id (SQL Server allocates 5, 6, ...).
-pub fn Db::next_schema_id(self : Db) -> Int {
+pub fn Db::next_schema_id(self : Db) -> Int32 {
   let mut m = 4
   for kv in self.schemas.iter() {
     if kv.1.1 < 16384 && kv.1.1 > m {
@@ -212,7 +212,7 @@ pub fn Db::next_schema_id(self : Db) -> Int {
 }
 
 ///|
-pub fn Db::add_schema(self : Db, name : String, id : Int) -> Db {
+pub fn Db::add_schema(self : Db, name : String, id : Int32) -> Db {
   { ..self, schemas: self.schemas.add(name.to_lower(), (name, id)), }
 }
 
@@ -226,7 +226,7 @@ pub fn Db::drop_schema(self : Db, name : String) -> Db {
 pub fn key_comparator(
   types : Array[@types.SqlType],
   desc : Array[Bool],
-) -> (Array[@types.Value], Array[@types.Value]) -> Int {
+) -> (Array[@types.Value], Array[@types.Value]) -> Int32 {
   fn(a, b) {
     let n = @cmp.minimum(a.length(), b.length())
     for i in 0..<n {
@@ -323,7 +323,7 @@ pub fn Db::create_table(self : Db, t0 : Table) -> Db {
 pub fn Db::alter_table(
   self : Db,
   t0 : Table,
-  convert? : (Row) -> Row = r => r,
+  convert~ : (Row) -> Row = r => r,
 ) -> Db {
   let t = self.lob_mark(t0)
   let old = self.data.get(t.id)
@@ -431,7 +431,7 @@ pub fn Db::rename_module(self : Db, m : Module) -> Db {
 }
 
 ///|
-pub fn Db::drop_object(self : Db, id : Int) -> Db {
+pub fn Db::drop_object(self : Db, id : Int32) -> Db {
   let key = match self.tables.get(id) {
     Some(t) => Some(qualified_key(t.schema, t.name))
     None =>
@@ -462,7 +462,7 @@ pub fn Db::add_module(self : Db, m : Module) -> Db {
 }
 
 ///|
-pub fn Db::rows(self : Db, id : Int) -> Array[(Int64, Row)] {
+pub fn Db::rows(self : Db, id : Int32) -> Array[(Int64, Row)] {
   match self.data.get(id) {
     Some(d) => d.rows.iter().collect()
     None => []
@@ -470,7 +470,7 @@ pub fn Db::rows(self : Db, id : Int) -> Array[(Int64, Row)] {
 }
 
 ///|
-pub fn Db::row(self : Db, id : Int, rowid : Int64) -> Row? {
+pub fn Db::row(self : Db, id : Int32, rowid : Int64) -> Row? {
   match self.data.get(id) {
     Some(d) => d.rows.get(rowid)
     None => None
@@ -478,7 +478,7 @@ pub fn Db::row(self : Db, id : Int, rowid : Int64) -> Row? {
 }
 
 ///|
-pub fn Db::row_count(self : Db, id : Int) -> Int {
+pub fn Db::row_count(self : Db, id : Int32) -> Int32 {
   match self.data.get(id) {
     Some(d) => d.rows.size()
     None => 0
@@ -489,8 +489,8 @@ pub fn Db::row_count(self : Db, id : Int) -> Int {
 /// Rowid of an existing row with the same unique key, if any.
 pub fn Db::find_key(
   self : Db,
-  id : Int,
-  index : Int,
+  id : Int32,
+  index : Int32,
   key : Array[@types.Value],
 ) -> Int64? {
   match self.data.get(id) {
@@ -504,8 +504,8 @@ pub fn Db::find_key(
 /// optional). Keys are prefixes of the index columns.
 pub fn Db::seek(
   self : Db,
-  id : Int,
-  index : Int,
+  id : Int32,
+  index : Int32,
   lo? : Array[@types.Value],
   hi? : Array[@types.Value],
 ) -> Array[Int64] {
@@ -516,7 +516,7 @@ pub fn Db::seek(
 }
 
 ///|
-pub fn Db::insert_row(self : Db, id : Int, rowid : Int64, row : Row) -> Db {
+pub fn Db::insert_row(self : Db, id : Int32, rowid : Int64, row : Row) -> Db {
   guard self.data.get(id) is Some(d) && self.tables.get(id) is Some(t) else {
     return self
   }
@@ -541,7 +541,7 @@ pub fn Db::insert_row(self : Db, id : Int, rowid : Int64, row : Row) -> Db {
 }
 
 ///|
-pub fn Db::delete_row(self : Db, id : Int, rowid : Int64) -> Db {
+pub fn Db::delete_row(self : Db, id : Int32, rowid : Int64) -> Db {
   guard self.data.get(id) is Some(d) && self.tables.get(id) is Some(t) else {
     return self
   }
@@ -566,7 +566,7 @@ pub fn Db::delete_row(self : Db, id : Int, rowid : Int64) -> Db {
 ///|
 /// Inserts several rows: the same result as `insert_row` for each in
 /// order, with the row and index maps merged in bulk (`PMap::add_all`).
-pub fn Db::insert_rows(self : Db, id : Int, rows : Array[(Int64, Row)]) -> Db {
+pub fn Db::insert_rows(self : Db, id : Int32, rows : Array[(Int64, Row)]) -> Db {
   guard self.data.get(id) is Some(d) && self.tables.get(id) is Some(t) else {
     return self
   }
@@ -595,7 +595,7 @@ pub fn Db::insert_rows(self : Db, id : Int, rows : Array[(Int64, Row)]) -> Db {
 /// Deletes several rows: the same result as `delete_row` for each, but a
 /// large share of the table is removed by rebuilding the row and index
 /// maps once (O(n)) instead of n path copies.
-pub fn Db::delete_rows(self : Db, id : Int, rowids : Array[Int64]) -> Db {
+pub fn Db::delete_rows(self : Db, id : Int32, rowids : Array[Int64]) -> Db {
   guard self.data.get(id) is Some(d) && self.tables.get(id) is Some(t) else {
     return self
   }
@@ -623,7 +623,7 @@ pub fn Db::delete_rows(self : Db, id : Int, rowids : Array[Int64]) -> Db {
 }
 
 ///|
-pub fn Db::update_row(self : Db, id : Int, rowid : Int64, row : Row) -> Db {
+pub fn Db::update_row(self : Db, id : Int32, rowid : Int64, row : Row) -> Db {
   self.delete_row(id, rowid).insert_row(id, rowid, row)
 }
 
@@ -653,7 +653,7 @@ pub fn same_index_entries(t : Table, old : Row, new : Row) -> Bool {
 ///|
 /// Replaces the row stored under `rowid` without touching the indexes:
 /// only valid when `same_index_entries` holds for the old and new row.
-pub fn Db::replace_row(self : Db, id : Int, rowid : Int64, row : Row) -> Db {
+pub fn Db::replace_row(self : Db, id : Int32, rowid : Int64, row : Row) -> Db {
   guard self.data.get(id) is Some(d) && d.rows.contains(rowid) else {
     return self
   }
@@ -663,7 +663,11 @@ pub fn Db::replace_row(self : Db, id : Int, rowid : Int64, row : Row) -> Db {
 ///|
 /// `replace_row` of every (rowid, row) in order, in one bulk rebuild of the
 /// table's rows when there are many (`PMap::add_all`).
-pub fn Db::replace_rows(self : Db, id : Int, rows : Array[(Int64, Row)]) -> Db {
+pub fn Db::replace_rows(
+  self : Db,
+  id : Int32,
+  rows : Array[(Int64, Row)],
+) -> Db {
   guard self.data.get(id) is Some(d) else { return self }
   let present = rows.filter(r => d.rows.contains(r.0))
   if present.is_empty() {
@@ -673,7 +677,7 @@ pub fn Db::replace_rows(self : Db, id : Int, rows : Array[(Int64, Row)]) -> Db {
 }
 
 ///|
-pub fn Db::truncate(self : Db, id : Int) -> Db {
+pub fn Db::truncate(self : Db, id : Int32) -> Db {
   guard self.tables.get(id) is Some(t) else { return self }
   {
     ..self,
@@ -688,7 +692,7 @@ pub fn Db::truncate(self : Db, id : Int) -> Db {
 /// The physical rows and indexes of table `id`: a new value after every
 /// write, so `physical_equal` on two results tells whether a write
 /// happened in between (statement caches, `Session::data_stamp`).
-pub fn Db::table_data(self : Db, id : Int) -> TableData? {
+pub fn Db::table_data(self : Db, id : Int32) -> TableData? {
   self.data.get(id)
 }
 
@@ -696,7 +700,7 @@ pub fn Db::table_data(self : Db, id : Int) -> TableData? {
 /// True when `id`'s rows are physically the same in both databases (no
 /// write happened in between). Used to detect modifications under open
 /// cursors.
-pub fn Db::same_table_data(self : Db, other : Db, id : Int) -> Bool {
+pub fn Db::same_table_data(self : Db, other : Db, id : Int32) -> Bool {
   match (self.data.get(id), other.data.get(id)) {
     (Some(a), Some(b)) => physical_equal(a, b)
     (None, None) => true
@@ -724,15 +728,15 @@ fn Db::lob_mark(self : Db, t : Table) -> Table {
 /// decide scalar comparisons and advanced accessor semantics.
 pub fn Db::seek_json_path(
   self : Db,
-  id : Int,
-  index : Int,
+  id : Int32,
+  index : Int32,
   prefix : String,
 ) -> Array[Int64] {
   guard self.data.get(id) is Some(d) else { return [] }
   let rows : Set[Int64] = Set([])
   for (key, rowid) in d.indexes[index].map.range(lo=[String(prefix)]) {
     guard key[0] is String(path) && path.has_prefix(prefix) else { break }
-    rows.add(rowid)
+    rows.insert(rowid)
   }
   let out = rows.to_array()
   out.sort()
@@ -742,8 +746,8 @@ pub fn Db::seek_json_path(
 ///|
 pub fn Db::with_vector_graph(
   self : Db,
-  id : Int,
-  index_id : Int,
+  id : Int32,
+  index_id : Int32,
   graph : VectorGraph,
 ) -> Db {
   guard self.tables.get(id) is Some(t) &&
@@ -757,7 +761,11 @@ pub fn Db::with_vector_graph(
 }
 
 ///|
-pub fn Db::vector_graph(self : Db, id : Int, index_id : Int) -> VectorGraph? {
+pub fn Db::vector_graph(
+  self : Db,
+  id : Int32,
+  index_id : Int32,
+) -> VectorGraph? {
   guard self.tables.get(id) is Some(t) &&
     self.data.get(id) is Some(d) &&
     t.indexes.search_by(ix => ix.index_id == index_id) is Some(k) else {

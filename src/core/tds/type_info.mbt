@@ -6,6 +6,7 @@ pub let default_collation : Bytes = b"\x09\x04\xD0\x00\x34"
 /// Wire-level TYPE_INFO (MS-TDS 2.2.5.6). Lengths are in *bytes* as on the
 /// wire (nvarchar(10) is `NVarChar(20, ...)`); `MAX_LEN` marks (n)varchar(max)
 /// and varbinary(max), which use PLP values. Collations are the raw 5 bytes.
+#derive(Debug, Eq)
 pub(all) enum TypeInfo {
   Int1 // 0x30 tinyint NOT NULL
   Bit // 0x32
@@ -18,31 +19,31 @@ pub(all) enum TypeInfo {
   Money4 // 0x7A
   DateTime // 0x3D
   DateTime4 // 0x3A
-  IntN(Int) // 0x26 len 1/2/4/8
+  IntN(Int32) // 0x26 len 1/2/4/8
   BitN // 0x68
-  FloatN(Int) // 0x6D len 4/8
-  MoneyN(Int) // 0x6E len 4/8
-  DateTimeN(Int) // 0x6F len 4/8
+  FloatN(Int32) // 0x6D len 4/8
+  MoneyN(Int32) // 0x6E len 4/8
+  DateTimeN(Int32) // 0x6F len 4/8
   Guid // 0x24 len 16
-  DecimalN(Int, Int) // 0x6A precision, scale (advertised max length 17)
-  NumericN(Int, Int) // 0x6C
+  DecimalN(Int32, Int32) // 0x6A precision, scale (advertised max length 17)
+  NumericN(Int32, Int32) // 0x6C
   Date // 0x28
-  Time(Int) // 0x29 scale
-  DateTime2(Int) // 0x2A scale
-  DateTimeOffset(Int) // 0x2B scale
-  BigVarChar(Int, Bytes) // 0xA7
-  BigChar(Int, Bytes) // 0xAF
-  NVarChar(Int, Bytes) // 0xE7
-  NChar(Int, Bytes) // 0xEF
-  BigVarBinary(Int) // 0xA5
-  BigBinary(Int) // 0xAD
+  Time(Int32) // 0x29 scale
+  DateTime2(Int32) // 0x2A scale
+  DateTimeOffset(Int32) // 0x2B scale
+  BigVarChar(Int32, Bytes) // 0xA7
+  BigChar(Int32, Bytes) // 0xAF
+  NVarChar(Int32, Bytes) // 0xE7
+  NChar(Int32, Bytes) // 0xEF
+  BigVarBinary(Int32) // 0xA5
+  BigBinary(Int32) // 0xAD
   /// 0x62 SSVARIANTTYPE, 4-byte max length (SQL Server sends 8009)
-  Variant(Int)
+  Variant(Int32)
   /// 0xF1 XML (untyped: no schema collection), PLP UTF-16LE values
   Xml
   /// 0x63 NTEXT, 4-byte max length and collation; in COLMETADATA followed
   /// by a table name (SQL Server sends one part, "x", for FOR XML results)
-  NText(Int, Bytes)
+  NText(Int32, Bytes)
   /// 0x23 TEXT: 4-byte max length 2147483647, collation; values carry a
   /// text pointer and timestamp (value.mbt). The deprecated LOB types.
   TextLob(Bytes)
@@ -51,11 +52,11 @@ pub(all) enum TypeInfo {
   /// 0x22 IMAGE: max length 2147483647
   ImageLob
   Null // 0x1F (RPC parameters only)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Length value meaning (max) for ushort-length types.
-pub const MAX_LEN : Int = 0xFFFF
+pub const MAX_LEN : Int32 = 0xFFFF
 
 ///|
 pub fn TypeInfo::is_lob(self : TypeInfo) -> Bool {
@@ -72,7 +73,7 @@ pub fn TypeInfo::is_plp(self : TypeInfo) -> Bool {
 }
 
 ///|
-pub fn TypeInfo::type_byte(self : TypeInfo) -> Int {
+pub fn TypeInfo::type_byte(self : TypeInfo) -> Int32 {
   match self {
     Int1 => 0x30
     Bit => 0x32

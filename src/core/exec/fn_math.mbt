@@ -67,7 +67,7 @@ fn from_double(
 }
 
 ///|
-fn ten_pow(n : Int) -> @bigint.BigInt {
+fn ten_pow(n : Int32) -> @bigint.BigInt {
   @types.pow10(n)
 }
 

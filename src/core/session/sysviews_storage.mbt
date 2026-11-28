@@ -10,17 +10,17 @@ let storage_id_base : Int64 = 72057594037927936L
 
 ///|
 /// hobt_id (= partition_id) of a heap or index: stable per (object, index).
-fn hobt_id(object_id : Int, index_id : Int) -> Int64 {
+fn hobt_id(object_id : Int32, index_id : Int32) -> Int64 {
   storage_id_base + (object_id.to_int64() << 16) + index_id.to_int64()
 }
 
 ///|
 /// Bytes of a data page available to rows and their slots.
-let page_bytes : Int = 8096
+let page_bytes : Int32 = 8096
 
 ///|
 /// Largest in-row record.
-let max_row_bytes : Int = 8060
+let max_row_bytes : Int32 = 8060
 
 ///|
 priv enum StorageKind {
@@ -45,7 +45,7 @@ fn storage_kind(t : @types.SqlType) -> StorageKind {
 
 ///|
 /// Stored bytes of a non-NULL value of a variable-length column.
-fn value_bytes(v : @types.Value, t : @types.SqlType) -> Int {
+fn value_bytes(v : @types.Value, t : @types.SqlType) -> Int32 {
   match v {
     Null => 0
     String(x) => if t.is_unicode() { x.length() * 2 } else { x.length() }
@@ -59,25 +59,25 @@ fn value_bytes(v : @types.Value, t : @types.SqlType) -> Int {
 /// One stored record layout: the columns (ordinals into the table) plus
 /// a fixed extra (row locator) of `extra` bytes.
 priv struct RecordShape {
-  cols : Array[Int]
-  extra : Int
+  cols : Array[Int32]
+  extra : Int32
   /// leaf header: 4 for heap/clustered records, 1 for index records
-  header : Int
+  header : Int32
 }
 
 ///|
 /// Page estimate of one heap or index: (rows, in-row data pages, upper
 /// index levels, row-overflow pages, LOB pages).
 priv struct Footprint {
-  rows : Int
-  data : Int
-  upper : Int
-  overflow : Int
-  lob : Int
+  rows : Int32
+  data : Int32
+  upper : Int32
+  overflow : Int32
+  lob : Int32
 }
 
 ///|
-fn ceil_div(a : Int, b : Int) -> Int {
+fn ceil_div(a : Int32, b : Int32) -> Int32 {
   (a + b - 1) / b
 }
 
@@ -96,9 +96,9 @@ fn record_footprint(
 /// What `record_footprint` derives from the table and shape alone.
 priv struct RecordLayout {
   kinds : Array[StorageKind]
-  fixed : Int
-  nvar : Int
-  bitmap : Int
+  fixed : Int32
+  nvar : Int32
+  bitmap : Int32
 }
 
 ///|
@@ -167,7 +167,7 @@ fn footprint_with(
     if total > max_row_bytes {
       // the largest variable values move to row-overflow pages until the
       // record fits
-      let vars : Array[Int] = []
+      let vars : Array[Int32] = []
       for i, c in shape.cols {
         let ty = t.columns[c].ty
         let v = if c < row.length() { row[c] } else { Null }
@@ -218,7 +218,7 @@ fn footprint_with(
 ///|
 /// Largest possible in-row record: decides whether a ROW_OVERFLOW_DATA
 /// allocation unit exists (captured: two varchar(8000) columns).
-fn max_record_bytes(t : @store.Table, shape : RecordShape) -> Int {
+fn max_record_bytes(t : @store.Table, shape : RecordShape) -> Int32 {
   let mut size = shape.header +
     shape.extra +
     2 +
@@ -244,7 +244,7 @@ fn max_record_bytes(t : @store.Table, shape : RecordShape) -> Int {
 
 ///|
 /// Stored columns of a table: non-persisted computed columns take no space.
-fn stored_columns(t : @store.Table) -> Array[Int] {
+fn stored_columns(t : @store.Table) -> Array[Int32] {
   let out = []
   for k, c in t.columns {
     if c.computed is None || c.persisted {
@@ -260,7 +260,7 @@ fn stored_columns(t : @store.Table) -> Array[Int] {
 fn table_storage(
   db : @store.Db,
   t : @store.Table,
-) -> Array[(Int, Footprint, Bool, Bool)] {
+) -> Array[(Int32, Footprint, Bool, Bool)] {
   let data = db.rows(t.id)
   let out = []
   let stored = stored_columns(t)
@@ -323,7 +323,7 @@ fn table_storage(
 ///|
 /// total_pages / used_pages / data_pages of one allocation unit holding
 /// `pages` pages (plus its IAM page), allocated in whole extents.
-fn unit_pages(pages : Int, data : Int) -> VRow {
+fn unit_pages(pages : Int32, data : Int32) -> VRow {
   let used = if pages == 0 { 0 } else { pages + 1 }
   let total = if pages == 0 { 0 } else { ceil_div(pages, 8) * 8 + 1 }
   vrow([
@@ -400,7 +400,7 @@ fn allocation_unit_rows(db : @store.Db, out : Array[VRow]) -> Unit {
     for e in table_storage(db, t) {
       let (index_id, fp, lob, ov) = e
       let hobt = hobt_id(t.id, index_id)
-      let unit = (ty : Int, desc : String, pages : Int, data : Int) => {
+      let unit = (ty : Int32, desc : String, pages : Int32, data : Int32) => {
         let r = unit_pages(pages, data)
         r["allocation_unit_id"] = BigInt(hobt + (ty.to_int64() << 52))
         r["type"] = TinyInt(ty)

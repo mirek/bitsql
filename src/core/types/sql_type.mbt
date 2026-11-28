@@ -6,6 +6,7 @@
 /// (characters for nchar/nvarchar, bytes for the rest); `None` means `max`.
 /// `Decimal` and `Numeric` behave identically but are reported differently
 /// on the wire (DECIMALN vs NUMERICN), so both are kept.
+#derive(Debug, Eq)
 pub(all) enum SqlType {
   Bit
   TinyInt
@@ -13,9 +14,9 @@ pub(all) enum SqlType {
   Int
   BigInt
   /// decimal(precision 1..38, scale 0..precision)
-  Decimal(Int, Int)
+  Decimal(Int32, Int32)
   /// numeric(precision, scale)
-  Numeric(Int, Int)
+  Numeric(Int32, Int32)
   Money
   SmallMoney
   /// float(53) / double precision
@@ -23,24 +24,24 @@ pub(all) enum SqlType {
   /// real / float(24)
   Real
   /// char(n), n bytes (1..8000), code page from the collation
-  Char(Int, Collation)
+  Char(Int32, Collation)
   /// varchar(n | max)
-  VarChar(Int?, Collation)
+  VarChar(Int32?, Collation)
   /// nchar(n), n UTF-16 code units (1..4000)
-  NChar(Int, Collation)
+  NChar(Int32, Collation)
   /// nvarchar(n | max)
-  NVarChar(Int?, Collation)
+  NVarChar(Int32?, Collation)
   /// binary(n)
-  Binary(Int)
+  Binary(Int32)
   /// varbinary(n | max)
-  VarBinary(Int?)
+  VarBinary(Int32?)
   Date
   /// time(scale 0..7)
-  Time(Int)
+  Time(Int32)
   /// datetime2(scale 0..7)
-  DateTime2(Int)
+  DateTime2(Int32)
   /// datetimeoffset(scale 0..7)
-  DateTimeOffset(Int)
+  DateTimeOffset(Int32)
   /// legacy datetime (1/300 s)
   DateTime
   /// legacy smalldatetime (1 minute)
@@ -56,16 +57,17 @@ pub(all) enum SqlType {
   /// canonical text, json_type.mbt)
   Json
   /// Native SQL Server 2025 float32 vector, with fixed dimensions.
-  Vector(Int, VectorBase)
+  Vector(Int32, VectorBase)
   /// deprecated LOB types (lob.mbt): text and ntext keep `Value::String`,
   /// image `Value::Binary`
   Text(Collation)
   NText(Collation)
   Image
-} derive(Debug, Eq)
+}
 
 ///|
 /// Coarse type family, used by conversion and comparison dispatch.
+#derive(Debug, Eq)
 pub(all) enum TypeFamily {
   FBit
   FInteger
@@ -82,7 +84,7 @@ pub(all) enum TypeFamily {
   FXml
   FJson
   FVector
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SqlType::family(self : SqlType) -> TypeFamily {
@@ -180,7 +182,7 @@ pub fn SqlType::base_name(self : SqlType) -> String {
 ///|
 /// The full declaration, e.g. `decimal(10,2)`, `nvarchar(max)`, `time(7)`.
 pub fn SqlType::to_sql(self : SqlType) -> String {
-  fn len(n : Int?) -> String {
+  fn len(n : Int32?) -> String {
     match n {
       Some(n) => n.to_string()
       None => "max"
@@ -223,7 +225,7 @@ pub fn SqlType::collation(self : SqlType) -> Collation? {
 ///|
 /// Precision and scale of exact numerics, as SQL Server reports them
 /// (and as used when an integer/money operand meets a decimal).
-pub fn SqlType::precision_scale(self : SqlType) -> (Int, Int)? {
+pub fn SqlType::precision_scale(self : SqlType) -> (Int32, Int32)? {
   match self {
     Bit => Some((1, 0))
     TinyInt => Some((3, 0))
@@ -270,10 +272,11 @@ pub fn SqlType::with_collation(self : SqlType, c : Collation) -> SqlType {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum VectorBase {
   Float32
   Float16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn VectorBase::name(self : VectorBase) -> String {
@@ -284,7 +287,7 @@ pub fn VectorBase::name(self : VectorBase) -> String {
 }
 
 ///|
-pub fn VectorBase::bytes(self : VectorBase) -> Int {
+pub fn VectorBase::bytes(self : VectorBase) -> Int32 {
   match self {
     Float32 => 4
     Float16 => 2

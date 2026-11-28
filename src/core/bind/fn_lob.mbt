@@ -11,7 +11,7 @@
 
 ///|
 /// Function name as 8116 prints it, and the error state.
-fn lob_rejecting(name : String) -> (String, Int)? {
+fn lob_rejecting(name : String) -> (String, Int32)? {
   match name {
     "LEN"
     | "LEFT"
@@ -119,7 +119,7 @@ fn lob_guard(
     if !t.is_lob() {
       continue
     }
-    let invalid = (label : String, state : Int) => {
+    let invalid = (label : String, state : Int32) => {
       err(
         8116,
         "Argument data type \{t.base_name()} is invalid for argument \{i + 1} of \{label} function.",

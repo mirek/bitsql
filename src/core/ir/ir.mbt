@@ -2,6 +2,7 @@
 /// How a result column was produced; decides the COLMETADATA flags word.
 /// Captured (traps/metadata-not-from-values): base table columns 0x08|null,
 /// computed expressions 0x20|null, UNION outputs 0, aggregates 0x01 only.
+#derive(Debug, Eq)
 pub(all) enum Origin {
   BaseColumn(identity~ : Bool)
   /// An identity column of the table under SET IDENTITY_INSERT ON: 0x10
@@ -23,27 +24,29 @@ pub(all) enum Origin {
   /// The context column of an xml `nodes()` table: usable only as a method
   /// target or in IS [NOT] NULL (493 otherwise).
   XmlNodes
-} derive(Debug, Eq)
+}
 
 ///|
 /// A bound expression: every node knows its SQL type and nullability. The
 /// executor never infers types from values.
+#derive(Debug)
 pub(all) struct Expr {
   kind : ExprKind
   ty : @types.SqlType
   nullable : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) enum ExprKind {
   Lit(@types.Value)
   /// Variable slot in the current frame.
-  Var(Int)
+  Var(Int32)
   /// Column of the current row (after FROM).
-  Col(Int)
+  Col(Int32)
   /// Column of an enclosing query's row: (levels out, index).
-  OuterCol(Int, Int)
-  Cast(Expr, try_~ : Bool, style~ : Int?)
+  OuterCol(Int32, Int32)
+  Cast(Expr, try_~ : Bool, style~ : Int32?)
   /// `expr COLLATE name`: the collation is in this node's type; the marker
   /// gives the expression explicit collation coercibility.
   Collate(Expr)
@@ -62,7 +65,7 @@ pub(all) enum ExprKind {
     Expr,
     escape~ : Expr?,
     negated~ : Bool,
-    collation~ : @types.Collation?
+    collation~ : @types.Collation?,
   )
   InList(Expr, Array[Expr], negated~ : Bool, collation~ : @types.Collation?)
   Case(Array[(Expr, Expr)], Expr?)
@@ -77,10 +80,11 @@ pub(all) enum ExprKind {
   /// Scalar user-defined function call: object id and arguments already
   /// converted to the parameter types. Evaluated by the session through
   /// `@exec.Ctx::user_fn` (the body is procedural; session/udf.mbt).
-  UserFn(Int, Array[Expr])
-} derive(Debug)
+  UserFn(Int32, Array[Expr])
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CmpOp {
   Eq
   Ne
@@ -88,17 +92,19 @@ pub(all) enum CmpOp {
   Le
   Gt
   Ge
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum BitOp {
   And
   Or
   Xor
-} derive(Debug, Eq)
+}
 
 ///|
 /// Session globals (@@ROWCOUNT etc.) and niladic session functions.
+#derive(Debug, Eq)
 pub(all) enum Global {
   RowCount
   Error
@@ -119,11 +125,12 @@ pub(all) enum Global {
   ProcId
   CursorRows
   LockTimeout
-} derive(Debug, Eq)
+}
 
 ///|
 /// Resolved built-in functions. Each has a binder rule for its result type
 /// (bind/functions.mbt) and an implementation (exec/functions.mbt).
+#derive(Debug, Eq)
 pub(all) enum Fn {
   Len
   DataLength
@@ -182,19 +189,20 @@ pub(all) enum Fn {
   /// upper-case name (bind/functions_more.mbt, exec/functions_more.mbt).
   /// Lets function families grow without touching this enum.
   Named(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Logical query plan. Rows are `Array[@types.Value]`.
+#derive(Debug)
 pub(all) enum Plan {
   /// One empty row (SELECT without FROM).
   OneRow
   /// All rows of a table. `scope` 0 = database, 1 = session (temp tables,
   /// table variables). With `rowid`, each row gets a trailing BigInt row id
   /// (UPDATE/DELETE targets).
-  Scan(scope~ : Int, id~ : Int, rowid~ : Bool)
+  Scan(scope~ : Int32, id~ : Int32, rowid~ : Bool)
   /// Nested-loop join; the output row is left ++ right.
-  Join(JoinKind, Plan, Plan, Expr?, left_width~ : Int, right_width~ : Int)
+  Join(JoinKind, Plan, Plan, Expr?, left_width~ : Int32, right_width~ : Int32)
   Values(Array[Array[Expr]])
   Project(Plan, Array[Expr])
   Filter(Plan, Expr)
@@ -209,12 +217,12 @@ pub(all) enum Plan {
   /// active in each grouping set (ROLLUP/CUBE/GROUPING SETS); empty means a
   /// single set of all keys. Without keys and sets: one row, even for empty
   /// input (scalar aggregate).
-  Aggregate(Plan, Array[Expr], Array[AggCall], sets~ : Array[Array[Int]])
+  Aggregate(Plan, Array[Expr], Array[AggCall], sets~ : Array[Array[Int32]])
   /// Window functions: output rows are the input row ++ one value per call.
   Window(Plan, Array[WindowCall])
   /// CROSS/OUTER APPLY: `right` runs once per left row with that row pushed
   /// as the innermost outer row.
-  Apply(Plan, Plan, outer~ : Bool, right_width~ : Int)
+  Apply(Plan, Plan, outer~ : Bool, right_width~ : Int32)
   /// UNION (distinct), EXCEPT, INTERSECT (distinct semantics).
   SetOp(SetOpKind, Plan, Plan, Array[@types.Collation?])
   /// TOP n [PERCENT] [WITH TIES]; `ties` are the ORDER BY keys evaluated on
@@ -223,9 +231,9 @@ pub(all) enum Plan {
   /// Recursive CTE: anchor rows, then `recursive` repeatedly with work table
   /// `id` bound to the previous level's rows. `max` recursion levels
   /// (0 = unlimited) before error 530.
-  Recursive(id~ : Int, Plan, Plan, max~ : Int)
+  Recursive(id~ : Int32, Plan, Plan, max~ : Int32)
   /// Rows of a recursive CTE's current work table.
-  WorkTable(Int)
+  WorkTable(Int32)
   /// Table-valued function rows (OPENJSON, STRING_SPLIT).
   TableFunc(TableFn, Array[Expr])
   /// Inline table-valued function: the arguments are evaluated in the
@@ -235,7 +243,7 @@ pub(all) enum Plan {
   /// Multi-statement table-valued function: object id and arguments; the
   /// session runs the body and returns the table variable's rows
   /// (`@exec.Ctx::user_table`).
-  UserTable(Int, Array[Expr])
+  UserTable(Int32, Array[Expr])
   /// FOR JSON PATH/AUTO: formats the input rows (described by `columns`)
   /// as one JSON text, returned in rows of 2033 characters.
   ForJson(
@@ -244,7 +252,7 @@ pub(all) enum Plan {
     root~ : String?,
     include_nulls~ : Bool,
     without_array_wrapper~ : Bool,
-    shape~ : JsonShape
+    shape~ : JsonShape,
   )
   /// Runs the input without raising warning 8153 for NULLs its aggregates
   /// eliminate (PIVOT's aggregates; captured: analytic/pivot).
@@ -253,9 +261,9 @@ pub(all) enum Plan {
   /// is not NULL, one row `keep` values ++ [value, names[i]].
   Unpivot(
     Plan,
-    keep~ : Array[Int],
-    columns~ : Array[Int],
-    names~ : Array[String]
+    keep~ : Array[Int32],
+    columns~ : Array[Int32],
+    names~ : Array[String],
   )
   /// FOR XML RAW/AUTO/PATH: formats the input rows (described by
   /// `columns`) as XML. `chunked`: the top-level text form, rows of 2033
@@ -265,31 +273,34 @@ pub(all) enum Plan {
   /// The first column of every input row concatenated into one row (no
   /// rows for no input): FOR JSON in a subquery.
   Concat(Plan)
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum XmlMode {
   XmlRaw
   XmlAuto
   XmlPath
-} derive(Debug, Eq)
+}
 
 ///|
 /// How FOR JSON lays out its columns (resolved by the binder): `raw` marks
 /// columns whose text is JSON (embedded as is); `levels` is FOR JSON AUTO's
 /// nesting level per column (empty for PATH, which nests by dotted names)
 /// and `names` the name of each level (used for the arrays below the first).
+#derive(Debug)
 pub(all) struct JsonShape {
   raw : Array[Bool]
-  levels : Array[Int]
+  levels : Array[Int32]
   /// AUTO: whether the column is a source column (expressions do not take
   /// part in grouping a level's rows)
   keys : Array[Bool]
   names : Array[String]
-} derive(Debug)
+}
 
 ///|
 /// FOR XML options, resolved by the binder.
+#derive(Debug)
 pub(all) struct ForXmlSpec {
   mode : XmlMode
   /// row element name; "" omits it (PATH('') / RAW(''))
@@ -305,17 +316,19 @@ pub(all) struct ForXmlSpec {
   /// AUTO: element name of each table level, and the level of each input
   /// column
   auto_names : Array[String]
-  auto_levels : Array[Int]
-} derive(Debug)
+  auto_levels : Array[Int32]
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SetOpKind {
   Union
   Except
   Intersect
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AggFn {
   Count
   CountBig
@@ -329,9 +342,9 @@ pub(all) enum AggFn {
   Var
   VarP
   /// GROUPING(key): 1 when the key is aggregated away in this grouping set.
-  Grouping(Int)
+  Grouping(Int32)
   /// GROUPING_ID(keys...)
-  GroupingId(Array[Int])
+  GroupingId(Array[Int32])
   /// CHECKSUM_AGG: XOR of the int values.
   ChecksumAgg
   /// APPROX_COUNT_DISTINCT (bigint; exact for small cardinalities).
@@ -342,12 +355,13 @@ pub(all) enum AggFn {
   JsonArrayAgg(absent~ : Bool, raw~ : Bool, json~ : Bool)
   /// JSON_OBJECTAGG: the key is the call's `separator`, the value its `arg`.
   JsonObjectAgg(absent~ : Bool, raw~ : Bool, json~ : Bool)
-} derive(Debug, Eq)
+}
 
 ///|
 /// An aggregate call: `arg` is None for COUNT(*); `separator` is
 /// STRING_AGG's (JSON_OBJECTAGG's key); `order` its WITHIN GROUP keys. `ty`
 /// is the result type.
+#derive(Debug)
 pub(all) struct AggCall {
   func : AggFn
   arg : Expr?
@@ -355,9 +369,10 @@ pub(all) struct AggCall {
   distinct : Bool
   order : Array[SortKey]
   ty : @types.SqlType
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum WinFn {
   RowNumber
   Rank
@@ -377,25 +392,28 @@ pub(all) enum WinFn {
   /// NEXT VALUE FOR seq OVER (ORDER BY ...): args = [the bound NEXT VALUE
   /// FOR call], evaluated once per row in the window's order
   NextValue
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 pub(all) enum FrameBound {
   UnboundedPreceding
   Preceding(Expr)
   CurrentRow
   Following(Expr)
   UnboundedFollowing
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct WindowFrame {
   rows : Bool
   start : FrameBound
   end : FrameBound
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct WindowCall {
   func : WinFn
   args : Array[Expr]
@@ -406,12 +424,13 @@ pub(all) struct WindowCall {
   ty : @types.SqlType
   /// IGNORE NULLS (LAG, LEAD, FIRST_VALUE, LAST_VALUE)
   ignore_nulls : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) enum TableFn {
   /// Indexed vector search; args: query, TOP_N, frontier width, expansion.
-  VectorSearch(scope~ : Int, id~ : Int, index_id~ : Int)
+  VectorSearch(scope~ : Int32, id~ : Int32, index_id~ : Int32)
   /// OPENJSON default schema (key, value, type); args: json [, path].
   OpenJsonDefault
   /// OPENJSON WITH schema; args: json [, path].
@@ -428,39 +447,43 @@ pub(all) enum TableFn {
   /// xml `nodes()`; args: the xml value, the XQuery text, sql:variable /
   /// sql:column values. One xml context reference per result node.
   XmlNodes
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct OpenJsonColumn {
   path : String
   as_json : Bool
   ty : @types.SqlType
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JoinKind {
   Inner
   Left
   Right
   Full
   Cross
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct SortKey {
   expr : Expr
   desc : Bool
   collation : @types.Collation?
-} derive(Debug)
+}
 
 ///|
 /// A result column description: name plus type, nullability and origin.
+#derive(Debug)
 pub(all) struct ResultColumn {
   name : String
   ty : @types.SqlType
   nullable : Bool
   origin : Origin
-} derive(Debug)
+}
 
 ///|
 pub fn Expr::lit(v : @types.Value, ty : @types.SqlType) -> Expr {

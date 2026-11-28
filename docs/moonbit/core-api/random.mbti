@@ -7,26 +7,45 @@ import {
 }
 
 // Values
+pub fn bigint(bits~ : Int32) -> @bigint.BigInt
+
+pub fn boolean() -> Bool
+
 #deprecated
 pub fn chacha8(seed? : Bytes) -> &Source
 
+pub fn double(min? : Double, max? : Double) -> Double
+
+pub fn float(min? : Float, max? : Float) -> Float
+
+pub fn int32(limit? : Int32) -> Int32
+
+pub fn int64(limit? : Int64) -> Int64
+
 #deprecated
 pub fn new(seed? : Bytes) -> Rand
+
+pub fn shuffle(length~ : Int32, (Int32, Int32) -> Unit) -> Unit
+
+pub fn uint32(limit? : UInt32) -> UInt32
+
+pub fn uint64(limit? : UInt64) -> UInt64
 
 // Errors
 
 // Types and methods
 type Rand
-pub fn Rand::bigint(Self, Int) -> @bigint.BigInt
+#alias(new, deprecated)
+pub fn Rand::Rand(generator? : &Source) -> Self
+pub fn Rand::bigint(Self, Int32) -> @bigint.BigInt
 pub fn Rand::boolean(Self) -> Bool
 pub fn Rand::chacha8(seed? : Bytes) -> Self
 pub fn Rand::double(Self, min? : Double, max? : Double) -> Double
 pub fn Rand::float(Self, min? : Float, max? : Float) -> Float
-pub fn Rand::int(Self, limit? : Int) -> Int
+pub fn Rand::int(Self, limit? : Int32) -> Int32
 pub fn Rand::int64(Self, limit? : Int64) -> Int64
-pub fn Rand::new(generator? : &Source) -> Self
-pub fn Rand::shuffle(Self, Int, (Int, Int) -> Unit) -> Unit
-pub fn Rand::uint(Self, limit? : UInt) -> UInt
+pub fn Rand::shuffle(Self, Int32, (Int32, Int32) -> Unit) -> Unit
+pub fn Rand::uint(Self, limit? : UInt32) -> UInt32
 pub fn Rand::uint64(Self, limit? : UInt64) -> UInt64
 pub impl @debug.Debug for Rand
 

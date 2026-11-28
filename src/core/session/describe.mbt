@@ -74,12 +74,12 @@ fn describe_columns() -> Array[@bind.ColumnRef] {
 fn describe_error_rows(e : @types.SqlError) -> Array[Array[@types.Value]] {
   let width = describe_columns().length()
   let row = (
-    ordinal : Int,
-    n : Int,
-    sev : Int,
-    st : Int,
+    ordinal : Int32,
+    n : Int32,
+    sev : Int32,
+    st : Int32,
     msg : String,
-    ty : Int,
+    ty : Int32,
   ) => {
     let r = Array::make(width, @types.Value::Null)
     r[1] = Int(ordinal)
@@ -204,7 +204,7 @@ fn Session::describe_batch(
 fn describe_facts(
   q : @ast.Query,
   bq : @bind.BoundQuery,
-  j : Int,
+  j : Int32,
 ) -> Array[@types.Value] {
   let c = bq.columns[j]
   // captured (json4): json is described as varchar(max)
@@ -343,7 +343,7 @@ fn Session::system_tvf(
 /// TDS facts of a result column type: COLMETADATA type id, length, and the
 /// collation as an int (LCID and flags) and sort id (captured:
 /// sp_describe_first_result_set tds_* columns; nullable wire types).
-fn tds_facts(t : @types.SqlType) -> (Int, Int, @types.Value, @types.Value) {
+fn tds_facts(t : @types.SqlType) -> (Int32, Int32, @types.Value, @types.Value) {
   let coll = (b : Bytes) => {
     let id = b[0].to_int() |
       (b[1].to_int() << 8) |
@@ -397,7 +397,7 @@ fn tds_facts(t : @types.SqlType) -> (Int, Int, @types.Value, @types.Value) {
 fn Session::sp_describe_first_result_set(
   self : Session,
   a : Map[String, @types.Value],
-) -> Int raise {
+) -> Int32 raise {
   let text = match a.get("@tsql") {
     Some(String(s)) => s
     _ =>

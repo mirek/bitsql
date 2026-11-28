@@ -112,7 +112,7 @@ pub fn type_info(t : @types.SqlType, nullable : Bool) -> @tds.TypeInfo {
 }
 
 ///|
-pub fn column_flags(c : @ir.ResultColumn) -> Int {
+pub fn column_flags(c : @ir.ResultColumn) -> Int32 {
   let base = match c.origin {
     // identity columns are not updateable: 0x10 without 0x08 (captured:
     // dml/merge-delete-insert-defaults)
@@ -303,7 +303,7 @@ fn check_variant_params(params : Array[@tds.RpcParam]) -> Unit raise {
         | BigChar(_, c)
         | NVarChar(_, c)
         | NChar(_, c),
-        _
+        _,
       ) if c != @tds.default_collation =>
         raise @types.not_supported(
           "a sql_variant parameter with a non-default collation",

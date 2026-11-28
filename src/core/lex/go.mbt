@@ -19,9 +19,7 @@ pub fn split_go_batches(script : String) -> Array[String] {
       at_line_start = false
       match go_line(script, i) {
         Some((count, line_end)) => {
-          let text = script
-            .view(start_offset=batch_start, end_offset=i)
-            .to_owned()
+          let text = script.clamped_view(start=batch_start, end=i).to_owned()
           if text.trim().length() > 0 {
             for _ in 0..<count {
               batches.push(text)
@@ -80,7 +78,7 @@ pub fn split_go_batches(script : String) -> Array[String] {
     i += 1
   }
   if batch_start < n {
-    let text = script.view(start_offset=batch_start).to_owned()
+    let text = script.clamped_view(start=batch_start).to_owned()
     if text.trim().length() > 0 {
       batches.push(text)
     }
@@ -91,7 +89,7 @@ pub fn split_go_batches(script : String) -> Array[String] {
 ///|
 /// If the line starting at `start` is a GO separator, returns (repeat count,
 /// offset of the line's terminating `\n` or end of script).
-fn go_line(s : String, start : Int) -> (Int, Int)? {
+fn go_line(s : String, start : Int32) -> (Int32, Int32)? {
   let n = s.length()
   let mut i = start
   while i < n && (s[i] == ' ' || s[i] == '\t') {

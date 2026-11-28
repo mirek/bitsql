@@ -126,7 +126,7 @@ fn Parser::query_hints(
 /// joined by single spaces (strings re-quoted).
 fn Parser::balanced_text(
   self : Parser,
-  upper_words? : Bool = true,
+  upper_words~ : Bool = true,
 ) -> String raise @ast.SyntaxError {
   let sb = StringBuilder()
   let mut depth = 0
@@ -444,7 +444,7 @@ fn Parser::select_items(
 
 ///|
 /// Length of `ident(.ident)*.*` at the cursor, or 0.
-fn Parser::qualified_star_len(self : Parser) -> Int {
+fn Parser::qualified_star_len(self : Parser) -> Int32 {
   let mut k = 0
   while true {
     let t = self.peek_at(k)
@@ -536,7 +536,7 @@ fn Parser::column_alias(self : Parser) -> @ast.Ident? raise @ast.SyntaxError {
 /// `FROM using using`).
 fn Parser::table_alias(
   self : Parser,
-  merge_target? : Bool = false,
+  merge_target~ : Bool = false,
 ) -> @ast.Ident? raise @ast.SyntaxError {
   if self.eat_kw("AS") {
     return Some(self.ident())

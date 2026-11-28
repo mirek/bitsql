@@ -1,6 +1,6 @@
 ///|
 fn type_of_name(name : String) -> @types.SqlType {
-  let scale = fn(prefix : String) -> Int {
+  let scale = fn(prefix : String) -> Int32 {
     let digit = name[prefix.length() + 1].to_int() - '0'.to_int()
     digit
   }
@@ -25,7 +25,7 @@ fn type_of_name(name : String) -> @types.SqlType {
 fn render_outcome(
   literal : String,
   ty : @types.SqlType,
-  style : Int?,
+  style : Int32?,
 ) -> String {
   try {
     let v = @types.cast(s(literal), vc(), ty)
@@ -56,7 +56,7 @@ test "temporal and guid text matches the capture" {
 }
 
 ///|
-fn repr_style(s : Int?) -> String {
+fn repr_style(s : Int32?) -> String {
   match s {
     Some(n) => n.to_string()
     None => "cast"
@@ -86,7 +86,7 @@ test "calendar round trip" {
 }
 
 ///|
-fn cast_text(literal : String, ty : @types.SqlType, style? : Int) -> String {
+fn cast_text(literal : String, ty : @types.SqlType, style? : Int32) -> String {
   @types.render(@types.cast(s(literal), vc(), ty), ty, style) catch {
     e => "\{e.number()}/\{e.state()} \{e.message()}"
   }
@@ -197,7 +197,7 @@ test "date/time string parsing" {
 
 ///|
 /// CONVERT(ty, literal, style) rendered as CAST text.
-fn conv_text(literal : String, ty : @types.SqlType, style : Int) -> String {
+fn conv_text(literal : String, ty : @types.SqlType, style : Int32) -> String {
   @types.render(@types.cast(s(literal), vc(), ty, style~), ty, None) catch {
     e => "\{e.number()}/\{e.state()} \{e.message()}"
   }
@@ -354,7 +354,7 @@ test "temporal cross conversions" {
 ///|
 test "other CONVERT styles" {
   let v = try! @types.cast(s("2024-05-06 07:08:09.5"), vc(), DateTime)
-  let st = fn(n : Int) -> String {
+  let st = fn(n : Int32) -> String {
     @types.render(v, DateTime, Some(n)) catch {
       e => e.message()
     }

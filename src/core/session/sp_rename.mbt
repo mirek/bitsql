@@ -23,20 +23,20 @@
 ///|
 /// A failed sp_rename check: number, state, class, line, message.
 priv struct RenameError {
-  number : Int
-  state : Int
-  class : Int
-  line : Int
+  number : Int32
+  state : Int32
+  class : Int32
+  line : Int32
   text : String
 }
 
 ///|
 fn rename_error(
-  number : Int,
-  line : Int,
+  number : Int32,
+  line : Int32,
   text : String,
-  state? : Int = 1,
-  class? : Int = 11,
+  state~ : Int32 = 1,
+  class~ : Int32 = 11,
 ) -> RenameError {
   { number, state, class, line, text, }
 }
@@ -127,7 +127,7 @@ fn Session::exec_sp_rename(
   let objname = sysproc_text(vals.get("@objname"))
   let newname = sysproc_text(vals.get("@newname"))
   let objtype = sysproc_text(vals.get("@objtype"))
-  let finish = (status : Int) => {
+  let finish = (status : Int32) => {
     match return_var {
       Some(rv) =>
         match self.frame().vars.get(rv.to_lower()) {
@@ -327,7 +327,7 @@ fn Session::rename_fail(
 fn Session::schema_bound_mentions(
   self : Session,
   words : Array[String],
-  except? : Int = 0,
+  except~ : Int32 = 0,
 ) -> Bool {
   for m in self.db_of(0).modules() {
     if m.schema_bound &&
@@ -348,7 +348,7 @@ fn text_has_word(text : String, word : String) -> Bool {
   if n == 0 {
     return false
   }
-  let ident = (c : Int) => {
+  let ident = (c : Int32) => {
     (c >= 'a'.to_int() && c <= 'z'.to_int()) ||
     (c >= '0'.to_int() && c <= '9'.to_int()) ||
     c == '_'.to_int() ||
@@ -382,7 +382,7 @@ fn Session::rename_apply(
   kind : String?,
 ) -> Result[Unit, (Array[RenameError], Bool)] {
   let typed = objtype.unwrap_or("(null)")
-  let ambiguous = (line : Int) => {
+  let ambiguous = (line : Int32) => {
     Err(
       (
         [
@@ -474,9 +474,9 @@ fn duplicate_name(newname : String, what : String) -> RenameError {
 ///|
 fn Session::rename_column(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
-  ord : Int,
+  ord : Int32,
   objname : String,
   newname : String,
 ) -> Result[Unit, (Array[RenameError], Bool)] {
@@ -560,9 +560,9 @@ fn Session::rename_column(
 ///|
 fn Session::rename_index(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
-  k : Int,
+  k : Int32,
   newname : String,
 ) -> Result[Unit, (Array[RenameError], Bool)] {
   let ix = t.indexes[k]

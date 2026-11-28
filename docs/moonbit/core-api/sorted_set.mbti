@@ -3,6 +3,7 @@ package "moonbitlang/core/sorted_set"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -16,44 +17,55 @@ type SortedSet[V]
 #as_free_fn(of, deprecated)
 #as_free_fn(from_array)
 pub fn[V : Compare] SortedSet::SortedSet(ArrayView[V]) -> Self[V]
-pub fn[V : Compare] SortedSet::add(Self[V], V) -> Unit
+pub fn[V] SortedSet::clear(Self[V]) -> Unit
+pub fn[V : Compare] SortedSet::compare(Self[V], Self[V]) -> Int32
 pub fn[V : Compare] SortedSet::contains(Self[V], V) -> Bool
 #alias(clone, deprecated)
 #alias(deep_clone, deprecated)
 pub fn[V] SortedSet::copy(Self[V]) -> Self[V]
 #alias(diff, deprecated)
 pub fn[V : Compare] SortedSet::difference(Self[V], Self[V]) -> Self[V]
-pub fn[V : Compare] SortedSet::disjoint(Self[V], Self[V]) -> Bool
 pub fn[V] SortedSet::each(Self[V], (V) -> Unit raise?) -> Unit raise?
-pub fn[V] SortedSet::eachi(Self[V], (Int, V) -> Unit raise?) -> Unit raise?
+pub fn[V] SortedSet::eachi(Self[V], (Int32, V) -> Unit raise?) -> Unit raise?
 pub fn[V : Eq] SortedSet::equal(Self[V], Self[V]) -> Bool
 #alias(from_iterator, deprecated)
 #as_free_fn(from_iterator, deprecated)
 #as_free_fn
 pub fn[V : Compare] SortedSet::from_iter(Iter[V]) -> Self[V]
+#alias(add, deprecated)
+pub fn[V : Compare] SortedSet::insert(Self[V], V) -> Unit
 #alias(intersect, deprecated)
 pub fn[V : Compare] SortedSet::intersection(Self[V], Self[V]) -> Self[V]
+#alias(disjoint, deprecated)
+pub fn[V : Compare] SortedSet::is_disjoint(Self[V], Self[V]) -> Bool
 pub fn[V] SortedSet::is_empty(Self[V]) -> Bool
+#alias(subset, deprecated)
+pub fn[V : Compare] SortedSet::is_subset(Self[V], Self[V]) -> Bool
+pub fn[V : Compare] SortedSet::is_superset(Self[V], Self[V]) -> Bool
 #alias(iterator, deprecated)
 pub fn[V] SortedSet::iter(Self[V]) -> Iter[V]
 #alias(size, deprecated)
-pub fn[V] SortedSet::length(Self[V]) -> Int
+pub fn[V] SortedSet::length(Self[V]) -> Int32
 #as_free_fn(deprecated)
 #deprecated
 pub fn[V] SortedSet::new() -> Self[V]
-pub fn[V : Compare] SortedSet::range(Self[V], V, V) -> Iter[V]
+#label_migration(high, allow_positional=true)
+#label_migration(low, allow_positional=true)
+pub fn[V : Compare] SortedSet::range(Self[V], low~ : V, high~ : V) -> Iter[V]
 pub fn[V : Compare] SortedSet::remove(Self[V], V) -> Unit
 #as_free_fn
 pub fn[V] SortedSet::singleton(V) -> Self[V]
-pub fn[V : Compare] SortedSet::subset(Self[V], Self[V]) -> Bool
 pub fn[V : Compare] SortedSet::symmetric_difference(Self[V], Self[V]) -> Self[V]
 pub fn[V] SortedSet::to_array(Self[V]) -> Array[V]
 pub fn[V : Compare] SortedSet::union(Self[V], Self[V]) -> Self[V]
+pub impl[V : Compare] Compare for SortedSet[V]
 pub impl[K] Default for SortedSet[K]
 pub impl[V : Eq] Eq for SortedSet[V]
 #deprecated
 pub impl[V : Show] Show for SortedSet[V]
 pub impl[V : @debug.Debug] @debug.Debug for SortedSet[V]
+pub impl[V : @json.FromJson + Compare] @json.FromJson for SortedSet[V]
+pub impl[V : @json.ToJson] @json.ToJson for SortedSet[V]
 
 // Type aliases
 

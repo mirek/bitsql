@@ -10,7 +10,7 @@
 #   PGO=0 ...                          skip the profile-guided rebuild
 #   RELEASE_HOST=1 ...                 make the binary in the release host container
 #                                      on Linux too (CI: pinned glibc, hostname linux)
-#   MOONC_VERSION=0.10.14+7d59c7ec9 ... toolchain pin when moonc is not installed
+#   MOONC_VERSION=1.0.0-rc1+3c0520448 ... toolchain pin when moonc is not installed
 # GitHub Actions (.github/workflows/publish.yml, on a v<version> tag) runs one
 # native job per architecture with --push --no-manifest, then --manifest.
 # On macOS the binary (moon build, gcc, PGO, client suite) is made in a native
@@ -126,6 +126,7 @@ fi
 
 # The cc/ar commands that produce host.exe (other executables dropped).
 plan=$(moon build --target native --release --target-dir "$target" --dry-run 2>/dev/null |
+  sed -E 's#^moon tool archive .* -- (/usr/bin/ar )#\1#' |
   grep -E '^/usr/bin/(cc|ar) ' | grep -vE -- '-o \S+\.exe ' || true)
 plan+=$'\n'$(moon build --target native --release --target-dir "$target" --dry-run 2>/dev/null |
   grep -E '^/usr/bin/cc -o \S+/host/host\.exe ')
@@ -150,6 +151,7 @@ build_arch() {
   find "$src" -type d -printf '%P\n' | (cd "$dst" && xargs -r mkdir -p)
   printf '%s\n' "$plan" | sed \
     -e "s#\./$src/#./$dst/#g" \
+    -e 's# \.\./host/monitor\.c$# ./src/host/monitor.c#' \
     -e "s#^/usr/bin/cc #$cc -ffp-contract=off #" -e "s#^/usr/bin/ar #$ar #" \
     -e "s#\\\$MOON_HOME#/moon#g" >"$out/$arch/plan.sh"
   xbuild "$moon_runtime" "$out/$arch/plan.sh"
@@ -173,7 +175,8 @@ for arch in "${arches[@]}"; do build_arch "$arch"; done
 pgo_arch() {
   local arch=$1 dst=$out/$arch/build prof=$out/$arch/pgo line bin
   rm -rf "$prof" && mkdir -p "$prof"
-  line=$(grep -E ' -o \./[^ ]*/host/host\.exe ' "$out/$arch/plan.sh")
+  # The RC compiles host.c and links host.exe in separate commands.
+  line=$(grep -E '( \./[^ ]*/host/host\.c$| -o \./[^ ]*/host/host\.exe )' "$out/$arch/plan.sh")
   printf '%s\n' "$line" | sed \
     -e "s# -O2 # -O2 -fprofile-generate -fprofile-update=single -fprofile-dir=/src/$prof #" \
     -e "s#\(-o \./[^ ]*/host/host\.exe\)#\1 ./scripts/pgo/exit_on_term.c#" >"$out/$arch/pgo-gen.sh"

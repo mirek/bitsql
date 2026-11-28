@@ -8,7 +8,7 @@
 priv struct DbOptions {
   query_store : QueryStoreOptions
   collation : @types.Collation
-  compat_level : Int
+  compat_level : Int32
   /// READ_COMMITTED_SNAPSHOT
   rcsi : Bool
   /// ALLOW_SNAPSHOT_ISOLATION
@@ -128,7 +128,7 @@ fn Session::db_collation(self : Session) -> @types.Collation {
 /// Default collation of new columns of a table in `scope`: temp tables
 /// live in tempdb and take its collation, everything else (tables, table
 /// variables, table types) the current database's.
-fn Session::scope_collation(self : Session, scope : Int) -> @types.Collation {
+fn Session::scope_collation(self : Session, scope : Int32) -> @types.Collation {
   if scope == 1 {
     self.server.db_options("tempdb").collation
   } else {
@@ -404,7 +404,7 @@ fn Session::database_option(
 /// DATABASEPROPERTYEX 'ComparisonStyle': IgnoreCase 1, IgnoreAccent 2,
 /// IgnoreKanaType 65536, IgnoreWidth 131072; 0 for binary collations
 /// (captured: settings/alter-database, CI_AS 196609, BIN2 0).
-fn comparison_style(c : @types.Collation) -> Int {
+fn comparison_style(c : @types.Collation) -> Int32 {
   match c.kind {
     Bin | Bin2 => 0
     Linguistic => {
@@ -430,7 +430,7 @@ fn comparison_style(c : @types.Collation) -> Int {
 /// DATABASEPROPERTYEX 'SQLSortOrder': the SQL sort order id of a SQL_
 /// collation, 0 for Windows collations (captured: 52 for
 /// SQL_Latin1_General_CP1_CI_AS, 0 for Latin1_General_100_BIN2).
-fn sql_sort_order(c : @types.Collation) -> Int {
+fn sql_sort_order(c : @types.Collation) -> Int32 {
   collation_bytes(c)[4].to_int()
 }
 

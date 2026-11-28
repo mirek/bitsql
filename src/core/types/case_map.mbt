@@ -4,13 +4,16 @@
 // supplementary-letters, isolated surrogates).
 
 ///|
-let case_map_tables : Ref[(Array[(Int, Int, Int)], Array[(Int, Int, Int)])?] = Ref(
-  None,
-)
+let case_map_tables : Ref[
+  (Array[(Int32, Int32, Int32)], Array[(Int32, Int32, Int32)])?,
+] = Ref(None)
 
 ///|
 /// (version 0, version 100) case rows.
-fn case_map_rows() -> (Array[(Int, Int, Int)], Array[(Int, Int, Int)]) {
+fn case_map_rows() -> (
+  Array[(Int32, Int32, Int32)],
+  Array[(Int32, Int32, Int32)],
+) {
   if case_map_tables.val is Some(tables) {
     return tables
   }
@@ -23,7 +26,7 @@ fn case_map_rows() -> (Array[(Int, Int, Int)], Array[(Int, Int, Int)]) {
 ///|
 /// UPPER (or LOWER) of one UTF-16 code unit under collations of `version`
 /// (0 or 100).
-pub fn case_map_unit(unit : Int, upper : Bool, version : Int) -> Int {
+pub fn case_map_unit(unit : Int32, upper : Bool, version : Int32) -> Int32 {
   let (v0, v100) = case_map_rows()
   let table = if version >= 100 { v100 } else { v0 }
   let mut lo = 0

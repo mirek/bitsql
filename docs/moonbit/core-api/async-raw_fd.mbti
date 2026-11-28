@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitlang/core/async/raw_fd"
+
+import {
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/types",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type RawFd
+#alias(new, deprecated)
+pub async fn RawFd::RawFd(@types.Fd) -> Self
+pub fn RawFd::close(Self) -> Unit
+pub fn RawFd::fd(Self) -> @types.Fd
+pub async fn RawFd::read_into_once(Self, MutArrayView[Byte]) -> Int32
+pub async fn RawFd::write_once(Self, BytesView) -> Int32
+
+type RawFdStream
+pub async fn RawFdStream::RawFdStream(@types.Fd) -> Self
+pub fn RawFdStream::close(Self) -> Unit
+pub async fn RawFdStream::drop_all(Self) -> Int64 raise @io.ReaderError
+pub async fn RawFdStream::drop_exactly(Self, Int32) -> Unit raise @io.ReaderError
+pub fn RawFdStream::fd(Self) -> @types.Fd
+pub async fn RawFdStream::peek(Self) -> BytesView? raise @io.ReaderError
+pub async fn RawFdStream::peek_at_least(Self, Int32) -> BytesView raise @io.ReaderError
+pub async fn RawFdStream::peek_exactly(Self, Int32) -> BytesView raise @io.ReaderError
+pub async fn RawFdStream::peek_until(Self, BytesView, include_delimiter? : Bool) -> BytesView? raise @io.ReaderError
+pub async fn RawFdStream::read(Self) -> Bytes? raise @io.ReaderError
+pub async fn RawFdStream::read_all(Self) -> Bytes raise @io.ReaderError
+pub async fn RawFdStream::read_at_least(Self, Int32) -> Bytes raise @io.ReaderError
+pub async fn RawFdStream::read_exactly(Self, Int32) -> Bytes raise @io.ReaderError
+pub async fn RawFdStream::read_into(Self, MutArrayView[Byte]) -> Int32 raise @io.ReaderError
+pub async fn RawFdStream::read_until(Self, BytesView, include_delimiter? : Bool) -> Bytes? raise @io.ReaderError
+pub async fn RawFdStream::write(Self, BytesView) -> Unit raise @io.WriterError
+pub async fn RawFdStream::write_reader(Self, &@io.BinaryReader) -> Unit
+pub impl @io.BinaryReader for RawFdStream
+pub impl @io.BinaryWriter for RawFdStream
+
+// Type aliases
+
+// Traits

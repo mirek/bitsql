@@ -60,7 +60,7 @@ fn user_type_row(db : @store.Db, ut : @store.UserType) -> VRow {
 /// scalar function's return value, captured with an empty name).
 fn Session::parameter_rows(self : Session, m : @store.Module) -> Array[VRow] {
   let out = []
-  let row = (id : Int, name : String, t : @types.SqlType?, ut : Int?) => {
+  let row = (id : Int32, name : String, t : @types.SqlType?, ut : Int32?) => {
     let (st, uid, len, p, sc) = match t {
       Some(t) => type_ids(t)
       None => (243, 0, -1, 0, 0)

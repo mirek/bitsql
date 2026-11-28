@@ -1,6 +1,6 @@
 {
   "name": "bitsql",
-  "version": "0.1.33",
+  "version": "0.1.34",
   "description": "SQL Server emulator for tests: start it in-process (WebAssembly) and connect with tedious or mssql over TDS",
   "keywords": [
     "sql",
@@ -48,12 +48,12 @@
   },
   "scripts": {
     "build": "cd ../.. && moon build --target wasm-gc --release src/wasm && cp _build/wasm-gc/release/build/wasm/wasm.wasm npm/bitsql/bitsql.wasm && cd npm/bitsql && tsc -p . && chmod +x dist/cli.js",
-    "test": "node --test test/*.test.mjs && tsc --noEmit --strict --target es2022 --module nodenext --types node test/types.ts"
+    "test": "node --test test/*.test.mjs && tsc --ignoreConfig --noEmit --strict --target es2022 --module nodenext --types node test/types.ts"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
-    "mssql": "^12.7.2",
-    "tedious": "^20.3.3",
-    "typescript": "~5.9.3"
+    "@types/node": "^26.6.11",
+    "mssql": "^12.8.3",
+    "tedious": "^20.4.3",
+    "typescript": "~7.0.2"
   }
 }

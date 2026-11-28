@@ -5,22 +5,22 @@
 fn precheck_batch(
   stmts : Array[@ast.Stmt],
   params : Map[String, @bind.VarInfo],
-  in_proc? : Bool = false,
-  preview? : Bool = false,
-  before? : Array[(@types.SqlError, Int)] = [],
-  set_column_name? : (@ast.TableRef, String) -> String = (_, n) => n,
-) -> (@types.SqlError, Int)? {
+  in_proc~ : Bool = false,
+  preview~ : Bool = false,
+  before~ : Array[(@types.SqlError, Int32)] = [],
+  set_column_name~ : (@ast.TableRef, String) -> String = (_, n) => n,
+) -> (@types.SqlError, Int32)? {
   let declared : Set[String] = Set([])
   let temp_creates : Set[String] = Set([])
   // declared types, for RAISERROR substitution parameter checks
   let types : Map[String, @types.SqlType] = Map([])
   for k, v in params {
-    declared.add(k)
+    declared.insert(k)
     types[k] = v.ty
   }
-  let mut failure : (@types.SqlError, Int)? = None
-  let vector_declaration_errors : Array[(@types.SqlError, Int)] = []
-  fn check_name(name : String, line : Int) -> Unit {
+  let mut failure : (@types.SqlError, Int32)? = None
+  let vector_declaration_errors : Array[(@types.SqlError, Int32)] = []
+  fn check_name(name : String, line : Int32) -> Unit {
     if failure is None && !declared.contains(name.to_lower()) {
       failure = Some(
         (
@@ -36,7 +36,7 @@ fn precheck_batch(
     }
   }
 
-  fn expr(e : @ast.Expr, line : Int) -> Unit {
+  fn expr(e : @ast.Expr, line : Int32) -> Unit {
     walk_expr(e, fn(x) {
       match x.kind {
         Var(n) => check_name(n, x.span.line)
@@ -189,7 +189,7 @@ fn precheck_batch(
           if in_proc && failure is None && declared.contains(v.name.to_lower()) {
             failure = Some((redeclared_error(v.name), line))
           }
-          declared.add(v.name.to_lower())
+          declared.insert(v.name.to_lower())
           try
             @bind.resolve_type(
               v.type_,
@@ -208,7 +208,7 @@ fn precheck_batch(
             ty => types[v.name.to_lower()] = ty
           }
         }
-      DeclareTable(name, _) => declared.add(name.to_lower())
+      DeclareTable(name, _) => declared.insert(name.to_lower())
       // conflicting cursor options are compile errors of the batch: 1048
       // at the statement's line, 1049 (old and new syntax) at line 0
       // (captured: captured-runs/cursor #029-#034, stmts/cursor-options)
@@ -239,7 +239,7 @@ fn precheck_batch(
             ),
           )
         }
-        temp_creates.add(base.to_lower())
+        temp_creates.insert(base.to_lower())
       }
       SetVarMethod(n, _, args) => {
         if failure is None && !declared.contains(n.to_lower()) {
@@ -920,7 +920,7 @@ fn merge_clause_error(m : @ast.Merge) -> @types.SqlError? {
 
 ///|
 /// The 10753 state of a window-only function called without OVER.
-fn window_over_state(name : String) -> Int? {
+fn window_over_state(name : String) -> Int32? {
   match name.to_upper() {
     "ROW_NUMBER"
     | "RANK"
@@ -936,7 +936,7 @@ fn window_over_state(name : String) -> Int? {
 ///|
 /// Arity of window-only functions: 4114 "The function 'X' takes exactly n
 /// argument(s)." and 10755 for LAG/LEAD, naming the function as written.
-fn window_arity_error(name : String, n : Int) -> @types.SqlError? {
+fn window_arity_error(name : String, n : Int32) -> @types.SqlError? {
   let exact = match name.to_upper() {
     "ROW_NUMBER" | "RANK" | "DENSE_RANK" | "PERCENT_RANK" | "CUME_DIST" => 0
     "NTILE" => 1
@@ -994,8 +994,8 @@ let known_table_hints : Array[String] = [
 /// target is 1065, which SQL Server always reports at line 15.
 fn target_hint_error(
   target : @ast.TableRef,
-  line : Int,
-) -> (@types.SqlError, Int)? {
+  line : Int32,
+) -> (@types.SqlError, Int32)? {
   let hints = match target.kind {
     Table(_, hints~, ..) | TableVar(_, hints~, ..) => hints
     _ => []

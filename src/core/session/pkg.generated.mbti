@@ -15,7 +15,7 @@ import {
 // Values
 pub fn collation_bytes(@types.Collation) -> Bytes
 
-pub fn column_flags(@ir.ResultColumn) -> Int
+pub fn column_flags(@ir.ResultColumn) -> Int32
 
 pub fn format_raiserror(String, Array[@types.Value], types? : Array[@types.SqlType?]) -> String raise @types.SqlError
 
@@ -54,29 +54,29 @@ pub struct Server {
   procs : Map[String, Proc]
   dbs : Map[String, @store.Db]
   db_names : Map[String, String]
-  db_ids : Map[String, Int]
+  db_ids : Map[String, Int32]
   mut next_rowid : Int64
-  mut next_object_id : Int
+  mut next_object_id : Int32
   idents : Map[String, Int64]
   mut dbts : Int64
   locks : @sched.LockManager[LockKey]
-  active_rv : Map[Int, Int64]
+  active_rv : Map[Int32, Int64]
   mut seq_guid : Int64
-  live : Map[Int, Session]
-  priorities : Map[Int, Int]
-  woken : Array[Int]
-  victims : Array[Int]
+  live : Map[Int32, Session]
+  priorities : Map[Int32, Int32]
+  woken : Array[Int32]
+  victims : Array[Int32]
   // private fields
 }
 pub fn Server::create_database(Self, String) -> Unit
-pub fn Server::database_id(Self, String) -> Int?
+pub fn Server::database_id(Self, String) -> Int32?
 pub fn Server::database_name(Self, String) -> String
-pub fn Server::enable_monitoring(Self, Int64, Int, Int64) -> Unit
+pub fn Server::enable_monitoring(Self, Int64, Int32, Int64) -> Unit
 pub fn Server::has_database(Self, String) -> Bool
 pub fn Server::new() -> Self
 pub fn Server::set_system_facts(Self, Array[(String, Int64)]) -> Unit
-pub fn Server::take_victims(Self) -> Array[Int]
-pub fn Server::take_woken(Self) -> Array[Int]
+pub fn Server::take_victims(Self) -> Array[Int32]
+pub fn Server::take_woken(Self) -> Array[Int32]
 
 pub struct Session {
   server : Server
@@ -84,27 +84,27 @@ pub struct Session {
   mut nocount : Bool
   mut xact_abort : Bool
   mut rpc : Bool
-  mut try_depth : Int
-  mut cur_cmd : Int
+  mut try_depth : Int32
+  mut cur_cmd : Int32
   mut throwing : Bool
-  mut stmt_error : Int
+  mut stmt_error : Int32
   mut temp : @store.Db
   mut tvars : @store.Db
   mut text : String
-  mut identity_insert : Int?
-  mut stmt_line : Int
+  mut identity_insert : Int32?
+  mut stmt_line : Int32
   mut implicit_tx : Bool
   mut isolation : String
-  mut lock_timeout : Int
-  mut waits_seen : Int
-  mut waits_done : Int
-  mut configuration_reads_seen : Int
-  configuration_reads : Array[Result[(Int, Int), @types.SqlError]]
+  mut lock_timeout : Int32
+  mut waits_seen : Int32
+  mut waits_done : Int32
+  mut configuration_reads_seen : Int32
+  configuration_reads : Array[Result[(Int32, Int32), @types.SqlError]]
   embeddings : Array[EmbeddingCall]
-  mut embeddings_seen : Int
-  mut embedding_pending : Int?
+  mut embeddings_seen : Int32
+  mut embedding_pending : Int32?
   mut in_waitfor : Bool
-  mut error_override : Int?
+  mut error_override : Int32?
   deferred : Array[@types.SqlError]
   mut context_info : Bytes?
   mut library : String
@@ -114,24 +114,24 @@ pub struct Session {
   mut host_name : String
   mut app_name : String
   mut applock_waited : Bool
-  mut wait_ms : Int?
-  mut waiting : Int?
-  mut fail_next_wait : Int?
+  mut wait_ms : Int32?
+  mut waiting : Int32?
+  mut fail_next_wait : Int32?
   mut parked : Bool
-  prepared : Map[Int, (String, String)]
-  mut next_handle : Int
+  prepared : Map[Int32, (String, String)]
+  mut next_handle : Int32
   pending : Array[@types.SqlError]
   trailing : Array[@types.SqlError]
   mut schema_ddl : Bool
   mut compile_only : Bool
-  mut ddl_cmd : Int
+  mut ddl_cmd : Int32
   mut uncatchable : Bool
   mut session_flags : Map[String, Bool]
   mut tvp_error : Bool
-  mut abort_cmd : Int?
-  mut error_line : Int?
+  mut abort_cmd : Int32?
+  mut error_line : Int32?
   mut error_module : String?
-  mut try_base : Int
+  mut try_base : Int32
   mut trigger_unwind : Bool
   mut tx_ended_in_trigger : Bool
   mut dateformat_set : Bool
@@ -147,7 +147,7 @@ pub fn Session::complete_http(Self, @types.HttpResult) -> Unit
 pub fn Session::is_parked(Self) -> Bool
 pub fn Session::make_victim(Self) -> Unit
 pub fn Session::needs_sample(Self) -> Bool
-pub fn Session::new(Server, spid~ : Int, database~ : String, seed~ : Int64, server_name? : String, build? : (Int, Int, Int)) -> Self
+pub fn Session::new(Server, spid~ : Int32, database~ : String, seed~ : Int64, server_name? : String, build? : (Int32, Int32, Int32)) -> Self
 pub fn Session::pending_http(Self) -> @types.HttpRequest?
 pub fn Session::resample(Self) -> Bool
 pub fn Session::reset(Self) -> Array[@reply.Item]
@@ -158,9 +158,9 @@ pub fn Session::run_tm(Self, @tds.TmRequest, Int64) -> Array[@reply.Item]
 pub fn Session::sample(Self, Int64, Int64) -> Unit
 pub fn Session::set_login(Self, String, String, String, library? : String, encrypted? : Bool, now? : Int64) -> Unit
 pub fn Session::set_work_limit(Self, Int64) -> Unit
-pub fn Session::stream_error(Self, Int, Int, String, Int64) -> Array[@reply.Item]
+pub fn Session::stream_error(Self, Int32, Int32, String, Int64) -> Array[@reply.Item]
 pub fn Session::time_out(Self) -> Unit
-pub fn Session::wait_timeout(Self) -> Int?
+pub fn Session::wait_timeout(Self) -> Int32?
 pub fn Session::was_cancelled(Self) -> Bool
 
 // Type aliases

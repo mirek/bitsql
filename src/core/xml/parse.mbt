@@ -9,7 +9,7 @@
 ///|
 priv struct Parser {
   s : String
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -18,7 +18,7 @@ fn Parser::eof(self : Parser) -> Bool {
 }
 
 ///|
-fn Parser::peek(self : Parser) -> Int {
+fn Parser::peek(self : Parser) -> Int32 {
   if self.pos < self.s.length() {
     self.s.code_unit_at(self.pos).to_int()
   } else {
@@ -27,7 +27,7 @@ fn Parser::peek(self : Parser) -> Int {
 }
 
 ///|
-fn Parser::peek_at(self : Parser, k : Int) -> Int {
+fn Parser::peek_at(self : Parser, k : Int32) -> Int32 {
   let i = self.pos + k
   if i < self.s.length() {
     self.s.code_unit_at(i).to_int()
@@ -52,8 +52,8 @@ fn Parser::starts(self : Parser, lit : String) -> Bool {
 ///|
 fn Parser::fail(
   self : Parser,
-  number : Int,
-  at : Int,
+  number : Int32,
+  at : Int32,
   text : String,
 ) -> XmlError {
   parse_error(number, self.s, at, text)
@@ -65,14 +65,14 @@ fn Parser::eoi(self : Parser) -> XmlError {
 }
 
 ///|
-fn is_ws(c : Int) -> Bool {
+fn is_ws(c : Int32) -> Bool {
   c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D
 }
 
 ///|
 /// XML name start character (approximation: ASCII letters, '_', ':' and
 /// every non-ASCII character except the few excluded ranges).
-pub fn is_name_start(c : Int) -> Bool {
+pub fn is_name_start(c : Int32) -> Bool {
   (c >= 0x41 && c <= 0x5A) ||
   (c >= 0x61 && c <= 0x7A) ||
   c == 0x5F ||
@@ -81,7 +81,7 @@ pub fn is_name_start(c : Int) -> Bool {
 }
 
 ///|
-pub fn is_name_char(c : Int) -> Bool {
+pub fn is_name_char(c : Int32) -> Bool {
   is_name_start(c) ||
   (c >= 0x30 && c <= 0x39) ||
   c == 0x2E ||
@@ -92,7 +92,7 @@ pub fn is_name_char(c : Int) -> Bool {
 ///|
 /// Characters allowed in XML 1.0 documents (surrogates are allowed in
 /// pairs; lone surrogates are not checked).
-fn is_xml_char(c : Int) -> Bool {
+fn is_xml_char(c : Int32) -> Bool {
   c == 0x09 ||
   c == 0x0A ||
   c == 0x0D ||
@@ -138,7 +138,7 @@ fn split_qname(n : String) -> (String, String) {
 ///|
 /// Parses an untyped xml value. `preserve` keeps whitespace-only text
 /// (CONVERT(xml, s, 1)).
-pub fn parse(s : String, preserve? : Bool = false) -> Xml raise XmlError {
+pub fn parse(s : String, preserve~ : Bool = false) -> Xml raise XmlError {
   let p : Parser = { s, pos: 0, }
   if p.peek() == 0xFEFF {
     p.pos += 1
@@ -452,7 +452,7 @@ fn Parser::element(
 ) -> Node raise XmlError {
   self.pos += 1
   let tag = self.name()
-  let raw : Array[(String, String, Int)] = []
+  let raw : Array[(String, String, Int32)] = []
   let mut empty = false
   while true {
     let had_ws = self.skip_ws()

@@ -40,7 +40,7 @@ test "common type of comparisons and unions" {
     try @types.common_type(a, b) catch {
       e => "\{e.number()}/\{e.state()} \{e.message()}"
     } noraise {
-      t => t.to_string()
+      t => Show::to_string(t)
     }
   }
   assert_eq(ct(Int, BigInt), "bigint")
@@ -106,7 +106,7 @@ test "type names" {
     Real,
   ]
   inspect(
-    ts.map(t => t.to_string()).join(" "),
+    ts.map(t => Show::to_string(t)).join(" "),
     content="decimal(10,2) numeric(5,0) nvarchar(max) varchar(30) nchar(4) time(3) datetimeoffset(7) varbinary(16) timestamp float real",
   )
   assert_eq(@types.SqlType::Decimal(10, 2).message_name(), "numeric")

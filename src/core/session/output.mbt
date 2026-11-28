@@ -4,7 +4,7 @@
 priv struct OutputSpec {
   exprs : Array[@ir.Expr]
   columns : Array[@ir.ResultColumn]
-  into : (Target, Array[Int])?
+  into : (Target, Array[Int32])?
 }
 
 ///|
@@ -69,9 +69,9 @@ fn Session::bind_output(
   deleted : Bool,
   inserted : Bool,
   extra : Array[@bind.ColumnRef],
-  null_deleted? : Bool = false,
-  null_inserted? : Bool = false,
-  trigger_check? : Bool = true,
+  null_deleted~ : Bool = false,
+  null_inserted~ : Bool = false,
+  trigger_check~ : Bool = true,
 ) -> Array[OutputSpec] raise {
   if clauses.is_empty() {
     return []

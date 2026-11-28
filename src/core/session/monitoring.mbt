@@ -6,7 +6,7 @@ priv struct StatementSample {
   identity : String
   context_id : Int64
   capture : Bool
-  interval_minutes : Int
+  interval_minutes : Int32
   mut start : Int64
   mut cpu_start : Int64
   mut rows : Int64
@@ -44,14 +44,14 @@ priv struct QueryObservation {
   mut max_logical_reads : Int64
   mut logical_mean : Double
   mut logical_m2 : Double
-  interval_minutes : Int
+  interval_minutes : Int32
 }
 
 ///|
 pub fn Server::enable_monitoring(
   self : Server,
   now : Int64,
-  cpus : Int,
+  cpus : Int32,
   memory_kb : Int64,
 ) -> Unit {
   self.monitoring = true
@@ -101,7 +101,7 @@ fn Server::observe(
   now : Int64,
   duration : Int64,
   cpu : Int64,
-  bucket? : Int64 = 0L,
+  bucket~ : Int64 = 0L,
 ) -> Unit {
   let key = (sample.database, sample.identity, bucket)
   match history.get(key) {
@@ -200,14 +200,14 @@ priv struct SampleTexts {
   stmt : @ast.Stmt
   source : String
   db : String
-  settings : (Int, Int, Int, Int)
+  settings : (Int32, Int32, Int32, Int32)
   text : String
   context : String
   database : String
   identity : String
   /// context_settings_id, valid while `Server::contexts_removed` is the
   /// first value (contexts are only added here or dropped with a database)
-  mut context_id : (Int, Int64)?
+  mut context_id : (Int32, Int64)?
 }
 
 ///|
@@ -288,7 +288,7 @@ fn Session::prepare_sample(self : Session, stmt : @ast.Stmt) -> Unit {
 }
 
 ///|
-fn observation_handle(id : Int64, length : Int) -> @types.Value {
+fn observation_handle(id : Int64, length : Int32) -> @types.Value {
   Binary(
     Bytes::makei(length, k => if k < 8 { (id >> (k * 8)).to_byte() } else { 0 }),
   )
@@ -388,7 +388,7 @@ fn Session::monitoring_rows(
       if intervals.contains(interval_id) {
         continue
       }
-      intervals.add(interval_id)
+      intervals.insert(interval_id)
     }
     let r = vrow([
       ("query_text_id", BigInt(query_id)),

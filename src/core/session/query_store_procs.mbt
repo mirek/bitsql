@@ -79,7 +79,7 @@ fn query_store_integer(value : @types.Value?) -> Int64? {
 fn query_store_param_error(
   name : String,
   ty : String,
-  state : Int,
+  state : Int32,
 ) -> @types.SqlError {
   @types.sql_error(
     214,

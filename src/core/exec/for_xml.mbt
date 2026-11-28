@@ -436,7 +436,7 @@ fn attribute_values(
   row : Row,
   columns : Array[@ir.ResultColumn],
   names : Array[String],
-  idx : Array[Int],
+  idx : Array[Int32],
 ) -> Unit raise @types.SqlError {
   for j in idx {
     if row[j] is Null || columns[j].ty is Xml {
@@ -462,7 +462,7 @@ fn element_values(
   row : Row,
   columns : Array[@ir.ResultColumn],
   names : Array[String],
-  idx : Array[Int],
+  idx : Array[Int32],
   xsinil : Bool,
   ns : String,
 ) -> Unit raise @types.SqlError {
@@ -500,7 +500,7 @@ fn auto_rows(
 ) -> Unit raise @types.SqlError {
   let names = columns.map(c => encode_xml_name(c.name))
   let levels = spec.auto_names.length()
-  let by_level : Array[Array[Int]] = Array::makei(levels, _ => [])
+  let by_level : Array[Array[Int32]] = Array::makei(levels, _ => [])
   for j, l in spec.auto_levels {
     by_level[l].push(j)
   }

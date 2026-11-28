@@ -39,7 +39,7 @@ let coll_ks_ws : @types.Collation = @types.Collation::parse(
 
 ///|
 /// Index into `view_defs()` for a catalog view name.
-fn view_index(schema : String, name : String) -> Int? {
+fn view_index(schema : String, name : String) -> Int32? {
   let s = schema.to_lower()
   let n = name.to_lower()
   for i, v in view_defs() {
@@ -74,7 +74,7 @@ fn Session::sys_view_binding(
   let mut tempdb = false
   // `db.sys.x` of another database: its id (server-level views are the
   // same from every database)
-  let mut other : (Int, String)? = None
+  let mut other : (Int32, String)? = None
   if n >= 3 {
     let db = name.parts[n - 3].name.to_lower()
     if db == "tempdb" && self.rt.database.to_lower() != "tempdb" {
@@ -203,7 +203,7 @@ fn b(x : Bool) -> @types.Value {
 }
 
 ///|
-fn i(x : Int) -> @types.Value {
+fn i(x : Int32) -> @types.Value {
   Int(x)
 }
 
@@ -225,10 +225,10 @@ fn dt(ticks : Int64) -> @types.Value {
 ///|
 /// A schema-scoped object as sys.objects lists it.
 priv struct CatObj {
-  id : Int
+  id : Int32
   name : String
-  schema_id : Int
-  parent : Int
+  schema_id : Int32
+  parent : Int32
   code : String
   desc : String
   created : Int64
@@ -236,7 +236,7 @@ priv struct CatObj {
 }
 
 ///|
-fn constraint_objs(t : @store.Table, sid : Int) -> Array[CatObj] {
+fn constraint_objs(t : @store.Table, sid : Int32) -> Array[CatObj] {
   let out = []
   let mk = (id, name, code, desc) => CatObj::{
     id,
@@ -361,8 +361,8 @@ fn system_object_rows() -> Array[VRow] {
 ///|
 /// sys.columns facts of a type: (system_type_id, user_type_id, max_length,
 /// precision, scale).
-fn type_ids(t : @types.SqlType) -> (Int, Int, Int, Int, Int) {
-  let dec_len = (p : Int) => {
+fn type_ids(t : @types.SqlType) -> (Int32, Int32, Int32, Int32, Int32) {
+  let dec_len = (p : Int32) => {
     if p <= 9 {
       5
     } else if p <= 19 {
@@ -373,7 +373,7 @@ fn type_ids(t : @types.SqlType) -> (Int, Int, Int, Int, Int) {
       17
     }
   }
-  let time_len = (sc : Int, base : Int) => {
+  let time_len = (sc : Int32, base : Int32) => {
     base + (if sc <= 2 { 0 } else if sc <= 4 { 1 } else { 2 })
   }
   match t {
@@ -442,7 +442,7 @@ fn is_ansi_padded(t : @types.SqlType) -> Bool {
 
 ///|
 /// sys.columns row of one column of an object.
-fn column_row(object_id : Int, c : @store.Column) -> VRow {
+fn column_row(object_id : Int32, c : @store.Column) -> VRow {
   let (st, ut, len, p, sc) = type_ids(c.ty)
   vrow([
     ("object_id", i(object_id)),
@@ -474,14 +474,14 @@ fn Session::catalog_name(self : Session) -> @types.Value {
 /// Binding ids of `tempdb.sys.x` views: the view index plus this offset.
 /// Their rows describe the session's temp tables (captured: 
 /// captured-gaps/gaps-temp_tables #013, corpus stmts/temp-tempdb-catalog).
-const TEMPDB_VIEW_OFFSET : Int = 1048576
+const TEMPDB_VIEW_OFFSET : Int32 = 1048576
 
 ///|
 /// tempdb lists a local temp table under its internal name: the name padded
 /// with '_' to 116 characters plus 12 upper-case hex digits (128 in all;
 /// captured: corpus stmts/temp-tempdb-catalog). bitsql's digits are the
 /// object id; SQL Server's are an internal counter.
-fn tempdb_internal_name(name : String, id : Int) -> String {
+fn tempdb_internal_name(name : String, id : Int32) -> String {
   guard name.has_prefix("#") && !name.has_prefix("##") && name.length() < 116 else {
     return name
   }
@@ -499,7 +499,7 @@ fn tempdb_internal_name(name : String, id : Int) -> String {
 /// `TEMPDB_VIEW_OFFSET` for tempdb) from the current database view.
 fn Session::sys_view_rows(
   self : Session,
-  id : Int,
+  id : Int32,
 ) -> Array[(Int64, Array[@types.Value])] {
   if id < 0 {
     return self.msdb_rows(-1 - id)
@@ -1284,7 +1284,7 @@ fn Session::view_rows(self : Session, key : String) -> Array[VRow] {
       }
     "information_schema.key_column_usage" =>
       for t in tables {
-        let add = (name : String, col : String, ord : Int) => {
+        let add = (name : String, col : String, ord : Int32) => {
           out.push(
             vrow([
               ("constraint_catalog", self.catalog_name()),
@@ -1395,7 +1395,7 @@ fn module_obj(db : @store.Db, m : @store.Module) -> CatObj {
 }
 
 ///|
-fn action_code(a : @store.RefAction) -> (Int, String) {
+fn action_code(a : @store.RefAction) -> (Int32, String) {
   match a {
     NoAction => (0, "NO_ACTION")
     Cascade => (1, "CASCADE")
@@ -1420,13 +1420,13 @@ fn key_index_of(
   db : @store.Db,
   t : @store.Table,
   f : @store.ForeignKey,
-) -> Int? {
+) -> Int32? {
   let parent = if f.ref_table == t.id { Some(t) } else { db.table(f.ref_table) }
   guard parent is Some(p) else { return None }
   let want = f.ref_columns.copy()
   want.sort()
   // SQL Server prefers the primary key, then unique constraints/indexes
-  let mut best : Int? = None
+  let mut best : Int32? = None
   for ix in p.indexes {
     if !ix.unique || ix.filter is Some(_) {
       continue
@@ -1451,7 +1451,7 @@ fn Session::info_column(
   self : Session,
   schema : String,
   table : String,
-  ordinal : Int,
+  ordinal : Int32,
   c : @store.Column,
 ) -> VRow {
   let r = vrow([

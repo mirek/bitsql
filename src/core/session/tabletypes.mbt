@@ -60,7 +60,7 @@ fn Session::find_user_type(
 /// A declared type: a scalar type (with the alias type's user_type_id and
 /// NULL default) or a table type.
 priv enum DeclType {
-  ScalarDecl(@types.SqlType, Int?, Bool?)
+  ScalarDecl(@types.SqlType, Int32?, Bool?)
   TableDecl(@store.UserType)
 }
 
@@ -100,8 +100,8 @@ fn Session::decl_type(
 /// existing ones under ALTER TABLE ADD).
 fn missing_type(
   tn : @ast.TypeName,
-  state : Int,
-  position? : Int = 1,
+  state : Int32,
+  position~ : Int32 = 1,
 ) -> @types.SqlError {
   @types.sql_error(
     2715,
@@ -363,7 +363,7 @@ fn Session::declare_typed_table(
 
 ///|
 /// A new, empty table variable of table type `ut`; returns its id.
-fn Session::new_typed_table(self : Session, ut : @store.UserType) -> Int {
+fn Session::new_typed_table(self : Session, ut : @store.UserType) -> Int32 {
   guard ut.table is Some(tt) else { return 0 }
   let id = self.server.object_id()
   let t : @store.Table = {
@@ -407,7 +407,7 @@ fn Session::check_param_decls(
       )
     }
     if table {
-      out.add(p.name.to_lower())
+      out.insert(p.name.to_lower())
     }
   }
   out
@@ -509,7 +509,7 @@ fn Session::check_module_params(
 /// A table-valued argument: the caller's table variable (shared: the
 /// parameter is READONLY) or rows of a TVP sent over TDS.
 priv enum TableArg {
-  Borrowed(Int)
+  Borrowed(Int32)
   Wire(@tds.Tvp)
 }
 
@@ -525,13 +525,13 @@ fn Session::bind_table_param(
   arg : Arg?,
 ) -> Unit raise {
   let key = p.name.to_lower()
-  frame.read_only_tvps.add(key)
+  frame.read_only_tvps.insert(key)
   match arg {
     Some({ table: Some(Borrowed(id)), .. }) => frame.tables[key] = id
     Some({ table: Some(Wire(tvp)), .. }) => {
       let id = self.new_typed_table(ut)
       frame.tables[key] = id
-      frame.owned.add(key)
+      frame.owned.insert(key)
       self.load_tvp(id, p.name, tvp)
     }
     Some(a) =>
@@ -542,7 +542,7 @@ fn Session::bind_table_param(
       )
     None => {
       frame.tables[key] = self.new_typed_table(ut)
-      frame.owned.add(key)
+      frame.owned.insert(key)
     }
   }
 }
@@ -554,7 +554,7 @@ fn Session::bind_table_param(
 /// 3621, no RETURNSTATUS).
 fn Session::load_tvp(
   self : Session,
-  id : Int,
+  id : Int32,
   display : String,
   tvp : @tds.Tvp,
 ) -> Unit raise {
@@ -626,7 +626,7 @@ fn Session::table_var_arg(self : Session, e : @ast.Expr) -> Arg? {
 
 ///|
 /// TYPE_ID of a user-defined type name (`dbo.IdList`, `[dbo].[Names]`).
-fn Session::user_type_id(self : Session, text : String) -> Int? {
+fn Session::user_type_id(self : Session, text : String) -> Int32? {
   let name = match
     (@parse.parse_statement("DROP TYPE " + text) catch { _ => return None }).kind {
     Drop(_, [n], ..) => n

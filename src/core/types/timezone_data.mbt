@@ -49,7 +49,7 @@ let tz_names : Array[String] = [
 
 ///|
 /// Segments of zone i are tz_segments[tz_first[i]..tz_first[i + 1]].
-let tz_first : Array[Int] = [
+let tz_first : Array[Int32] = [
   0, 1, 2, 4, 5, 6, 8, 9, 11, 12, 14, 15, 17, 19, 22, 23, 25, 43, 45, 46, 47, 49,
   51, 56, 70, 74, 77, 79, 84, 106, 107, 125, 129, 132, 151, 152, 159, 161, 175, 177,
   180, 199, 200, 201, 217, 218, 219, 220, 221, 222, 227, 261, 262, 263, 264, 265,
@@ -847,7 +847,7 @@ let tz_rule_text : String =
 /// (zone, UTC instant, wall-clock year) of offset changes whose repeated
 /// or skipped wall times of that year SQL Server reads in the offset after
 /// the change.
-let tz_after_picks : Array[(Int, Int64, Int)] = [
+let tz_after_picks : Array[(Int32, Int64, Int32)] = [
   (25, 636503796000000000L, 2018),
   (27, 633032226000000000L, 2007),
   (27, 635976828000000000L, 2016),
@@ -901,4 +901,7 @@ let tz_after_picks : Array[(Int, Int64, Int)] = [
 ///|
 /// (zone, wall-clock year) where local (datetime/datetime2) input is not
 /// resolved like SQL Server by this model: rejected with an emulator error.
-let tz_unsupported_local_years : Array[(Int, Int)] = [(77, 2020), (139, 2009)]
+let tz_unsupported_local_years : Array[(Int32, Int32)] = [
+  (77, 2020),
+  (139, 2009),
+]

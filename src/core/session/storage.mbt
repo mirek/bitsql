@@ -74,7 +74,7 @@ fn Tx::savepoint_index(
   self : Tx,
   name : String,
   collation : @types.Collation,
-) -> Int? {
+) -> Int32? {
   if name == "" {
     return None
   }
@@ -89,19 +89,19 @@ fn Tx::savepoint_index(
 ///|
 /// Table scopes of database tables in another database than the session's:
 /// `OTHER_DB_SCOPE + database_id` (three-part names, `db.schema.t`).
-const OTHER_DB_SCOPE : Int = 100
+const OTHER_DB_SCOPE : Int32 = 100
 
 ///|
 /// A scope of database tables (the session database or another one), as
 /// opposed to temp tables, catalog views and table variables.
-fn is_db_scope(scope : Int) -> Bool {
+fn is_db_scope(scope : Int32) -> Bool {
   scope == 0 || scope >= OTHER_DB_SCOPE
 }
 
 ///|
 /// Lowercased name of the database behind a table scope (0: the session
 /// database; `OTHER_DB_SCOPE + id`: database `id`).
-fn Session::scope_key(self : Session, scope : Int) -> String {
+fn Session::scope_key(self : Session, scope : Int32) -> String {
   if scope >= OTHER_DB_SCOPE {
     self.server.database_key(scope - OTHER_DB_SCOPE).unwrap_or("")
   } else {
@@ -121,7 +121,7 @@ fn Session::scope_key(self : Session, scope : Int) -> String {
 
 ///|
 /// Display name of the database behind a table scope (messages).
-fn Session::scope_database(self : Session, scope : Int) -> String {
+fn Session::scope_database(self : Session, scope : Int32) -> String {
   match scope {
     1 | 3 => "tempdb"
     _ if scope >= OTHER_DB_SCOPE =>
@@ -148,7 +148,7 @@ fn Session::tx_part(self : Session, tx : Tx, key : String) -> TxPart {
 /// Current database for a scope: 0 = user database (transaction view or last
 /// committed), 1 = session temp database (#tables), 3 = table variables,
 /// `OTHER_DB_SCOPE + id` = another database.
-fn Session::db_of(self : Session, scope : Int) -> @store.Db {
+fn Session::db_of(self : Session, scope : Int32) -> @store.Db {
   match scope {
     1 => self.temp
     3 => self.tvars
@@ -169,8 +169,8 @@ fn Session::db_of(self : Session, scope : Int) -> @store.Db {
 /// the executor never mutates the returned array.
 fn Session::source(
   self : Session,
-  scope : Int,
-  id : Int,
+  scope : Int32,
+  id : Int32,
 ) -> Array[(Int64, Array[@types.Value])] {
   if scope == 2 {
     let rows = self.sys_view_rows(id)
@@ -208,7 +208,7 @@ fn Session::source(
 
 ///|
 /// Applies a database write for a scope (autocommit or into the transaction).
-fn Session::write(self : Session, scope : Int, db : @store.Db) -> Unit {
+fn Session::write(self : Session, scope : Int32, db : @store.Db) -> Unit {
   match scope {
     1 => self.temp = db
     3 => self.tvars = db
@@ -227,7 +227,7 @@ fn Session::write(self : Session, scope : Int, db : @store.Db) -> Unit {
 
 ///|
 /// Begins an explicit transaction (outermost BEGIN TRAN).
-fn Session::begin_tx(self : Session, name? : String? = None) -> Unit {
+fn Session::begin_tx(self : Session, name~ : String? = None) -> Unit {
   if self.tx is None {
     let db = self.server.get_db(self.rt.database)
     self.tx = Some(Tx::new(self.rt.database, db, db, self.temp, name))
@@ -354,7 +354,7 @@ fn split_name(name : @ast.ObjectName) -> (String, String) {
 fn Session::find_table(
   self : Session,
   name : @ast.ObjectName,
-) -> (Int, @store.Table)? {
+) -> (Int32, @store.Table)? {
   let (schema, base) = split_name(name)
   if base.has_prefix("#") {
     match self.temp.lookup("dbo", base) {
@@ -385,7 +385,7 @@ fn Session::find_table(
 /// Table scope of the database a (non-temporary) object name designates:
 /// 0 for the session database or no database part, `OTHER_DB_SCOPE + id`
 /// for another database, None for a database that does not exist.
-fn Session::name_scope(self : Session, name : @ast.ObjectName) -> Int? {
+fn Session::name_scope(self : Session, name : @ast.ObjectName) -> Int32? {
   let n = name.parts.length()
   if n < 3 {
     return Some(0)
@@ -689,9 +689,9 @@ fn view_query(
 /// with an equal key. The caller re-applies its whole predicate.
 fn Session::seek(
   self : Session,
-  scope : Int,
-  id : Int,
-  key : Array[(Int, @types.Value)],
+  scope : Int32,
+  id : Int32,
+  key : Array[(Int32, @types.Value)],
 ) -> Array[(Int64, Array[@types.Value])]? {
   if scope == 2 {
     return None
@@ -775,7 +775,7 @@ fn Session::seek(
 /// (`@exec.Ctx::stamp`): unchanged while the table's data is physically the
 /// same value (`@store.Db::table_data`), a new number after any write.
 /// None for catalog views and unknown tables.
-fn Session::data_stamp(self : Session, scope : Int, id : Int) -> Int64? {
+fn Session::data_stamp(self : Session, scope : Int32, id : Int32) -> Int64? {
   if scope == 2 {
     return None
   }
@@ -795,7 +795,7 @@ fn Session::data_stamp(self : Session, scope : Int, id : Int) -> Int64? {
 /// every call, but avoid table/map lookup while its immutable identity agrees.
 /// A stamp denotes one immutable TableData, so reusing it after restoring the
 /// identical Db is safe even if another reader observed an intervening write.
-fn Session::stamp_reader(self : Session) -> (Int, Int) -> Int64? {
+fn Session::stamp_reader(self : Session) -> (Int32, Int32) -> Int64? {
   let mut state : StampReadCache? = None
   (scope, id) => {
     if scope == 2 {
@@ -835,6 +835,6 @@ fn Session::stamp_reader(self : Session) -> (Int, Int) -> Int64? {
 /// Allocated only when this context actually probes a table stamp.
 priv struct StampReadCache {
   mut db : @store.Db
-  mut scope : Int
-  stamps : Map[Int, Int64]
+  mut scope : Int32
+  stamps : Map[Int32, Int64]
 }

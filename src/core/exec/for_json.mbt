@@ -4,7 +4,7 @@
 /// returns no rows.
 
 ///|
-let json_chunk : Int = 2033
+let json_chunk : Int32 = 2033
 
 ///|
 priv enum JsonNode {
@@ -196,7 +196,7 @@ fn run_for_json(
   if !without_array_wrapper {
     buf.write_char('[')
   }
-  let raw = (j : Int) => j < shape.raw.length() && shape.raw[j]
+  let raw = (j : Int32) => j < shape.raw.length() && shape.raw[j]
   if shape.levels.is_empty() {
     for i, row in rows {
       if i > 0 {
@@ -295,7 +295,7 @@ fn auto_tree(
 fn same_level(
   a : Row,
   b : Row,
-  level : Int,
+  level : Int32,
   columns : Array[@ir.ResultColumn],
   shape : @ir.JsonShape,
 ) -> Bool raise @types.SqlError {
@@ -320,7 +320,7 @@ fn same_level(
 ///|
 fn auto_write(
   n : AutoNode,
-  level : Int,
+  level : Int32,
   columns : Array[@ir.ResultColumn],
   shape : @ir.JsonShape,
   include_nulls : Bool,

@@ -18,16 +18,18 @@ let tz_neg_inf : Int64 = -9_223_372_036_854_775_807L - 1L
 ///|
 let tz_tables : Ref[
   (
-    Array[(Int64, Int, Int, Bool)],
-    Array[(Int, Int, Int, Int, Int, Int64, Int, Int, Int, Int64)],
+    Array[(Int64, Int32, Int32, Bool)],
+    Array[
+      (Int32, Int32, Int32, Int32, Int32, Int64, Int32, Int32, Int32, Int64),
+    ],
   )?,
 ] = Ref(None)
 
 ///|
 /// (segments, annual rules), decoded from timezone_data.mbt on first use.
 fn tz_data() -> (
-  Array[(Int64, Int, Int, Bool)],
-  Array[(Int, Int, Int, Int, Int, Int64, Int, Int, Int, Int64)],
+  Array[(Int64, Int32, Int32, Bool)],
+  Array[(Int32, Int32, Int32, Int32, Int32, Int64, Int32, Int32, Int32, Int64)],
 ) {
   if tz_tables.val is Some(tables) {
     return tables
@@ -73,24 +75,26 @@ fn tz_data() -> (
 }
 
 ///|
-fn tz_segments() -> Array[(Int64, Int, Int, Bool)] {
+fn tz_segments() -> Array[(Int64, Int32, Int32, Bool)] {
   tz_data().0
 }
 
 ///|
-fn tz_rules() -> Array[(Int, Int, Int, Int, Int, Int64, Int, Int, Int, Int64)] {
+fn tz_rules() -> Array[
+  (Int32, Int32, Int32, Int32, Int32, Int64, Int32, Int32, Int32, Int64),
+] {
   tz_data().1
 }
 
 ///|
 /// Number of zones in sys.time_zone_info.
-pub fn tz_count() -> Int {
+pub fn tz_count() -> Int32 {
   tz_names.length()
 }
 
 ///|
 /// Name of zone `zone` (catalog order).
-pub fn tz_name(zone : Int) -> String {
+pub fn tz_name(zone : Int32) -> String {
   tz_names[zone]
 }
 
@@ -99,7 +103,7 @@ pub fn tz_name(zone : Int) -> String {
 /// captured/at-time-zone-names and corpus/timezone): ASCII case-insensitive (plus the Kelvin sign), U+0000
 /// ignored anywhere, everything else exact (spaces, accents, width,
 /// non-ASCII case).
-pub fn tz_lookup(name : String) -> Int? {
+pub fn tz_lookup(name : String) -> Int32? {
   let key = StringBuilder()
   for i in 0..<name.length() {
     let c = name.code_unit_at(i).to_int()
@@ -137,19 +141,19 @@ fn floor_div(a : Int64, b : Int64) -> Int64 {
 }
 
 ///|
-fn tz_year_of(ticks : Int64) -> Int {
+fn tz_year_of(ticks : Int64) -> Int32 {
   civil_from_days(floor_div(ticks, TICKS_PER_DAY).to_int()).0
 }
 
 ///|
-fn tz_year_start(year : Int) -> Int64 {
+fn tz_year_start(year : Int32) -> Int64 {
   days_from_civil(year, 1, 1).to_int64() * TICKS_PER_DAY
 }
 
 ///|
 /// Day number of the `week`-th (5 = last) weekday `wd` (0 = Sunday) of
 /// `month` in `year`. 0001-01-01 is a Monday.
-fn tz_spec_day(year : Int, month : Int, week : Int, wd : Int) -> Int {
+fn tz_spec_day(year : Int32, month : Int32, week : Int32, wd : Int32) -> Int32 {
   let first = days_from_civil(year, month, 1)
   let mut d = first + (wd - (first + 1) % 7 + 7) % 7 + (week - 1) * 7
   let end = first +
@@ -166,7 +170,7 @@ fn tz_spec_day(year : Int, month : Int, week : Int, wd : Int) -> Int {
 
 ///|
 /// (DST start, DST end) UTC instants of rule `r` in rule year `year`.
-fn tz_rule_bounds(r : Int, year : Int) -> (Int64, Int64) {
+fn tz_rule_bounds(r : Int32, year : Int32) -> (Int64, Int64) {
   let (std, dst, sm, sw, sd, stod, em, ew, ed, etod) = tz_rules()[r]
   let s = tz_spec_day(year, sm, sw, sd).to_int64() * TICKS_PER_DAY +
     stod -
@@ -178,7 +182,7 @@ fn tz_rule_bounds(r : Int, year : Int) -> (Int64, Int64) {
 }
 
 ///|
-fn tz_clamp_year(y : Int) -> Int {
+fn tz_clamp_year(y : Int32) -> Int32 {
   if y < 1 {
     1
   } else if y > 9999 {
@@ -198,7 +202,7 @@ fn tz_clamp_year(y : Int) -> Int {
 /// years this reproduces SQL Server's odd results (Central Brazilian
 /// Standard Time: DST end at 1903-01-01 04:00 UTC instead of 03:00, a
 /// one-hour standard-time blip at 1904-01-01 03:00 UTC).
-fn tz_rule_offset(r : Int, utc : Int64) -> (Int, Bool) {
+fn tz_rule_offset(r : Int32, utc : Int64) -> (Int32, Bool) {
   let (std, dst, sm, sw, sd, stod, em, ew, ed, etod) = tz_rules()[r]
   let y = tz_clamp_year(tz_year_of(utc + std.to_int64() * TICKS_PER_MINUTE))
   let d = utc + dst.to_int64() * TICKS_PER_MINUTE
@@ -224,7 +228,7 @@ fn tz_rule_offset(r : Int, utc : Int64) -> (Int, Bool) {
 
 ///|
 /// Index into `tz_segments` of the segment of `zone` holding `utc`.
-fn tz_segment(zone : Int, utc : Int64) -> Int {
+fn tz_segment(zone : Int32, utc : Int64) -> Int32 {
   let mut lo = tz_first[zone]
   let mut hi = tz_first[zone + 1] - 1
   while lo < hi {
@@ -241,7 +245,7 @@ fn tz_segment(zone : Int, utc : Int64) -> Int {
 ///|
 /// (offset in minutes, daylight saving time?) of `zone` at UTC instant `utc`
 /// (100 ns ticks since 0001-01-01).
-pub fn tz_offset_info(zone : Int, utc : Int64) -> (Int, Bool) {
+pub fn tz_offset_info(zone : Int32, utc : Int64) -> (Int32, Bool) {
   let (_, fixed, r, daylight) = tz_segments()[tz_segment(zone, utc)]
   if r < 0 {
     (fixed, daylight)
@@ -252,7 +256,7 @@ pub fn tz_offset_info(zone : Int, utc : Int64) -> (Int, Bool) {
 
 ///|
 /// Offset in minutes of `zone` at UTC instant `utc`.
-pub fn tz_offset_at(zone : Int, utc : Int64) -> Int {
+pub fn tz_offset_at(zone : Int32, utc : Int64) -> Int32 {
   tz_offset_info(zone, utc).0
 }
 
@@ -260,10 +264,10 @@ pub fn tz_offset_at(zone : Int, utc : Int64) -> Int {
 /// Offset changes of `zone` with instant in (lo, hi], sorted:
 /// (instant, offset before, offset after).
 fn tz_transitions(
-  zone : Int,
+  zone : Int32,
   lo : Int64,
   hi : Int64,
-) -> Array[(Int64, Int, Int)] {
+) -> Array[(Int64, Int32, Int32)] {
   let cands : Array[Int64] = []
   let last = tz_first[zone + 1] - 1
   for i in tz_segment(zone, lo + 1)..<=tz_segment(zone, hi) {
@@ -319,14 +323,14 @@ fn tz_transitions(
 /// Whether SQL Server reads the wall times of `year` repeated or skipped by
 /// `zone`'s change at `t` in the offset after the change (generated
 /// exceptions; a range spanning a new year can differ on each side).
-fn tz_after_pick(zone : Int, t : Int64, year : Int) -> Bool {
+fn tz_after_pick(zone : Int32, t : Int64, year : Int32) -> Bool {
   tz_after_picks.iter().any(p => p.0 == zone && p.1 == t && p.2 == year)
 }
 
 ///|
 /// Whether wall input in wall-clock year `year` of `zone` is resolved in a
 /// way this model does not reproduce.
-pub fn tz_local_unsupported(zone : Int, year : Int) -> Bool {
+pub fn tz_local_unsupported(zone : Int32, year : Int32) -> Bool {
   tz_unsupported_local_years.iter().any(p => p.0 == zone && p.1 == year)
 }
 
@@ -338,7 +342,7 @@ pub fn tz_local_unsupported(zone : Int, year : Int) -> Bool {
 /// in standard time, landing after the change (02:30 → 03:30 -07:00). The
 /// generated `tz_after_picks` changes (mostly one-off base offset changes)
 /// read them in the offset after the change instead.
-pub fn tz_local_to_utc(zone : Int, wall : Int64) -> (Int64, Int) {
+pub fn tz_local_to_utc(zone : Int32, wall : Int64) -> (Int64, Int32) {
   let span = 1000L * TICKS_PER_MINUTE
   for tr in tz_transitions(zone, wall - span, wall + span) {
     let (t, b, a) = tr

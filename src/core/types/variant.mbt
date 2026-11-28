@@ -30,7 +30,7 @@ fn cast_variant(
   v : Value,
   from : SqlType,
   to : SqlType,
-  style : Int?,
+  style : Int32?,
   dates : DateSettings,
 ) -> Value raise SqlError {
   match (v, to) {
@@ -60,7 +60,7 @@ pub fn assign(
   v : Value,
   from : SqlType,
   to : SqlType,
-  dates? : DateSettings = default_date_settings,
+  dates~ : DateSettings = default_date_settings,
 ) -> Value raise SqlError {
   // an untyped NULL (typed int by the binder) may be assigned to xml; the
   // type rule for other sources is checked at compile time (precheck_xml)
@@ -128,7 +128,7 @@ pub fn check_store(from : SqlType, to : SqlType) -> Unit raise SqlError {
 /// character > binary > uniqueidentifier). Captured ORDER BY over mixed
 /// variants (variant/compare-order.sql) and SQL Server's documented
 /// sql_variant comparison table.
-fn variant_rank(t : SqlType) -> Int {
+fn variant_rank(t : SqlType) -> Int32 {
   match t.family() {
     FDate | FTime | FDateTime => 6
     FFloat => 5
@@ -145,7 +145,7 @@ fn variant_rank(t : SqlType) -> Int {
 /// strings: LCID, collation version, comparison flags, sort id (each as an
 /// integer, in that order). Mirrors the TDS collation bytes
 /// (session/wire.mbt `collation_bytes`).
-fn collation_key(c : Collation) -> (Int, Int, Int, Int) {
+fn collation_key(c : Collation) -> (Int32, Int32, Int32, Int32) {
   let flags = match c.kind {
     Bin => 16
     Bin2 => 32
@@ -177,7 +177,10 @@ fn collation_key(c : Collation) -> (Int, Int, Int, Int) {
 }
 
 ///|
-fn compare_tuple(a : (Int, Int, Int, Int), b : (Int, Int, Int, Int)) -> Int {
+fn compare_tuple(
+  a : (Int32, Int32, Int32, Int32),
+  b : (Int32, Int32, Int32, Int32),
+) -> Int32 {
   if a.0 != b.0 {
     return sign_of(a.0 - b.0)
   }
@@ -197,7 +200,7 @@ fn compare_variants(
   tx : SqlType,
   y : Value,
   ty : SqlType,
-) -> Int raise SqlError {
+) -> Int32 raise SqlError {
   let rx = variant_rank(tx)
   let ry = variant_rank(ty)
   if rx != ry {
@@ -233,7 +236,7 @@ fn compare_temporal_variants(
   tx : SqlType,
   y : Value,
   ty : SqlType,
-) -> Int raise SqlError {
+) -> Int32 raise SqlError {
   if tx is DateTimeOffset(_) || ty is DateTimeOffset(_) {
     let a = cast(x, tx, DateTimeOffset(7))
     let b = cast(y, ty, DateTimeOffset(7))
@@ -283,7 +286,7 @@ pub fn variant_arith_error(
 /// Storage bytes of a decimal value: sign byte plus the smallest whole
 /// number of 32-bit groups holding the coefficient (captured:
 /// DATALENGTH(CAST(12345678901234567890 AS decimal(38,0))) is 9).
-pub fn decimal_storage_bytes(d : Decimal) -> Int {
+pub fn decimal_storage_bytes(d : Decimal) -> Int32 {
   let c = d.coef()
   let mag = if c.compare_int(0) < 0 { c.neg() } else { c }
   let bytes = if mag.is_zero() { 1 } else { mag.to_octets().length() }
@@ -291,13 +294,13 @@ pub fn decimal_storage_bytes(d : Decimal) -> Int {
 }
 
 ///|
-fn temporal_storage(scale : Int, base : Int) -> Int {
+fn temporal_storage(scale : Int32, base : Int32) -> Int32 {
   base + (if scale <= 2 { 0 } else if scale <= 4 { 1 } else { 2 })
 }
 
 ///|
 /// Bytes a base value occupies (DATALENGTH of the variant).
-pub fn variant_data_length(v : Value, t : SqlType) -> Int {
+pub fn variant_data_length(v : Value, t : SqlType) -> Int32 {
   match v {
     String(s) => if t.is_unicode() { s.length() * 2 } else { s.length() }
     Binary(b) => b.length()
@@ -308,7 +311,7 @@ pub fn variant_data_length(v : Value, t : SqlType) -> Int {
 
 ///|
 /// Storage size of fixed-length base types.
-fn fixed_storage(t : SqlType) -> Int {
+fn fixed_storage(t : SqlType) -> Int32 {
   match t {
     Bit | TinyInt => 1
     SmallInt => 2
@@ -345,7 +348,7 @@ fn fixed_storage(t : SqlType) -> Int {
 /// max length (6, although the TDS encoding carries 7). TotalBytes = 2 +
 /// property bytes + data bytes (captured: int 6, decimal(10,2) 9,
 /// varchar(3) 'abc' 11, nchar(10) 28, binary(5) 9, time(3) 7).
-fn variant_property_bytes(t : SqlType) -> Int {
+fn variant_property_bytes(t : SqlType) -> Int32 {
   match t {
     Decimal(_, _) | Numeric(_, _) => 2
     Time(_) | DateTime2(_) | DateTimeOffset(_) => 1
@@ -359,8 +362,8 @@ fn variant_property_bytes(t : SqlType) -> Int {
 /// Precision SQL_VARIANT_PROPERTY reports (captured per base type: float
 /// 53, real 24, date 10, time(s) 9+s (s>0), datetime2(s) 20+s, datetimeoffset(s)
 /// 27+s, datetime 23, smalldatetime 16, character/binary/guid 0).
-fn variant_precision(t : SqlType) -> Int {
-  let frac = (s : Int) => if s > 0 { s + 1 } else { 0 }
+fn variant_precision(t : SqlType) -> Int32 {
+  let frac = (s : Int32) => if s > 0 { s + 1 } else { 0 }
   match t {
     Float => 53
     Real => 24
@@ -381,7 +384,7 @@ fn variant_precision(t : SqlType) -> Int {
 ///|
 /// Scale SQL_VARIANT_PROPERTY reports (datetime 3, temporal scales,
 /// decimal/money scale, else 0).
-fn variant_scale(t : SqlType) -> Int {
+fn variant_scale(t : SqlType) -> Int32 {
   match t {
     Time(s) | DateTime2(s) | DateTimeOffset(s) => s
     DateTime => 3
@@ -397,7 +400,7 @@ fn variant_scale(t : SqlType) -> Int {
 /// MaxLength SQL_VARIANT_PROPERTY reports: the declared maximum in bytes
 /// for character/binary base types (nvarchar(4000) 8000, nchar(10) 20),
 /// the value's storage size for decimals, the fixed size otherwise.
-fn variant_max_length(v : Value, t : SqlType) -> Int {
+fn variant_max_length(v : Value, t : SqlType) -> Int32 {
   match (v, t) {
     (Decimal(d), _) => decimal_storage_bytes(d)
     _ => fixed_storage(t)
@@ -411,7 +414,7 @@ fn variant_max_length(v : Value, t : SqlType) -> Int {
 pub fn sql_variant_property(v : Value, property : String) -> Value {
   guard v is Variant(inner, t) else { return Null }
   let sysname : SqlType = NVarChar(Some(128), default_collation)
-  let int_ = (n : Int) => Value::Variant(Value::Int(n), SqlType::Int)
+  let int_ = (n : Int32) => Value::Variant(Value::Int(n), SqlType::Int)
   match property.to_lower() {
     "basetype" => Variant(String(t.base_name()), sysname)
     "precision" => int_(variant_precision(t))

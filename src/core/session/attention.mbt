@@ -30,11 +30,11 @@ priv struct Attention {
   /// The interrupted statement did its bookkeeping (innermost exec_one).
   mut handled : Bool
   /// CurCmd of the interrupted statement's own completion (253: none).
-  mut cmd : Int
+  mut cmd : Int32
   /// INFO 3621 follows (a DML statement, no XACT_ABORT).
   mut terminated : Bool
   mut in_try : Bool
-  mut line : Int
+  mut line : Int32
 }
 
 ///|
@@ -84,7 +84,7 @@ pub fn Session::was_cancelled(self : Session) -> Bool {
 ///|
 /// Called where a request would park: under ATTENTION the wait is
 /// cancelled instead (its lock request withdrawn) and the request unwinds.
-fn Session::cancel_at_wait(self : Session, request : Int?) -> Unit raise {
+fn Session::cancel_at_wait(self : Session, request : Int32?) -> Unit raise {
   guard self.attn.cancelling else { return }
   match request {
     Some(r) => self.server.wake_all(self.server.locks.cancel(r))
@@ -99,8 +99,8 @@ fn Session::cancel_at_wait(self : Session, request : Int?) -> Unit raise {
 /// statement-level rollback, see exec_one).
 fn Session::statement_attention(
   self : Session,
-  out_mark : Int,
-  line : Int,
+  out_mark : Int32,
+  line : Int32,
 ) -> Unit {
   self.attn.handled = true
   self.attn.line = line
@@ -149,7 +149,7 @@ fn Session::finish_attention(self : Session) -> Unit {
       )
     }
   }
-  let held : (Int, Bool)? = match self.out.last() {
+  let held : (Int32, Bool)? = match self.out.last() {
     Some(StatementDone(cmd~, ..)) => Some((cmd, false))
     Some(InProcDone(cmd~, ..)) => Some((cmd, true))
     _ => None

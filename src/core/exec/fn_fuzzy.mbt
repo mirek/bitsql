@@ -1,6 +1,6 @@
 ///|
 /// Optimal string alignment distance, using three rows for adjacent swaps.
-fn fuzzy_edit(a : Array[Array[Int]], b : Array[Array[Int]]) -> Int {
+fn fuzzy_edit(a : Array[Array[Int32]], b : Array[Array[Int32]]) -> Int32 {
   let n = b.length()
   let mut previous = Array::makei(n + 1, i => i)
   let mut older = Array::make(n + 1, 0)
@@ -28,7 +28,7 @@ fn fuzzy_edit(a : Array[Array[Int]], b : Array[Array[Int]]) -> Int {
 }
 
 ///|
-fn fuzzy_jaro(a : Array[Array[Int]], b : Array[Array[Int]]) -> Double {
+fn fuzzy_jaro(a : Array[Array[Int32]], b : Array[Array[Int32]]) -> Double {
   if a == b {
     return 1.0
   }

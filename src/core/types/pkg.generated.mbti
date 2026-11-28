@@ -8,49 +8,49 @@ import {
 }
 
 // Values
-pub const DATETIME_UNITS_PER_DAY : Int = 25_920_000
+pub const DATETIME_UNITS_PER_DAY : Int32 = 25_920_000
 
-pub const DAYS_TO_1753 : Int = 639_905
+pub const DAYS_TO_1753 : Int32 = 639_905
 
-pub const DAYS_TO_1900 : Int = 693_595
+pub const DAYS_TO_1900 : Int32 = 693_595
 
-pub const DAYS_TO_2079_06_06 : Int = 759_130
+pub const DAYS_TO_2079_06_06 : Int32 = 759_130
 
-pub const EMU_APPROX_COUNT_DISTINCT : Int = 50151
+pub const EMU_APPROX_COUNT_DISTINCT : Int32 = 50151
 
-pub const EMU_CODE_PAGE_BEST_FIT : Int = 50104
+pub const EMU_CODE_PAGE_BEST_FIT : Int32 = 50104
 
-pub const EMU_COLLATION_NOT_SUPPORTED : Int = 50103
+pub const EMU_COLLATION_NOT_SUPPORTED : Int32 = 50103
 
-pub const EMU_CONCURRENT_CONFLICT : Int = 50107
+pub const EMU_CONCURRENT_CONFLICT : Int32 = 50107
 
-pub const EMU_CONVERSION_NOT_SUPPORTED : Int = 50101
+pub const EMU_CONVERSION_NOT_SUPPORTED : Int32 = 50101
 
-pub const EMU_DATETIME_FORMAT_NOT_SUPPORTED : Int = 50102
+pub const EMU_DATETIME_FORMAT_NOT_SUPPORTED : Int32 = 50102
 
-pub const EMU_DATE_BUCKET_WIDTH : Int = 50170
+pub const EMU_DATE_BUCKET_WIDTH : Int32 = 50170
 
-pub const EMU_FORMAT_CULTURE : Int = 50173
+pub const EMU_FORMAT_CULTURE : Int32 = 50173
 
-pub const EMU_INTERNAL : Int = 50199
+pub const EMU_INTERNAL : Int32 = 50199
 
-pub const EMU_NOT_SUPPORTED : Int = 50100
+pub const EMU_NOT_SUPPORTED : Int32 = 50100
 
-pub const EMU_OPERATOR_NOT_SUPPORTED : Int = 50106
+pub const EMU_OPERATOR_NOT_SUPPORTED : Int32 = 50106
 
-pub const EMU_PARSE_CULTURE : Int = 50171
+pub const EMU_PARSE_CULTURE : Int32 = 50171
 
-pub const EMU_PARSE_FORMAT : Int = 50172
+pub const EMU_PARSE_FORMAT : Int32 = 50172
 
-pub const EMU_STYLE_NOT_SUPPORTED : Int = 50105
+pub const EMU_STYLE_NOT_SUPPORTED : Int32 = 50105
 
-pub const EMU_TABLESAMPLE : Int = 50150
+pub const EMU_TABLESAMPLE : Int32 = 50150
 
-pub const EMU_WORK_BUDGET : Int = 50108
+pub const EMU_WORK_BUDGET : Int32 = 50108
 
-pub const EMU_XML_NOT_SUPPORTED : Int = 50109
+pub const EMU_XML_NOT_SUPPORTED : Int32 = 50109
 
-pub const MAX_DAYS : Int = 3_652_058
+pub const MAX_DAYS : Int32 = 3_652_058
 
 pub const TICKS_PER_DAY : Int64 = 864_000_000_000
 
@@ -72,53 +72,53 @@ pub fn can_convert_implicitly(SqlType, SqlType) -> Bool
 
 pub fn case_map(String, Bool, Collation) -> String
 
-pub fn case_map_unit(Int, Bool, Int) -> Int
+pub fn case_map_unit(Int32, Bool, Int32) -> Int32
 
-pub fn cast(Value, SqlType, SqlType, style? : Int, dates? : DateSettings) -> Value raise SqlError
+pub fn cast(Value, SqlType, SqlType, style? : Int32, dates? : DateSettings) -> Value raise SqlError
 
 pub fn check_assign(SqlType, SqlType) -> Unit raise SqlError
 
 pub fn check_store(SqlType, SqlType) -> Unit raise SqlError
 
-pub fn civil_from_days(Int) -> (Int, Int, Int)
+pub fn civil_from_days(Int32) -> (Int32, Int32, Int32)
 
-pub fn collation_ignores(Int, Collation) -> Bool
+pub fn collation_ignores(Int32, Collation) -> Bool
 
-pub fn collation_properties(String) -> (Int, Int, Int, Int)?
+pub fn collation_properties(String) -> (Int32, Int32, Int32, Int32)?
 
 pub fn common_type(SqlType, SqlType) -> SqlType raise SqlError
 
-pub fn compare(Value, Value, collation? : Collation, ansi? : Bool) -> Int? raise SqlError
+pub fn compare(Value, Value, collation? : Collation, ansi? : Bool) -> Int32? raise SqlError
 
-pub fn compare_binary(Bytes, Bytes) -> Int
+pub fn compare_binary(Bytes, Bytes) -> Int32
 
-pub fn compare_sort_keys(SortKey, SortKey, collation? : Collation, ansi? : Bool) -> Int raise SqlError
+pub fn compare_sort_keys(SortKey, SortKey, collation? : Collation, ansi? : Bool) -> Int32 raise SqlError
 
-pub fn compare_strings(String, String, Collation, ansi? : Bool) -> Int
+pub fn compare_strings(String, String, Collation, ansi? : Bool) -> Int32
 
 pub fn concat_result_type(SqlType, SqlType) -> SqlType
 
-pub fn cp1252_byte_of(Int) -> Int
+pub fn cp1252_byte_of(Int32) -> Int32
 
 pub fn cp1252_bytes(String) -> Bytes
 
-pub fn cp1252_decode(Int) -> Int
+pub fn cp1252_decode(Int32) -> Int32
 
-pub fn cp1252_encode(Int) -> Int?
+pub fn cp1252_encode(Int32) -> Int32?
 
 pub fn cp1252_string(BytesView) -> String
 
-pub fn datetime_parts(Int64) -> (Int, Int)
+pub fn datetime_parts(Int64) -> (Int32, Int32)
 
-pub fn datetime_units_to_ticks(Int) -> Int64
+pub fn datetime_units_to_ticks(Int32) -> Int64
 
-pub fn days_from_civil(Int, Int, Int) -> Int
+pub fn days_from_civil(Int32, Int32, Int32) -> Int32
 
-pub fn decimal_result(ArithOp, Int, Int, Int, Int) -> (Int, Int)
+pub fn decimal_result(ArithOp, Int32, Int32, Int32, Int32) -> (Int32, Int32)
 
-pub fn decimal_storage_bytes(Decimal) -> Int
+pub fn decimal_storage_bytes(Decimal) -> Int32
 
-pub fn decimal_union(Int, Int, Int, Int) -> (Int, Int)
+pub fn decimal_union(Int32, Int32, Int32, Int32) -> (Int32, Int32)
 
 pub let default_collation : Collation
 
@@ -130,37 +130,37 @@ pub fn double_to_decimal17(Double) -> Decimal
 
 pub fn embedding_request(EmbeddingApi, String, String?, JsonData?, JsonData?) -> EmbeddingRequest raise SqlError
 
-pub fn embedding_response(EmbeddingApi, Int, String) -> Value raise SqlError
+pub fn embedding_response(EmbeddingApi, Int32, String) -> Value raise SqlError
 
-pub fn embedding_retryable_status(Int) -> Bool
+pub fn embedding_retryable_status(Int32) -> Bool
 
-pub fn emulator_error(Int, String) -> SqlError
+pub fn emulator_error(Int32, String) -> SqlError
 
-pub let emulator_error_table : Array[(Int, String)]
+pub let emulator_error_table : Array[(Int32, String)]
 
 pub fn explicit_conversion_error(SqlType, SqlType) -> SqlError
 
 pub fn find_language(String) -> Language?
 
-pub fn format_date_iso(Int) -> String
+pub fn format_date_iso(Int32) -> String
 
-pub fn format_date_style0(Int) -> String
+pub fn format_date_style0(Int32) -> String
 
-pub fn format_float_general(Double, p? : Int) -> String
+pub fn format_float_general(Double, p? : Int32) -> String
 
-pub fn format_float_scientific(Double, Int) -> String
+pub fn format_float_scientific(Double, Int32) -> String
 
 pub fn format_guid(Bytes) -> String
 
-pub fn format_offset(Int) -> String
+pub fn format_offset(Int32) -> String
 
-pub fn format_time_iso(Int64, Int) -> String
+pub fn format_time_iso(Int64, Int32) -> String
 
 pub fn format_time_style0(Int64) -> String
 
-pub fn fuzzy_elements(String, Collation) -> Array[Array[Int]]
+pub fn fuzzy_elements(String, Collation) -> Array[Array[Int32]]
 
-pub fn guid_compare(Bytes, Bytes) -> Int
+pub fn guid_compare(Bytes, Bytes) -> Int32
 
 pub fn implicit_conversion_error(SqlType, SqlType) -> SqlError
 
@@ -172,11 +172,11 @@ pub fn int_value(SqlType, Int64) -> Value
 
 pub fn invalid_operand_error(SqlType, ArithOp) -> SqlError
 
-pub fn is_valid_date(Int, Int, Int) -> Bool
+pub fn is_valid_date(Int32, Int32, Int32) -> Bool
 
 pub let json_collation : Collation
 
-pub fn json_constructed_storage_bytes(String) -> Int raise SqlError
+pub fn json_constructed_storage_bytes(String) -> Int32 raise SqlError
 
 pub fn json_type_decimal(Double) -> String?
 
@@ -184,7 +184,7 @@ pub fn json_type_normalize(String) -> String raise SqlError
 
 pub fn json_type_to_text(String, SqlType) -> String raise SqlError
 
-pub fn language(Int) -> Language
+pub fn language(Int32) -> Language
 
 pub fn languages() -> Array[Language]
 
@@ -206,9 +206,9 @@ pub fn lob_variable_error() -> SqlError
 
 pub fn negate(Value, SqlType) -> Value raise SqlError
 
-pub fn not_supported(String, number? : Int) -> SqlError
+pub fn not_supported(String, number? : Int32) -> SqlError
 
-pub fn overflow_expression(SqlType, state? : Int) -> SqlError
+pub fn overflow_expression(SqlType, state? : Int32) -> SqlError
 
 pub fn parse_float_text(String) -> Double?
 
@@ -220,29 +220,29 @@ pub fn parse_temporal(String) -> ParsedTemporal raise TemporalParseError
 
 pub fn parse_xml(String, preserve? : Bool) -> Value raise SqlError
 
-pub fn pow10(Int) -> @bigint.BigInt
+pub fn pow10(Int32) -> @bigint.BigInt
 
-pub fn precedence(SqlType) -> Int
+pub fn precedence(SqlType) -> Int32
 
 pub fn prepare_arith(ArithOp, SqlType, SqlType, SqlType) -> ((Value, Value) -> Value raise SqlError)?
 
-pub fn render(Value, SqlType, Int?, target? : String, dates? : DateSettings) -> String raise SqlError
+pub fn render(Value, SqlType, Int32?, target? : String, dates? : DateSettings) -> String raise SqlError
 
-pub fn render_temporal(Value, SqlType, Int?, target? : String, dates? : DateSettings) -> String raise SqlError
+pub fn render_temporal(Value, SqlType, Int32?, target? : String, dates? : DateSettings) -> String raise SqlError
 
 pub fn replace_lone_surrogates(String) -> String
 
-pub fn round_ticks(Int64, Int) -> Int64
+pub fn round_ticks(Int64, Int32) -> Int64
 
-pub fn round_time_ticks(Int64, Int) -> Int64
+pub fn round_time_ticks(Int64, Int32) -> Int64
 
-pub fn scale_unit(Int) -> Int64
+pub fn scale_unit(Int32) -> Int64
 
 pub fn sort_key(Value, collation? : Collation, ansi? : Bool) -> SortKey
 
 pub fn sql_equal(Value, Value, collation? : Collation, ansi? : Bool) -> Bool? raise SqlError
 
-pub fn sql_error(Int, String, state? : Int, severity? : Int) -> SqlError
+pub fn sql_error(Int32, String, state? : Int32, severity? : Int32) -> SqlError
 
 pub let sql_latin1_general_cp1_ci_as : Collation
 
@@ -256,31 +256,31 @@ pub fn to_cp1252(String) -> String
 
 pub fn trim_spaces(String) -> String
 
-pub fn try_cast(Value, SqlType, SqlType, style? : Int, dates? : DateSettings) -> Value raise SqlError
+pub fn try_cast(Value, SqlType, SqlType, style? : Int32, dates? : DateSettings) -> Value raise SqlError
 
 pub fn type_clash_error(SqlType, SqlType) -> SqlError
 
-pub fn tz_count() -> Int
+pub fn tz_count() -> Int32
 
-pub fn tz_local_to_utc(Int, Int64) -> (Int64, Int)
+pub fn tz_local_to_utc(Int32, Int64) -> (Int64, Int32)
 
-pub fn tz_local_unsupported(Int, Int) -> Bool
+pub fn tz_local_unsupported(Int32, Int32) -> Bool
 
-pub fn tz_lookup(String) -> Int?
+pub fn tz_lookup(String) -> Int32?
 
-pub fn tz_name(Int) -> String
+pub fn tz_name(Int32) -> String
 
-pub fn tz_offset_at(Int, Int64) -> Int
+pub fn tz_offset_at(Int32, Int64) -> Int32
 
-pub fn tz_offset_info(Int, Int64) -> (Int, Bool)
+pub fn tz_offset_info(Int32, Int64) -> (Int32, Bool)
 
 pub fn unknown_collation_error(String) -> SqlError
 
 pub fn utf8_bytes(String) -> Bytes
 
-pub fn utf8_length(String) -> Int
+pub fn utf8_length(String) -> Int32
 
-pub fn utf8_prefix(String, Int) -> String
+pub fn utf8_prefix(String, Int32) -> String
 
 pub fn utf8_text(BytesView) -> String
 
@@ -292,44 +292,48 @@ pub fn variant_arith_error(ArithOp, SqlType, SqlType, a_name? : String, b_name? 
 
 pub fn variant_can_hold(SqlType) -> Bool
 
-pub fn variant_data_length(Value, SqlType) -> Int
+pub fn variant_data_length(Value, SqlType) -> Int32
 
 pub fn vector_base_conversion_error(VectorBase, VectorBase) -> SqlError
 
 pub fn vector_half_norm_error(String) -> SqlError
 
-pub fn vector_parse(String, Int, base? : VectorBase) -> VectorData raise SqlError
+pub fn vector_parse(String, Int32, base? : VectorBase) -> VectorData raise SqlError
 
 pub fn vector_running_average(Array[VectorData]) -> VectorData? raise SqlError
 
 pub fn xml_error(@xml.XmlError) -> SqlError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SqlError {
-  SqlError(number~ : Int, severity~ : Int, state~ : Int, message~ : String)
+  SqlError(number~ : Int32, severity~ : Int32, state~ : Int32, message~ : String)
   Suspend
-} derive(Eq, @debug.Debug)
+}
 pub fn SqlError::is_try_convertible(Self) -> Bool
 pub fn SqlError::message(Self) -> String
-pub fn SqlError::number(Self) -> Int
-pub fn SqlError::severity(Self) -> Int
-pub fn SqlError::state(Self) -> Int
+pub fn SqlError::number(Self) -> Int32
+pub fn SqlError::severity(Self) -> Int32
+pub fn SqlError::state(Self) -> Int32
 pub impl Show for SqlError
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror TemporalParseError {
   Invalid
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum ArithOp {
   Add
   Sub
   Mul
   Div
   Mod
-} derive(Eq, @debug.Debug)
+}
 pub fn ArithOp::name(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Collation {
   name : String
   kind : CollationKind
@@ -337,22 +341,24 @@ pub(all) struct Collation {
   accent_sensitive : Bool
   kana_sensitive : Bool
   width_sensitive : Bool
-  version : Int
+  version : Int32
   sql_collation : Bool
-  code_page : Int
-} derive(Eq, @debug.Debug)
-pub fn Collation::lcid(Self) -> Int
+  code_page : Int32
+}
+pub fn Collation::lcid(Self) -> Int32
 pub fn Collation::parse(String) -> Self?
 pub fn Collation::supplementary(Self) -> Bool
 pub fn Collation::turkish(Self) -> Bool
 pub fn Collation::utf8(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CollationKind {
   Linguistic
   Bin
   Bin2
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DateFormat {
   Mdy
   Dmy
@@ -360,37 +366,39 @@ pub(all) enum DateFormat {
   Ydm
   Myd
   Dym
-} derive(Eq, @debug.Debug)
+}
 pub fn DateFormat::name(Self) -> String
 pub fn DateFormat::parse(String) -> Self?
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DateSettings {
   format : DateFormat
-  language : Int
-} derive(Eq, @debug.Debug)
+  language : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub struct Decimal {
   coef : @bigint.BigInt
-  scale : Int
-} derive(Eq, @debug.Debug)
+  scale : Int32
+}
 pub fn Decimal::add(Self, Self) -> Self
 pub fn Decimal::coef(Self) -> @bigint.BigInt
-pub fn Decimal::compare(Self, Self) -> Int
-pub fn Decimal::digits(Self) -> Int
-pub fn Decimal::div(Self, Self, Int, rounding? : Rounding) -> Self
-pub fn Decimal::fits(Self, Int, Int, rounding? : Rounding) -> Bool
+pub fn Decimal::compare(Self, Self) -> Int32
+pub fn Decimal::digits(Self) -> Int32
+pub fn Decimal::div(Self, Self, Int32, rounding? : Rounding) -> Self
+pub fn Decimal::fits(Self, Int32, Int32, rounding? : Rounding) -> Bool
 pub fn Decimal::from_double_exact(Double) -> Self
-pub fn Decimal::from_int64(Int64, scale? : Int) -> Self
+pub fn Decimal::from_int64(Int64, scale? : Int32) -> Self
 pub fn Decimal::is_zero(Self) -> Bool
 pub fn Decimal::mul(Self, Self) -> Self
 pub fn Decimal::neg(Self) -> Self
-pub fn Decimal::new(@bigint.BigInt, Int) -> Self
+pub fn Decimal::new(@bigint.BigInt, Int32) -> Self
 pub fn Decimal::normalize(Self) -> Self
 pub fn Decimal::parse(StringView) -> Self?
 pub fn Decimal::rem(Self, Self) -> Self
-pub fn Decimal::rescale(Self, Int, rounding? : Rounding) -> Self
-pub fn Decimal::scale(Self) -> Int
-pub fn Decimal::sign(Self) -> Int
+pub fn Decimal::rescale(Self, Int32, rounding? : Rounding) -> Self
+pub fn Decimal::scale(Self) -> Int32
+pub fn Decimal::sign(Self) -> Int32
 pub fn Decimal::sub(Self, Self) -> Self
 pub fn Decimal::to_double(Self) -> Double
 pub fn Decimal::to_string(Self) -> String
@@ -398,33 +406,38 @@ pub fn Decimal::trunc_to_bigint(Self) -> @bigint.BigInt
 pub fn Decimal::zero() -> Self
 pub impl Show for Decimal
 
+#derive(Eq, @debug.Debug)
 pub(all) enum EmbeddingApi {
   OpenAI
   AzureOpenAI
   Ollama
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct EmbeddingRequest {
   body : String
-  retry_count : Int
-} derive(Eq, @debug.Debug)
+  retry_count : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct HttpRequest {
   url : String
   body : String
   headers : Array[(String, String)]
-  retry_count : Int
-  retry_statuses : Array[Int]
-} derive(Eq, @debug.Debug)
+  retry_count : Int32
+  retry_statuses : Array[Int32]
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum HttpResult {
-  HttpResponse(Int, String)
+  HttpResponse(Int32, String)
   HttpFailure(String)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct JsonData {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JsonData::checked_text(Self) -> String raise SqlError
 pub fn JsonData::index_paths(Self) -> Array[String]
 pub fn JsonData::index_scalar_paths(Self) -> Array[String]
@@ -436,71 +449,74 @@ pub fn JsonData::parse(String) -> Self raise SqlError
 pub fn JsonData::parse_raw_strings(String, Array[(String, Bytes)]) -> Self raise SqlError
 pub fn JsonData::query_result(Self, String, String, Bool) -> Self raise SqlError
 pub fn JsonData::scalar_text(Self, String) -> String raise SqlError
-pub fn JsonData::storage_bytes(Self) -> Int
+pub fn JsonData::storage_bytes(Self) -> Int32
 pub fn JsonData::text(Self) -> String
 pub fn JsonData::validate_openjson(Self, String) -> Unit raise SqlError
-pub fn JsonData::validate_path(Self, String, state? : Int) -> Unit raise SqlError
+pub fn JsonData::validate_path(Self, String, state? : Int32) -> Unit raise SqlError
 pub fn JsonData::validate_raw_path(Self, String) -> Unit raise SqlError
 
 pub(all) struct Language {
-  langid : Int
+  langid : Int32
   name : String
   alias_name : String
   dateformat : DateFormat
-  datefirst : Int
+  datefirst : Int32
   months : Array[String]
   short_months : Array[String]
   days : Array[String]
-  lcid : Int
-  msglangid : Int
+  lcid : Int32
+  msglangid : Int32
   changed_message : String
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ParsedTemporal {
-  date : (Int, Int, Int)?
+  date : (Int32, Int32, Int32)?
   time : Int64?
-  fraction_digits : Int
-  offset : Int?
-} derive(Eq, @debug.Debug)
+  fraction_digits : Int32
+  offset : Int32?
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Rounding {
   HalfAwayFromZero
   TowardZero
-} derive(Eq, @debug.Debug)
+}
 
 pub enum SortKey {
   KeyNull
   KeyInt(Int64, Value)
   KeyTicks(Int64, Value)
-  KeyText(FixedArray[Int], Value)
+  KeyText(FixedArray[Int32], Value)
   KeyValue(Value)
 }
-pub fn SortKey::exact_kind(Self) -> Int
+pub fn SortKey::exact_kind(Self) -> Int32
 pub impl Eq for SortKey
 pub impl Hash for SortKey
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SqlType {
   Bit
   TinyInt
   SmallInt
   Int
   BigInt
-  Decimal(Int, Int)
-  Numeric(Int, Int)
+  Decimal(Int32, Int32)
+  Numeric(Int32, Int32)
   Money
   SmallMoney
   Float
   Real
-  Char(Int, Collation)
-  VarChar(Int?, Collation)
-  NChar(Int, Collation)
-  NVarChar(Int?, Collation)
-  Binary(Int)
-  VarBinary(Int?)
+  Char(Int32, Collation)
+  VarChar(Int32?, Collation)
+  NChar(Int32, Collation)
+  NVarChar(Int32?, Collation)
+  Binary(Int32)
+  VarBinary(Int32?)
   Date
-  Time(Int)
-  DateTime2(Int)
-  DateTimeOffset(Int)
+  Time(Int32)
+  DateTime2(Int32)
+  DateTimeOffset(Int32)
   DateTime
   SmallDateTime
   UniqueIdentifier
@@ -508,11 +524,11 @@ pub(all) enum SqlType {
   Variant
   Xml
   Json
-  Vector(Int, VectorBase)
+  Vector(Int32, VectorBase)
   Text(Collation)
   NText(Collation)
   Image
-} derive(Eq, @debug.Debug)
+}
 pub fn SqlType::base_name(Self) -> String
 pub fn SqlType::clash_name(Self) -> String
 pub fn SqlType::collation(Self) -> Collation?
@@ -521,11 +537,12 @@ pub fn SqlType::is_lob(Self) -> Bool
 pub fn SqlType::is_unicode(Self) -> Bool
 pub fn SqlType::is_valid(Self) -> Bool
 pub fn SqlType::message_name(Self) -> String
-pub fn SqlType::precision_scale(Self) -> (Int, Int)?
+pub fn SqlType::precision_scale(Self) -> (Int32, Int32)?
 pub fn SqlType::to_sql(Self) -> String
 pub fn SqlType::with_collation(Self, Collation) -> Self
 pub impl Show for SqlType
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TypeFamily {
   FBit
   FInteger
@@ -542,49 +559,52 @@ pub(all) enum TypeFamily {
   FXml
   FJson
   FVector
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Value {
   Null
   Bit(Bool)
-  TinyInt(Int)
-  SmallInt(Int)
-  Int(Int)
+  TinyInt(Int32)
+  SmallInt(Int32)
+  Int(Int32)
   BigInt(Int64)
   Decimal(Decimal)
   Money(Int64)
   Float(Double)
   String(String)
   Binary(Bytes)
-  Date(Int)
+  Date(Int32)
   Time(Int64)
   DateTime2(Int64)
-  DateTimeOffset(Int64, Int)
-  DateTime(Int, Int)
-  SmallDateTime(Int, Int)
+  DateTimeOffset(Int64, Int32)
+  DateTime(Int32, Int32)
+  SmallDateTime(Int32, Int32)
   Guid(Bytes)
   Variant(Value, SqlType)
   Xml(@xml.Xml)
   Vector(VectorData)
   NativeJson(JsonData)
-} derive(Eq, @debug.Debug)
+}
 pub fn Value::as_decimal(Self) -> Decimal?
 pub fn Value::as_int64(Self) -> Int64?
 pub fn Value::int64_or(Self, Int64) -> Int64
 pub fn Value::is_null(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum VectorBase {
   Float32
   Float16
-} derive(Eq, @debug.Debug)
-pub fn VectorBase::bytes(Self) -> Int
+}
+pub fn VectorBase::bytes(Self) -> Int32
 pub fn VectorBase::name(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct VectorData {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn VectorData::base(Self) -> VectorBase
-pub fn VectorData::dimensions(Self) -> Int
+pub fn VectorData::dimensions(Self) -> Int32
 pub fn VectorData::distance(Self, Self, String) -> Double raise SqlError
 pub fn VectorData::norm(Self, String) -> Double raise SqlError
 pub fn VectorData::normalize(Self, String) -> Self raise SqlError

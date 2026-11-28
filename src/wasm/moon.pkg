@@ -5,12 +5,13 @@ import {
   "moonbitlang/core/encoding/utf8",
 }
 
+pkgtype(kind: "foreign_library")
+
 supported_targets = "+wasm-gc"
 
 options(
   link: {
     "wasm-gc": {
-      "exports": [ "reserve", "create", "handle", "version", "tls_identity" ],
       "export-memory-name": "memory",
       "memory-limits": { "min": 1, "max": 65536 },
     },

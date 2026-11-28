@@ -74,9 +74,9 @@ script-mode files in `scripts/` (agent guide: `docs/moonbit/agent-guide/SKILL.md
 "Script Mode"), not Python. New automation goes there too; shell stays only a
 thin launcher. Conventions:
 
-- One self-contained file per tool: an `import { ... }` header of registry
-  packages (`moonbitlang/core/*`, `moonbitlang/async/*`; versions are not
-  pinned, the cache resolves them), then `fn main` / `async fn main`. Scripts
+- Put the script imports between two lines containing `----` at the very
+  beginning of each file. Pin external async imports to the version in
+  `moon.mod`. Core imports come from the installed toolchain. Scripts
   cannot import `mirek/bitsql/*` packages or each other: related tools share
   a file via a subcommand.
 - Run from the repo root (`moon run scripts/x.mbtx [args]`, script flags after

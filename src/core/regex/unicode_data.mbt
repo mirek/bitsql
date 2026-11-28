@@ -206,17 +206,17 @@ let unicode_range_text : String =
   #|Zs:32,32,160,160,5760,5760,8192,8202,8239,8239,8287,8287,12288,12288
 
 ///|
-let unicode_range_table : Ref[Map[String, Array[(Int, Int)]]?] = Ref(None)
+let unicode_range_table : Ref[Map[String, Array[(Int32, Int32)]]?] = Ref(None)
 
 ///|
-fn unicode_ranges(name : String) -> Array[(Int, Int)]? {
+fn unicode_ranges(name : String) -> Array[(Int32, Int32)]? {
   if name == "Any" {
     return Some([(0, 0x10FFFF)])
   }
   let table = match unicode_range_table.val {
     Some(table) => table
     None => {
-      let table : Map[String, Array[(Int, Int)]] = Map([])
+      let table : Map[String, Array[(Int32, Int32)]] = Map([])
       for line in unicode_range_text.split("\n") {
         guard line.split_once(":") is Some((key, body)) else { continue }
         let key = key.to_owned()
@@ -608,10 +608,10 @@ let unicode_fold_text : String =
   #|125218,125251,-34
 
 ///|
-let unicode_fold_table : Ref[Array[(Int, Int, Int)]?] = Ref(None)
+let unicode_fold_table : Ref[Array[(Int32, Int32, Int32)]?] = Ref(None)
 
 ///|
-fn unicode_fold_ranges() -> Array[(Int, Int, Int)] {
+fn unicode_fold_ranges() -> Array[(Int32, Int32, Int32)] {
   if unicode_fold_table.val is Some(table) {
     return table
   }
@@ -621,7 +621,7 @@ fn unicode_fold_ranges() -> Array[(Int, Int, Int)] {
 }
 
 ///|
-fn unicode_fold(value : Int) -> Int {
+fn unicode_fold(value : Int32) -> Int32 {
   let ranges = unicode_fold_ranges()
   let mut low = 0
   let mut high = ranges.length()

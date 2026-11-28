@@ -2,7 +2,7 @@
 # with no emulation: arm64 on Apple Silicon (Docker Desktop's Linux VM shares the
 # host architecture). It holds the MoonBit toolchain pinned to the host's moonc,
 # the same bookworm glibc (2.36) and gcc as scripts/xbuild, and Node for the harness.
-FROM node:24-bookworm-slim
+FROM node:26.13.1-bookworm-slim
 ARG MOONC_VERSION
 RUN test -n "$MOONC_VERSION" \
  && apt-get update \

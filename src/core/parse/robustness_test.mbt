@@ -1,6 +1,6 @@
 ///|
 /// Parses `sql`, returning an error number or 0; must never panic.
-fn outcome(sql : String) -> Int {
+fn outcome(sql : String) -> Int32 {
   try @parse.parse_batch(sql) catch {
     e => e.number()
   } noraise {
@@ -11,16 +11,16 @@ fn outcome(sql : String) -> Int {
 ///|
 test "every prefix of every test query parses or errors cleanly" {
   let mut checked = 0
-  let numbers : Map[Int, Bool] = Map([])
+  let numbers : Map[Int32, Bool] = Map([])
   for q in corpus {
     for i in 0..<=q.length() {
-      let n = outcome(q.view(end_offset=i).to_owned())
+      let n = outcome(q.clamped_view(end=i).to_owned())
       numbers[n] = true
       checked += 1
     }
     // Also every suffix, which starts mid-token.
     for i in 0..<q.length() {
-      let n = outcome(q.view(start_offset=i).to_owned())
+      let n = outcome(q.clamped_view(start=i).to_owned())
       numbers[n] = true
       checked += 1
     }

@@ -3,7 +3,7 @@
 // tinyint, smallint, int, bigint ("value" or "number/state").
 
 ///|
-let unicode_integer_cases : Array[(String, Array[Int], Array[String])] = [
+let unicode_integer_cases : Array[(String, Array[Int32], Array[String])] = [
   ("empty", [], ["0", "0", "0", "0"]),
   ("spaces", [32, 32, 32], ["0", "0", "0", "0"]),
   ("positive", [43, 48, 48, 55], ["7", "7", "7", "7"]),

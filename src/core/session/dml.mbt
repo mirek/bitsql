@@ -1,7 +1,7 @@
 ///|
 /// A resolved DML target.
 priv struct Target {
-  scope : Int
+  scope : Int32
   table : @store.Table
   /// "schema.name" as SQL Server prints it in messages.
   display : String
@@ -73,7 +73,7 @@ fn Session::dml_target(self : Session, r : @ast.TableRef) -> Target raise {
 /// columns and CHECK constraints calling user functions or sequences.
 fn Session::check_other_db_target(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
 ) -> Unit raise @types.SqlError {
   let db = self.db_of(scope)
@@ -279,7 +279,11 @@ fn Session::eval_default(
 /// ('#') and table variables ('@') by id (ids are unique per server),
 /// database tables by "database:id" of the table's database `scope`
 /// (RESTORE copies keep object ids).
-fn Session::ident_key(self : Session, scope : Int, t : @store.Table) -> String {
+fn Session::ident_key(
+  self : Session,
+  scope : Int32,
+  t : @store.Table,
+) -> String {
   if scope == 1 ||
     scope == 3 ||
     t.name.has_prefix("#") ||
@@ -293,7 +297,7 @@ fn Session::ident_key(self : Session, scope : Int, t : @store.Table) -> String {
 ///|
 fn Session::next_identity(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   id : @store.Identity,
 ) -> Int64 {
@@ -310,7 +314,7 @@ fn Session::next_identity(
 /// The value the next generated identity would take, without consuming it.
 fn Session::peek_identity(
   self : Session,
-  scope : Int,
+  scope : Int32,
   t : @store.Table,
   id : @store.Identity,
 ) -> Int64 {
@@ -403,10 +407,10 @@ fn Session::check_row(
   db : @store.Db,
   row : Array[@types.Value],
   verb : String,
-  constraints? : Bool = true,
-  touched? : Array[Int],
-  fks? : Bool = true,
-  self_fks? : Bool = true,
+  constraints~ : Bool = true,
+  touched? : Array[Int32],
+  fks~ : Bool = true,
+  self_fks~ : Bool = true,
 ) -> Unit raise {
   let t = target.table
   self.check_index_options(t)
@@ -427,7 +431,7 @@ fn Session::check_row(
   if !constraints {
     return
   }
-  let uses = (cols : Array[Int]) => {
+  let uses = (cols : Array[Int32]) => {
     match touched {
       None => true
       Some(ts) => cols.iter().any(c => ts.contains(c))
@@ -472,7 +476,7 @@ fn Session::check_row(
 
 ///|
 /// Ordinals of the columns a CHECK expression references.
-fn check_ordinals(t : @store.Table, expr : String) -> Array[Int] {
+fn check_ordinals(t : @store.Table, expr : String) -> Array[Int32] {
   check_columns(expr).filter_map(n => t.column_index(n))
 }
 
@@ -608,7 +612,7 @@ fn PendingInserts::add(
   }
   for i, k in keys {
     if k is Some(key) {
-      self.keys[i].add(key)
+      self.keys[i].insert(key)
     }
   }
   self.rows.push((rowid, row))
@@ -620,7 +624,7 @@ fn PendingInserts::add(
 fn PendingInserts::flush(
   self : PendingInserts,
   db : @store.Db,
-  id : Int,
+  id : Int32,
 ) -> @store.Db {
   let out = db.insert_rows(id, self.rows)
   self.rows.clear()

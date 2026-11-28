@@ -115,7 +115,7 @@ fn wait_conversion_error() -> @types.SqlError {
 /// `h:m[:s[.f|:f]]` with h 0–23, m and s 0–59, 1–3 fraction digits (`.5` is
 /// 500 ms, `:5` is 5 ms); an optional upper-case ` AM`/` PM` after a blank
 /// (12 AM is hour 0, 0 PM is invalid, 13 PM stays 13).
-fn parse_wait_time(s : String) -> Int? {
+fn parse_wait_time(s : String) -> Int32? {
   // tokens: (kind, text, preceded by a blank); kind 'n' number, 'w' word,
   // or the punctuation character itself
   let toks : Array[(Char, String, Bool)] = []

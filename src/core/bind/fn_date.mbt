@@ -90,7 +90,7 @@ fn bind_date_fn(
   call : @ast.FuncCall,
 ) -> @ir.Expr? raise @types.SqlError {
   let args = call.args
-  let b = (i : Int) => bind_expr(env, args[i])
+  let b = (i : Int32) => bind_expr(env, args[i])
   let r = match name {
     "DATEADD" => {
       arity_n(name, args, 3)
@@ -228,7 +228,7 @@ fn scale_arg(
   env : Env,
   e : @ast.Expr,
   tname : String,
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   let x = bind_expr(env, e)
   let not_constant = err(
     10760,
@@ -264,7 +264,7 @@ fn from_parts(
   env : Env,
   name : String,
   args : Array[@ast.Expr],
-  n : Int,
+  n : Int32,
   ty : @types.SqlType,
 ) -> @ir.Expr raise @types.SqlError {
   arity_n(name, args, n)

@@ -23,7 +23,7 @@ fn checksum_agg(values : Array[(@types.Value, Row)]) -> @types.Value {
 /// Largest number of distinct values for which APPROX_COUNT_DISTINCT is
 /// known to equal the exact count: captured over 8 types and 3 value
 /// sequences, SQL Server's estimate first differs at 31 distinct values.
-const APPROX_EXACT_LIMIT : Int = 30
+const APPROX_EXACT_LIMIT : Int32 = 30
 
 ///|
 fn approx_count_distinct(
@@ -78,7 +78,7 @@ fn percentile_value(
     }
     return @types.cast(values[i - 1], key_ty, call.ty)
   }
-  let at = (i : Int) => {
+  let at = (i : Int32) => {
     match @types.cast(values[i], key_ty, Float) {
       Float(f) => f
       _ => 0.0
@@ -99,8 +99,8 @@ fn percentile_value(
 fn run_unpivot(
   ctx : Ctx,
   input : @ir.Plan,
-  keep : Array[Int],
-  columns : Array[Int],
+  keep : Array[Int32],
+  columns : Array[Int32],
   names : Array[String],
   emit : (Row) -> Unit raise @types.SqlError,
 ) -> Unit raise @types.SqlError {

@@ -78,7 +78,7 @@ fn map_expr(
 fn any_expr(
   e : @ast.Expr,
   pred : (@ast.Expr) -> Bool,
-  subqueries? : Bool = false,
+  subqueries~ : Bool = false,
 ) -> Bool {
   let found = Ref(false)
   ignore(

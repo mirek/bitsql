@@ -4,13 +4,13 @@
 priv struct RequestSnapshot {
   dbs : Map[String, @store.Db]
   db_names : Map[String, String]
-  db_ids : Map[String, Int]
+  db_ids : Map[String, Int32]
   temp : @store.Db
   tvars : @store.Db
   tx : Tx?
-  trancount : Int
-  xact_state : Int
-  error : Int
+  trancount : Int32
+  xact_state : Int32
+  error : Int32
   rowcount : Int64
   rng : UInt64
   rand_s1 : Int64
@@ -20,10 +20,10 @@ priv struct RequestSnapshot {
   database : String
   nocount : Bool
   xact_abort : Bool
-  option_bits : Int
-  identity_insert : Int?
+  option_bits : Int32
+  identity_insert : Int32?
   dbts : Int64
-  datefirst : Int
+  datefirst : Int32
   dates : @types.DateSettings
   db_options : Map[String, DbOptions]
 }
@@ -179,7 +179,7 @@ pub fn Session::is_parked(self : Session) -> Bool {
 ///|
 /// Milliseconds the engine should wait before failing the parked request
 /// with 1222 (SET LOCK_TIMEOUT), if any.
-pub fn Session::wait_timeout(self : Session) -> Int? {
+pub fn Session::wait_timeout(self : Session) -> Int32? {
   guard self.parked else { return None }
   match self.wait_ms {
     Some(ms) if ms > 0 => Some(ms)

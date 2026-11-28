@@ -4,12 +4,12 @@
 let coll : @types.Collation = @types.default_collation
 
 ///|
-fn vc(n? : Int) -> @types.SqlType {
+fn vc(n? : Int32) -> @types.SqlType {
   @types.VarChar(n, coll)
 }
 
 ///|
-fn nvc(n? : Int) -> @types.SqlType {
+fn nvc(n? : Int32) -> @types.SqlType {
   @types.NVarChar(n, coll)
 }
 
@@ -66,8 +66,8 @@ fn ty_of(v : @types.Value) -> @types.SqlType {
 fn text_of(
   v : @types.Value,
   from : @types.SqlType,
-  style? : Int,
-  to? : @types.SqlType = vc(),
+  style? : Int32,
+  to~ : @types.SqlType = vc(),
 ) -> String {
   let r = outcome(() => @types.cast(v, from, to, style?))
   if r.has_prefix("ok '") {

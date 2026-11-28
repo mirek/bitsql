@@ -7,133 +7,137 @@ import {
 }
 
 // Values
-pub fn key_comparator(Array[@types.SqlType], Array[Bool]) -> (Array[@types.Value], Array[@types.Value]) -> Int
+pub fn key_comparator(Array[@types.SqlType], Array[Bool]) -> (Array[@types.Value], Array[@types.Value]) -> Int32
 
 pub fn qualified_key(String, String) -> String
 
 pub fn same_index_entries(Table, Array[@types.Value], Array[@types.Value]) -> Bool
 
-pub fn vector_build(Array[(Int, @types.VectorData)], Int, VectorMetric, alignment? : Int) -> VectorGraph raise @types.SqlError
+pub fn vector_build(Array[(Int32, @types.VectorData)], Int32, VectorMetric, alignment? : Int32) -> VectorGraph raise @types.SqlError
 
-pub fn vector_prune(Array[VectorCandidate], VectorMetric) -> Array[Int] raise @types.SqlError
+pub fn vector_prune(Array[VectorCandidate], VectorMetric) -> Array[Int32] raise @types.SqlError
 
-pub fn vector_search(Array[VectorNode], Int, @types.VectorData, VectorMetric, Int) -> Array[VectorCandidate] raise @types.SqlError
+pub fn vector_search(Array[VectorNode], Int32, @types.VectorData, VectorMetric, Int32) -> Array[VectorCandidate] raise @types.SqlError
 
-pub fn vector_seed(Array[(Int, @types.VectorData)], VectorMetric) -> Int? raise @types.SqlError
+pub fn vector_seed(Array[(Int32, @types.VectorData)], VectorMetric) -> Int32? raise @types.SqlError
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct Check {
-  id : Int
+  id : Int32
   name : String
   expr : String
   enabled : Bool
   not_trusted : Bool
-  column_id : Int
+  column_id : Int32
   auto_named : Bool
   not_for_replication : Bool
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct Column {
-  column_id : Int
+  column_id : Int32
   name : String
   ty : @types.SqlType
   nullable : Bool
   identity : Identity?
   default_ : String?
   default_name : String?
-  default_id : Int
+  default_id : Int32
   default_auto : Bool
   computed : String?
   result_nullable : Bool
   persisted : Bool
   rowguidcol : Bool
-  user_type : Int?
-} derive(@debug.Debug)
+  user_type : Int32?
+}
 
 pub struct Db {
   // private fields
 }
 pub fn Db::add_module(Self, Module) -> Self
-pub fn Db::add_schema(Self, String, Int) -> Self
+pub fn Db::add_schema(Self, String, Int32) -> Self
 pub fn Db::add_type(Self, UserType) -> Self
 pub fn Db::alter_table(Self, Table, convert? : (Array[@types.Value]) -> Array[@types.Value]) -> Self
-pub fn Db::configuration(Self, Int) -> (Int, Int)?
+pub fn Db::configuration(Self, Int32) -> (Int32, Int32)?
 pub fn Db::create_table(Self, Table) -> Self
-pub fn Db::delete_row(Self, Int, Int64) -> Self
-pub fn Db::delete_rows(Self, Int, Array[Int64]) -> Self
+pub fn Db::delete_row(Self, Int32, Int64) -> Self
+pub fn Db::delete_rows(Self, Int32, Array[Int64]) -> Self
 pub fn Db::drop_external_model(Self, String) -> Self
-pub fn Db::drop_object(Self, Int) -> Self
+pub fn Db::drop_object(Self, Int32) -> Self
 pub fn Db::drop_schema(Self, String) -> Self
-pub fn Db::drop_type(Self, Int) -> Self
-pub fn Db::drop_xprop(Self, Int, Int, Int, String) -> Self
+pub fn Db::drop_type(Self, Int32) -> Self
+pub fn Db::drop_xprop(Self, Int32, Int32, Int32, String) -> Self
 pub fn Db::empty() -> Self
 pub fn Db::external_model(Self, String) -> ExternalModel?
 pub fn Db::external_models(Self) -> Array[ExternalModel]
-pub fn Db::find_key(Self, Int, Int, Array[@types.Value]) -> Int64?
-pub fn Db::get_module(Self, Int) -> Module?
-pub fn Db::get_type(Self, Int) -> UserType?
+pub fn Db::find_key(Self, Int32, Int32, Array[@types.Value]) -> Int64?
+pub fn Db::get_module(Self, Int32) -> Module?
+pub fn Db::get_type(Self, Int32) -> UserType?
 pub fn Db::has_external_models(Self) -> Bool
 pub fn Db::has_tables(Self) -> Bool
-pub fn Db::insert_row(Self, Int, Int64, Array[@types.Value]) -> Self
-pub fn Db::insert_rows(Self, Int, Array[(Int64, Array[@types.Value])]) -> Self
-pub fn Db::lookup(Self, String, String) -> Int?
+pub fn Db::insert_row(Self, Int32, Int64, Array[@types.Value]) -> Self
+pub fn Db::insert_rows(Self, Int32, Array[(Int64, Array[@types.Value])]) -> Self
+pub fn Db::lookup(Self, String, String) -> Int32?
 pub fn Db::lookup_type(Self, String, String) -> UserType?
 pub fn Db::modules(Self) -> Array[Module]
-pub fn Db::next_schema_id(Self) -> Int
-pub fn Db::next_type_id(Self) -> Int
+pub fn Db::next_schema_id(Self) -> Int32
+pub fn Db::next_type_id(Self) -> Int32
 pub fn Db::put_external_model(Self, ExternalModel) -> Self
 pub fn Db::rebase(Self, Self, Self) -> Self?
 pub fn Db::rename_module(Self, Module) -> Self
-pub fn Db::replace_row(Self, Int, Int64, Array[@types.Value]) -> Self
-pub fn Db::replace_rows(Self, Int, Array[(Int64, Array[@types.Value])]) -> Self
+pub fn Db::replace_row(Self, Int32, Int64, Array[@types.Value]) -> Self
+pub fn Db::replace_rows(Self, Int32, Array[(Int64, Array[@types.Value])]) -> Self
 pub fn Db::replace_table(Self, Table, Array[(Int64, Array[@types.Value])]) -> Self
-pub fn Db::row(Self, Int, Int64) -> Array[@types.Value]?
-pub fn Db::row_count(Self, Int) -> Int
-pub fn Db::rows(Self, Int) -> Array[(Int64, Array[@types.Value])]
+pub fn Db::row(Self, Int32, Int64) -> Array[@types.Value]?
+pub fn Db::row_count(Self, Int32) -> Int32
+pub fn Db::rows(Self, Int32) -> Array[(Int64, Array[@types.Value])]
 pub fn Db::same_catalog(Self, Self) -> Bool
-pub fn Db::same_table_data(Self, Self, Int) -> Bool
-pub fn Db::schema_id(Self, String) -> Int?
-pub fn Db::schema_name(Self, Int) -> String?
-pub fn Db::schema_names(Self) -> Array[(String, Int)]
-pub fn Db::seek(Self, Int, Int, lo? : Array[@types.Value], hi? : Array[@types.Value]) -> Array[Int64]
-pub fn Db::seek_json_path(Self, Int, Int, String) -> Array[Int64]
-pub fn Db::set_configuration(Self, Int, Int, Int) -> Self
+pub fn Db::same_table_data(Self, Self, Int32) -> Bool
+pub fn Db::schema_id(Self, String) -> Int32?
+pub fn Db::schema_name(Self, Int32) -> String?
+pub fn Db::schema_names(Self) -> Array[(String, Int32)]
+pub fn Db::seek(Self, Int32, Int32, lo? : Array[@types.Value], hi? : Array[@types.Value]) -> Array[Int64]
+pub fn Db::seek_json_path(Self, Int32, Int32, String) -> Array[Int64]
+pub fn Db::set_configuration(Self, Int32, Int32, Int32) -> Self
 pub fn Db::set_xprop(Self, ExtendedProperty) -> Self
-pub fn Db::table(Self, Int) -> Table?
-pub fn Db::table_data(Self, Int) -> TableData?
+pub fn Db::table(Self, Int32) -> Table?
+pub fn Db::table_data(Self, Int32) -> TableData?
 pub fn Db::tables(Self) -> Array[Table]
-pub fn Db::truncate(Self, Int) -> Self
-pub fn Db::update_row(Self, Int, Int64, Array[@types.Value]) -> Self
+pub fn Db::truncate(Self, Int32) -> Self
+pub fn Db::update_row(Self, Int32, Int64, Array[@types.Value]) -> Self
 pub fn Db::user_types(Self) -> Array[UserType]
-pub fn Db::vector_graph(Self, Int, Int) -> VectorGraph?
-pub fn Db::with_vector_graph(Self, Int, Int, VectorGraph) -> Self
-pub fn Db::xprop(Self, Int, Int, Int, String) -> ExtendedProperty?
+pub fn Db::vector_graph(Self, Int32, Int32) -> VectorGraph?
+pub fn Db::with_vector_graph(Self, Int32, Int32, VectorGraph) -> Self
+pub fn Db::xprop(Self, Int32, Int32, Int32, String) -> ExtendedProperty?
 pub fn Db::xprops(Self) -> Array[ExtendedProperty]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ExtendedProperty {
-  class : Int
-  major_id : Int
-  minor_id : Int
+  class : Int32
+  major_id : Int32
+  minor_id : Int32
   name : String
   value : @types.Value
-} derive(Eq, @debug.Debug)
+}
 
 pub(all) struct ExternalModel {
-  id : Int
+  id : Int32
   name : String
-  principal_id : Int
+  principal_id : Int32
   location : String
   api_format : String
   model : String
-  credential_id : Int?
+  credential_id : Int32?
   parameters : @types.JsonData?
   local_runtime_path : String?
   created : Int64
   modified : Int64
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FilterOp {
   FEq
   FNe
@@ -141,60 +145,65 @@ pub(all) enum FilterOp {
   FLe
   FGt
   FGe
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) enum FilterTerm {
-  FIsNull(Int)
-  FCompare(Int, FilterOp, @types.Value)
-} derive(@debug.Debug)
+  FIsNull(Int32)
+  FCompare(Int32, FilterOp, @types.Value)
+}
 
+#derive(@debug.Debug)
 pub(all) struct ForeignKey {
-  id : Int
+  id : Int32
   name : String
-  columns : Array[Int]
-  ref_table : Int
-  ref_columns : Array[Int]
+  columns : Array[Int32]
+  ref_table : Int32
+  ref_columns : Array[Int32]
   on_delete : RefAction
   on_update : RefAction
   enabled : Bool
   not_trusted : Bool
   auto_named : Bool
   not_for_replication : Bool
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Identity {
   seed : Int64
   increment : Int64
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct Index {
   json : JsonIndex?
   vector : VectorIndex?
-  index_id : Int
-  object_id : Int
+  index_id : Int32
+  object_id : Int32
   name : String
   auto_named : Bool
   unique : Bool
   primary : Bool
   clustered : Bool
-  columns : Array[(Int, Bool)]
-  included : Array[Int]
+  columns : Array[(Int32, Bool)]
+  included : Array[Int32]
   filter : String?
-  not_null_filter : Array[Int]
+  not_null_filter : Array[Int32]
   filter_terms : Array[FilterTerm]
-  fill_factor : Int
+  fill_factor : Int32
   ignore_dup_key : Bool
   is_constraint : Bool
   disabled : Bool
-} derive(@debug.Debug)
+}
 pub fn Index::covers(Self, Array[@types.Value]) -> Bool
 
 pub struct IndexData {
   // private fields
 }
 
+#derive(@debug.Debug)
 pub(all) struct JsonIndex {
-  internal_id : Int
+  internal_id : Int32
   created : Int64
   modified : Int64
   disabled_rows : Int64?
@@ -204,16 +213,17 @@ pub(all) struct JsonIndex {
   padded : Bool
   row_locks : Bool
   page_locks : Bool
-  compression : Int
-} derive(@debug.Debug)
+  compression : Int32
+}
 
+#derive(@debug.Debug)
 pub(all) struct Module {
-  id : Int
+  id : Int32
   schema : String
   name : String
   kind : ObjectKind
   definition : String
-  parent : Int?
+  parent : Int32?
   created : Int64
   modified : Int64
   disabled : Bool
@@ -224,10 +234,11 @@ pub(all) struct Module {
   returns : @types.SqlType?
   ansi_nulls : Bool
   quoted_identifier : Bool
-} derive(@debug.Debug)
+}
 
 type Node[K, V]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ObjectKind {
   UserTable
   View
@@ -238,7 +249,7 @@ pub(all) enum ObjectKind {
   Trigger
   Sequence
   Synonym
-} derive(Eq, @debug.Debug)
+}
 pub fn ObjectKind::code(Self) -> (String, String)
 
 pub struct PMap[K, V] {
@@ -248,8 +259,8 @@ pub fn[K, V] PMap::add(Self[K, V], K, V) -> Self[K, V]
 pub fn[K, V] PMap::add_all(Self[K, V], Array[(K, V)]) -> Self[K, V]
 pub fn[K, V] PMap::check_invariants(Self[K, V]) -> Bool
 pub fn[K, V] PMap::contains(Self[K, V], K) -> Bool
-pub fn[K, V] PMap::empty((K, K) -> Int) -> Self[K, V]
-pub fn[K, V] PMap::from_sorted(Array[(K, V)], (K, K) -> Int) -> Self[K, V]
+pub fn[K, V] PMap::empty((K, K) -> Int32) -> Self[K, V]
+pub fn[K, V] PMap::from_sorted(Array[(K, V)], (K, K) -> Int32) -> Self[K, V]
 pub fn[K, V] PMap::get(Self[K, V], K) -> V?
 pub fn[K, V] PMap::is_empty(Self[K, V]) -> Bool
 pub fn[K, V] PMap::iter(Self[K, V]) -> Iter[(K, V)]
@@ -258,17 +269,19 @@ pub fn[K, V] PMap::min(Self[K, V]) -> (K, V)?
 pub fn[K, V] PMap::range(Self[K, V], lo? : K, hi? : K, lo_incl? : Bool, hi_incl? : Bool) -> Iter[(K, V)]
 pub fn[K, V] PMap::remove(Self[K, V], K) -> Self[K, V]
 pub fn[K, V] PMap::retain(Self[K, V], (K, V) -> Bool) -> Self[K, V]
-pub fn[K, V] PMap::size(Self[K, V]) -> Int
+pub fn[K, V] PMap::size(Self[K, V]) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RefAction {
   NoAction
   Cascade
   SetNull
   SetDefault
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct Table {
-  id : Int
+  id : Int32
   schema : String
   name : String
   columns : Array[Column]
@@ -277,12 +290,12 @@ pub(all) struct Table {
   foreign_keys : Array[ForeignKey]
   created : Int64
   modified : Int64
-  max_column_id : Int
+  max_column_id : Int32
   ansi_nulls : Bool
   lob_used : Bool
-} derive(@debug.Debug)
-pub fn Table::column_by_id(Self, Int) -> Column?
-pub fn Table::column_index(Self, String) -> Int?
+}
+pub fn Table::column_by_id(Self, Int32) -> Column?
+pub fn Table::column_index(Self, String) -> Int32?
 pub fn Table::has_lob(Self) -> Bool
 pub fn Table::primary_key(Self) -> Index?
 
@@ -291,18 +304,19 @@ pub struct TableData {
   indexes : Array[IndexData]
 }
 
+#derive(@debug.Debug)
 pub(all) struct UserType {
-  id : Int
+  id : Int32
   schema : String
   name : String
   base : @types.SqlType?
   nullable : Bool
   table : Table?
   created : Int64
-} derive(@debug.Debug)
+}
 
 pub(all) struct VectorCandidate {
-  key : Int
+  key : Int32
   vector : @types.VectorData
   distance : Double
 }
@@ -310,28 +324,30 @@ pub(all) struct VectorCandidate {
 pub struct VectorGraph {
   // private fields
 }
-pub fn VectorGraph::new(Array[VectorNode], Int) -> Self
+pub fn VectorGraph::new(Array[VectorNode], Int32) -> Self
 pub fn VectorGraph::nodes(Self) -> Array[VectorNode]
-pub fn VectorGraph::search(Self, @types.VectorData, VectorMetric, Int) -> Array[VectorCandidate] raise @types.SqlError
+pub fn VectorGraph::search(Self, @types.VectorData, VectorMetric, Int32) -> Array[VectorCandidate] raise @types.SqlError
 pub fn VectorGraph::search_parameters(Self, @types.VectorData, VectorMetric, Int64, Int64, Int64) -> Array[VectorCandidate] raise @types.SqlError
 
+#derive(@debug.Debug)
 pub(all) struct VectorIndex {
   metric : VectorMetric
-  start : Int
+  start : Int32
   parameters : String
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum VectorMetric {
   Cosine
   Euclidean
   Dot
-} derive(Eq, @debug.Debug)
+}
 pub fn VectorMetric::text(Self) -> String
 
 pub(all) struct VectorNode {
-  key : Int
+  key : Int32
   vector : @types.VectorData
-  neighbors : Array[Int]
+  neighbors : Array[Int32]
 }
 
 // Type aliases

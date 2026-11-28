@@ -1,8 +1,8 @@
 ///|
 /// Location of a selected value in the document text.
 priv struct Hit {
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
   kind : Kind
 }
 
@@ -22,7 +22,7 @@ priv enum Selection {
 /// at position 1, a literal '1' at position 0).
 fn root_scanner(
   doc : String,
-  doc_state : Int,
+  doc_state : Int32,
   lob : Bool,
 ) -> Scanner raise JsonError {
   let s : Scanner = { text: doc, pos: 0, doc_state, }
@@ -46,8 +46,8 @@ fn root_scanner(
 fn select(
   doc : String,
   path : Path,
-  doc_state : Int,
-  lob? : Bool = false,
+  doc_state : Int32,
+  lob~ : Bool = false,
 ) -> Hit? raise JsonError {
   let s = root_scanner(doc, doc_state, lob)
   match walk(s, path.steps, path.steps.length()) {
@@ -64,7 +64,11 @@ fn select(
 /// Follows `steps[0:count]` (single-value steps) from the root; returns the
 /// depth of the reached value (the scanner sits on it) or None after the
 /// miss rules of `select`.
-fn walk(s : Scanner, steps : Array[Step], count : Int) -> Int? raise JsonError {
+fn walk(
+  s : Scanner,
+  steps : Array[Step],
+  count : Int32,
+) -> Int32? raise JsonError {
   let doc = s.text
   let mut depth = 0
   for i in 0..<count {
@@ -174,8 +178,8 @@ fn trailing(s : Scanner) -> Unit raise JsonError {
 fn select_all(
   doc : String,
   path : Path,
-  doc_state : Int,
-  lob? : Bool = false,
+  doc_state : Int32,
+  lob~ : Bool = false,
 ) -> Selection raise JsonError {
   let s = root_scanner(doc, doc_state, lob)
   let mut first = 0
@@ -201,8 +205,8 @@ fn select_all(
 fn collect(
   s : Scanner,
   path : Path,
-  i : Int,
-  depth : Int,
+  i : Int32,
+  depth : Int32,
   acc : Array[Hit],
 ) -> Bool raise JsonError {
   let steps = path.steps
@@ -311,7 +315,7 @@ fn collect(
 }
 
 ///|
-fn validate_document(doc : String, doc_state : Int) -> Unit raise JsonError {
+fn validate_document(doc : String, doc_state : Int32) -> Unit raise JsonError {
   let s : Scanner = { text: doc, pos: 0, doc_state, }
   s.ws()
   ignore(s.skip_value(0))

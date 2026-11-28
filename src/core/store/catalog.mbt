@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct Identity {
   seed : Int64
   increment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Column definition. Default and computed expressions are kept as SQL text
 /// (re-parsed by the binder, like SQL Server's sys.default_constraints /
 /// sys.computed_columns definitions).
+#derive(Debug)
 pub(all) struct Column {
   /// sys.columns.column_id: stable, never reused after DROP COLUMN.
-  column_id : Int
+  column_id : Int32
   name : String
   ty : @types.SqlType
   nullable : Bool
@@ -18,7 +20,7 @@ pub(all) struct Column {
   default_ : String?
   default_name : String?
   /// Object id of the DEFAULT constraint (0 when there is none).
-  default_id : Int
+  default_id : Int32
   /// The DEFAULT constraint name was generated (is_system_named).
   default_auto : Bool
   computed : String?
@@ -31,18 +33,19 @@ pub(all) struct Column {
   rowguidcol : Bool
   /// user_type_id of an alias type the column was declared with (None:
   /// the system type's id).
-  user_type : Int?
-} derive(Debug)
+  user_type : Int32?
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Index {
   json : JsonIndex?
   vector : VectorIndex?
   /// sys.indexes.index_id: 1 = clustered, 2.. nonclustered (the lowest free
   /// id is reused after DROP INDEX).
-  index_id : Int
+  index_id : Int32
   /// Object id of the PK/UNIQUE constraint (0 for CREATE INDEX).
-  object_id : Int
+  object_id : Int32
   name : String
   /// The constraint name was generated (is_system_named).
   auto_named : Bool
@@ -50,19 +53,19 @@ pub(all) struct Index {
   primary : Bool
   clustered : Bool
   /// (column ordinal, descending)
-  columns : Array[(Int, Bool)]
+  columns : Array[(Int32, Bool)]
   /// INCLUDE columns (ordinals).
-  included : Array[Int]
+  included : Array[Int32]
   /// Filtered index predicate text.
   filter : String?
   /// Filtered index of the form `c IS NOT NULL [AND ...]`: rows with NULL
   /// in any of these columns (ordinals) are not in the index.
-  not_null_filter : Array[Int]
+  not_null_filter : Array[Int32]
   /// Other filter conjuncts (`c > 0`, `c IS NULL`, ...): rows failing any
   /// are not in the index.
   filter_terms : Array[FilterTerm]
   /// FILLFACTOR (sys.indexes.fill_factor, 0 = default).
-  fill_factor : Int
+  fill_factor : Int32
   /// IGNORE_DUP_KEY = ON: duplicate INSERT rows are skipped (3604).
   ignore_dup_key : Bool
   /// Constraint (PK/UNIQUE) rather than CREATE INDEX.
@@ -70,10 +73,11 @@ pub(all) struct Index {
   /// ALTER INDEX ... DISABLE: the index holds no rows and enforces nothing
   /// until REBUILD.
   disabled : Bool
-} derive(Debug)
+}
 
 ///|
 /// Comparison of a filtered index conjunct.
+#derive(Debug, Eq)
 pub(all) enum FilterOp {
   FEq
   FNe
@@ -81,15 +85,16 @@ pub(all) enum FilterOp {
   FLe
   FGt
   FGe
-} derive(Debug, Eq)
+}
 
 ///|
 /// One conjunct of a filtered index predicate over a column ordinal; the
 /// constant is already converted to the column type.
+#derive(Debug)
 pub(all) enum FilterTerm {
-  FIsNull(Int)
-  FCompare(Int, FilterOp, @types.Value)
-} derive(Debug)
+  FIsNull(Int32)
+  FCompare(Int32, FilterOp, @types.Value)
+}
 
 ///|
 /// Is `row` in the (filtered) index? NULL never satisfies a comparison.
@@ -126,43 +131,47 @@ pub fn Index::covers(self : Index, row : Array[@types.Value]) -> Bool {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Check {
-  id : Int
+  id : Int32
   name : String
   expr : String
   enabled : Bool
   /// Rows were not validated (WITH NOCHECK, or re-enabled without CHECK).
   not_trusted : Bool
   /// Column-level CHECK: the column's column_id (parent_column_id), else 0.
-  column_id : Int
+  column_id : Int32
   auto_named : Bool
   not_for_replication : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RefAction {
   NoAction
   Cascade
   SetNull
   SetDefault
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ForeignKey {
-  id : Int
+  id : Int32
   name : String
-  columns : Array[Int]
-  ref_table : Int // object id
-  ref_columns : Array[Int]
+  columns : Array[Int32]
+  ref_table : Int32 // object id
+  ref_columns : Array[Int32]
   on_delete : RefAction
   on_update : RefAction
   enabled : Bool
   not_trusted : Bool
   auto_named : Bool
   not_for_replication : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ObjectKind {
   UserTable
   View
@@ -178,11 +187,12 @@ pub(all) enum ObjectKind {
   /// SN: CREATE SYNONYM; `definition` holds the quoted base object name
   /// (`[dbo].[t]`, sys.synonyms.base_object_name).
   Synonym
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Table {
-  id : Int
+  id : Int32
   schema : String
   name : String
   columns : Array[Column]
@@ -193,7 +203,7 @@ pub(all) struct Table {
   created : Int64
   modified : Int64
   /// sys.tables.max_column_id_used.
-  max_column_id : Int
+  max_column_id : Int32
   /// SET ANSI_NULLS at CREATE TABLE (sys.tables.uses_ansi_nulls).
   ansi_nulls : Bool
   /// The table has had a LOB column (max types, xml, text, ntext, image):
@@ -202,7 +212,7 @@ pub(all) struct Table {
   /// Maintained by the Db writers (`Db::create_table`, `alter_table`,
   /// `replace_table`).
   lob_used : Bool
-} derive(Debug)
+}
 
 ///|
 /// Whether the table has a LOB column now.
@@ -223,7 +233,7 @@ pub fn Table::has_lob(self : Table) -> Bool {
 }
 
 ///|
-pub fn Table::column_index(self : Table, name : String) -> Int? {
+pub fn Table::column_index(self : Table, name : String) -> Int32? {
   let n = name.to_lower()
   for i, c in self.columns {
     if c.name.to_lower() == n {
@@ -246,14 +256,15 @@ pub fn Table::primary_key(self : Table) -> Index? {
 ///|
 /// Non-table schema objects (views, procedures, functions, triggers) are
 /// kept as definitions; the session parses and binds them on use.
+#derive(Debug)
 pub(all) struct Module {
-  id : Int
+  id : Int32
   schema : String
   name : String
   kind : ObjectKind
   definition : String
   /// Parent table for triggers.
-  parent : Int?
+  parent : Int32?
   created : Int64
   modified : Int64
   /// Triggers: DISABLE TRIGGER.
@@ -274,11 +285,11 @@ pub(all) struct Module {
   /// SET QUOTED_IDENTIFIER when the module was created or altered
   /// (sys.sql_modules.uses_quoted_identifier).
   quoted_identifier : Bool
-} derive(Debug)
+}
 
 ///|
 /// Column by sys.columns column_id.
-pub fn Table::column_by_id(self : Table, column_id : Int) -> Column? {
+pub fn Table::column_by_id(self : Table, column_id : Int32) -> Column? {
   for c in self.columns {
     if c.column_id == column_id {
       return Some(c)
@@ -307,9 +318,10 @@ pub fn ObjectKind::code(self : ObjectKind) -> (String, String) {
 /// A user-defined data type (CREATE TYPE): an alias of a system type or a
 /// table type. Types live in their own namespace (sys.types), not in
 /// sys.objects.
+#derive(Debug)
 pub(all) struct UserType {
   /// sys.types.user_type_id (257, 258, ... per database).
-  id : Int
+  id : Int32
   schema : String
   name : String
   /// Alias types: the base type and the type text as written (`nvarchar(256)`).
@@ -319,11 +331,12 @@ pub(all) struct UserType {
   /// Table types: the type table (its id is type_table_object_id).
   table : Table?
   created : Int64
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct JsonIndex {
-  internal_id : Int
+  internal_id : Int32
   created : Int64
   modified : Int64
   disabled_rows : Int64?
@@ -333,12 +346,13 @@ pub(all) struct JsonIndex {
   padded : Bool
   row_locks : Bool
   page_locks : Bool
-  compression : Int
-} derive(Debug)
+  compression : Int32
+}
 
 ///|
+#derive(Debug)
 pub(all) struct VectorIndex {
   metric : VectorMetric
-  start : Int
+  start : Int32
   parameters : String
-} derive(Debug)
+}

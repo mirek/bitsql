@@ -14,9 +14,9 @@ pub fn escape_text(String, StringBuilder) -> Unit
 
 pub fn exist(Xml, XPath, ext? : Array[Ext]) -> Bool raise XmlError
 
-pub fn is_name_char(Int) -> Bool
+pub fn is_name_char(Int32) -> Bool
 
-pub fn is_name_start(Int) -> Bool
+pub fn is_name_start(Int32) -> Bool
 
 pub fn nodes(Xml, XPath, ext? : Array[Ext]) -> Array[Xml] raise XmlError
 
@@ -33,53 +33,60 @@ pub let xml_ns : String
 pub let xmlns_ns : String
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror XmlError {
-  Sql(Int, Int, String)
+  Sql(Int32, Int32, String)
   Unsupported(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct Attr {
   name : QName
   value : String
-} derive(Eq, @debug.Debug)
+}
 pub fn Attr::is_namespace_decl(Self) -> Bool
 
+#derive(@debug.Debug)
 pub(all) enum Ext {
   ExtNull
   ExtNum(Double)
   ExtStr(String)
   ExtBool(Bool)
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Node {
   Element(QName, Array[Attr], Array[Node])
   Text(String)
   Comment(String)
   Pi(String, String)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct QName {
   prefix : String
   lname : String
   ns : String
-} derive(Eq, @debug.Debug)
+}
 pub fn QName::text(Self) -> String
 
+#derive(@debug.Debug)
 pub struct XPath {
   meth : String
   externals : Array[(Bool, String)]
   // private fields
-} derive(@debug.Debug)
+}
 pub fn XPath::check_query(Self) -> Unit raise XmlError
 pub fn XPath::check_singleton(Self) -> Unit raise XmlError
 pub fn XPath::externals(Self) -> Array[(Bool, String)]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Xml {
   nodes : Array[Node]
-  path : Array[Int]
-  attr : Int
-} derive(Eq, @debug.Debug)
+  path : Array[Int32]
+  attr : Int32
+}
 pub fn Xml::is_ref(Self) -> Bool
 pub fn Xml::of_nodes(Array[Node]) -> Self
 pub fn Xml::to_text(Self) -> String

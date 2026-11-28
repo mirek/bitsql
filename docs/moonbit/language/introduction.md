@@ -15,12 +15,12 @@ MoonBit distinguishes between statements and expressions. In a function body, on
 
 ```{code-block} moonbit
 :class: top-level
-fn foo() -> Int {
+fn foo() -> Int32 {
   let x = 1
   x + 1
 }
 
-fn bar() -> Int {
+fn bar() -> Int32 {
   let x = 1
   //! x + 1
   x + 2
@@ -34,7 +34,7 @@ Expressions include:
 - Accesses to array elements (e.g. `a[0]`), struct fields (e.g `r.x`), tuple components (e.g. `t.0`), etc.
 - Variables and (capitalized) enum constructors
 - Anonymous local function definitions
-- `match`, `if`, `loop` expressions, etc.
+- `match`, `if`, `for` expressions, etc.
 
 Statements include:
 

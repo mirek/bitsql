@@ -12,13 +12,14 @@
 
 ///|
 /// A runtime SQL value.
+#derive(Debug, Eq)
 pub(all) enum Value {
   Null
   Bit(Bool)
   /// tinyint 0..255
-  TinyInt(Int)
-  SmallInt(Int)
-  Int(Int)
+  TinyInt(Int32)
+  SmallInt(Int32)
+  Int(Int32)
   BigInt(Int64)
   /// decimal / numeric: exact coefficient and scale
   Decimal(Decimal)
@@ -31,17 +32,17 @@ pub(all) enum Value {
   /// binary / varbinary / rowversion (8 bytes, big-endian counter)
   Binary(Bytes)
   /// date: days since 0001-01-01
-  Date(Int)
+  Date(Int32)
   /// time: 100 ns ticks since midnight, rounded to the declared scale
   Time(Int64)
   /// datetime2: 100 ns ticks since 0001-01-01 00:00:00
   DateTime2(Int64)
   /// datetimeoffset: UTC ticks since 0001-01-01, offset in minutes (-840..840)
-  DateTimeOffset(Int64, Int)
+  DateTimeOffset(Int64, Int32)
   /// datetime: days since 1900-01-01 (may be negative), 1/300 s since midnight
-  DateTime(Int, Int)
+  DateTime(Int32, Int32)
   /// smalldatetime: days since 1900-01-01, minutes since midnight
-  SmallDateTime(Int, Int)
+  SmallDateTime(Int32, Int32)
   /// uniqueidentifier: 16 bytes in SQL Server (mixed-endian) storage order
   Guid(Bytes)
   /// sql_variant: a non-NULL value of its base type (never a Variant, never
@@ -52,7 +53,7 @@ pub(all) enum Value {
   Xml(@xml.Xml)
   Vector(VectorData)
   NativeJson(JsonData)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Value::is_null(self : Value) -> Bool {

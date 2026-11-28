@@ -244,7 +244,7 @@ pub fn run(ctx : Ctx, plan : @ir.Plan) -> Array[Row] raise @types.SqlError {
       root~,
       include_nulls~,
       without_array_wrapper~,
-      shape~
+      shape~,
     ) => {
       let rows = run(ctx, input)
       // captured: the DONE count is the number of input rows
@@ -311,8 +311,8 @@ fn top_count(
   ctx : Ctx,
   count : @ir.Expr,
   percent : Bool,
-  len : Int,
-) -> Int raise @types.SqlError {
+  len : Int32,
+) -> Int32 raise @types.SqlError {
   // captured (tail/top-invalid): NULL is 1014, a negative count 127,
   // percent outside 0..100 1031, all class 15
   let invalid = () => {
@@ -360,10 +360,10 @@ fn top_count(
 /// them before raising 530).
 fn run_recursive(
   ctx : Ctx,
-  id : Int,
+  id : Int32,
   anchor : @ir.Plan,
   recursive : @ir.Plan,
-  max : Int,
+  max : Int32,
   emit : (Row) -> Unit raise @types.SqlError,
 ) -> Unit raise @types.SqlError {
   let saved = ctx.rt.work.get(id)
@@ -489,8 +489,8 @@ fn compare_for_sort(
   a : @types.Value,
   b : @types.Value,
   collation : @types.Collation?,
-  ansi? : Bool = false,
-) -> Int raise @types.SqlError {
+  ansi~ : Bool = false,
+) -> Int32 raise @types.SqlError {
   match (a, b) {
     (Null, Null) => 0
     (Null, _) => -1
@@ -537,7 +537,7 @@ fn unicode_widening(from : @types.SqlType, to : @types.SqlType) -> Bool {
 }
 
 ///|
-fn seek_column(e : @ir.Expr) -> (Int, @ir.Expr)? {
+fn seek_column(e : @ir.Expr) -> (Int32, @ir.Expr)? {
   match e.kind {
     Col(i) => Some((i, e))
     Cast(a, style=None, ..) if unicode_widening(a.ty, e.ty) => seek_column(a)
@@ -555,8 +555,8 @@ fn seek_column(e : @ir.Expr) -> (Int, @ir.Expr)? {
 /// them, so the rows are exactly those of the scan. None: scan.
 fn seek_rows(
   ctx : Ctx,
-  scope : Int,
-  id : Int,
+  scope : Int32,
+  id : Int32,
   rowid : Bool,
   pred : @ir.Expr,
 ) -> Array[Row]? raise @types.SqlError {
@@ -589,7 +589,7 @@ fn seek_rows(
     }
     return Some(out)
   }
-  let key : Array[(Int, @types.Value)] = []
+  let key : Array[(Int32, @types.Value)] = []
   // each pinned column's `=` comparison, for the statement lookup cache
   let colls : Array[@types.Collation?] = []
   let ansi : Array[Bool] = []
@@ -673,16 +673,16 @@ fn seek_rows(
 ///|
 /// Right rows of an equi-join ordered by their join key.
 priv struct EquiIndex {
-  left_col : Int
+  left_col : Int32
   /// (key, original right row index), sorted by key then index
-  keys : Array[(@types.Value, Int)]
+  keys : Array[(@types.Value, Int32)]
   coll : @types.Collation?
   ansi : Bool
   /// integer keys (one integer type, so `=` is Int64 equality): hash
   /// chains instead of `keys`; `heads` maps a key to its first right row,
   /// `next` links each row to the next one with that key (ascending)
   heads : IntTable?
-  next : Array[Int]
+  next : Array[Int32]
   /// the predicate is exactly this conjunct: candidates satisfy it
   exact : Bool
 }
@@ -692,7 +692,7 @@ priv struct EquiIndex {
 /// join predicate; None when the predicate has none.
 fn equi_index(
   pred : @ir.Expr,
-  left_width : Int,
+  left_width : Int32,
   rs : Array[Row],
 ) -> EquiIndex? raise @types.SqlError {
   let conj = []
@@ -785,7 +785,7 @@ fn equi_index(
 fn EquiIndex::lookup(
   self : EquiIndex,
   l : Row,
-) -> Array[Int] raise @types.SqlError {
+) -> Array[Int32] raise @types.SqlError {
   let v = l[self.left_col]
   if v is Null {
     return []
@@ -831,9 +831,9 @@ pub fn match_pairs(
   ctx : Ctx,
   on : @ir.Expr,
   left : Array[Row],
-  left_width : Int,
+  left_width : Int32,
   right : Array[Row],
-) -> Array[Array[Int]] raise @types.SqlError {
+) -> Array[Array[Int32]] raise @types.SqlError {
   let index = equi_index(on, left_width, right)
   let con = compile(on)
   left.map(l => {
@@ -862,8 +862,8 @@ fn join_each(
   left : @ir.Plan,
   right : @ir.Plan,
   on : @ir.Expr?,
-  left_width : Int,
-  right_width : Int,
+  left_width : Int32,
+  right_width : Int32,
   emit : (Row) -> Unit raise @types.SqlError,
 ) -> Unit raise @types.SqlError {
   let ls = run(ctx, left)
@@ -971,7 +971,7 @@ fn sort_single_keys(
   keys : Array[@types.SortKey],
   collation : @types.Collation?,
   desc : Bool,
-) -> Array[Int] raise @types.SqlError {
+) -> Array[Int32] raise @types.SqlError {
   let order = Array::makei(keys.length(), i => i)
   let mut failure : @types.SqlError? = None
   stable_sort_by(order, (i, j) => {

@@ -1,0 +1,88 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitlang/core/async/websocket"
+
+import {
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+#derive(@debug.Debug)
+pub suberror WebSocketError {
+  ConnectionClosed(CloseCode, String?)
+  InvalidHandshake(String)
+  HandshakeRejected(String, @http.ResponseHeader)
+  ProtocolError(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum CloseCode {
+  Normal
+  GoingAway
+  ProtocolError
+  UnsupportedData
+  Abnormal
+  InvalidFramePayload
+  PolicyViolation
+  MessageTooBig
+  MissingExtension
+  InternalError
+  Other(UInt16)
+}
+pub fn CloseCode::equal(Self, Self) -> Bool
+
+pub struct Conn {
+  text : @io.Utf8Writer
+  // private fields
+}
+pub fn Conn::close(Self) -> Unit
+#as_free_fn
+pub async fn Conn::connect(String, headers? : Map[@http.CaseInsensitiveString, String], proxy? : @http.Proxy) -> Self
+pub async fn Conn::end_message(Self) -> Unit
+pub async fn Conn::flush_partial_data(Self) -> Unit
+#as_free_fn
+pub async fn Conn::from_http_client(@http.ClientConnection, StringView, extra_headers? : Map[@http.CaseInsensitiveString, String]) -> Self
+#as_free_fn
+pub async fn Conn::from_http_server(@http.RequestHeader, @http.ServerConnection) -> Self
+pub async fn Conn::ping(Self, msg? : BytesView) -> Unit
+pub async fn Conn::recv(Self) -> Message
+pub async fn Conn::send_binary(Self, BytesView) -> Unit
+pub async fn Conn::send_close(Self, code? : CloseCode, reason? : String) -> Unit
+pub async fn Conn::send_text(Self, StringView) -> Unit
+pub fn Conn::start_message(Self, MessageKind) -> Unit
+pub async fn Conn::write(Self, BytesView) -> Unit raise @io.WriterError
+pub async fn Conn::write_reader(Self, &@io.BinaryReader) -> Unit
+pub impl @io.BinaryWriter for Conn
+
+pub struct Message {
+  kind : MessageKind
+  text : @io.Utf8Reader
+  // private fields
+}
+pub async fn Message::drop_all(Self) -> Int64 raise @io.ReaderError
+pub async fn Message::drop_exactly(Self, Int32) -> Unit raise @io.ReaderError
+pub async fn Message::peek(Self) -> BytesView? raise @io.ReaderError
+pub async fn Message::peek_at_least(Self, Int32) -> BytesView raise @io.ReaderError
+pub async fn Message::peek_exactly(Self, Int32) -> BytesView raise @io.ReaderError
+pub async fn Message::peek_until(Self, BytesView, include_delimiter? : Bool) -> BytesView? raise @io.ReaderError
+pub async fn Message::read(Self) -> Bytes? raise @io.ReaderError
+pub async fn Message::read_all(Self) -> Bytes raise @io.ReaderError
+pub async fn Message::read_at_least(Self, Int32) -> Bytes raise @io.ReaderError
+pub async fn Message::read_exactly(Self, Int32) -> Bytes raise @io.ReaderError
+pub async fn Message::read_into(Self, MutArrayView[Byte]) -> Int32 raise @io.ReaderError
+pub async fn Message::read_until(Self, BytesView, include_delimiter? : Bool) -> Bytes? raise @io.ReaderError
+pub impl @io.BinaryReader for Message
+
+#derive(@debug.Debug)
+pub(all) enum MessageKind {
+  Binary
+  Text
+}
+
+// Type aliases
+
+// Traits

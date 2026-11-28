@@ -2,7 +2,7 @@
 
 ///|
 test "vector seed oracle cosine-d3-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -17,7 +17,7 @@ test "vector seed oracle cosine-d3-p30-middle" {
 
 ///|
 test "vector seed oracle cosine-d3-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1073741824,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -32,7 +32,7 @@ test "vector seed oracle cosine-d3-p30-cancel-first" {
 
 ///|
 test "vector seed oracle cosine-d3-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -47,7 +47,7 @@ test "vector seed oracle cosine-d3-p30-reverse" {
 
 ///|
 test "vector seed oracle cosine-d3-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -62,7 +62,7 @@ test "vector seed oracle cosine-d3-p60-middle" {
 
 ///|
 test "vector seed oracle cosine-d3-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1152921504606846976,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -77,7 +77,7 @@ test "vector seed oracle cosine-d3-p60-cancel-first" {
 
 ///|
 test "vector seed oracle cosine-d3-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -92,7 +92,7 @@ test "vector seed oracle cosine-d3-p60-reverse" {
 
 ///|
 test "vector seed oracle cosine-d8-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -107,7 +107,7 @@ test "vector seed oracle cosine-d8-p30-middle" {
 
 ///|
 test "vector seed oracle cosine-d8-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1073741824,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -122,7 +122,7 @@ test "vector seed oracle cosine-d8-p30-cancel-first" {
 
 ///|
 test "vector seed oracle cosine-d8-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -137,7 +137,7 @@ test "vector seed oracle cosine-d8-p30-reverse" {
 
 ///|
 test "vector seed oracle cosine-d8-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -152,7 +152,7 @@ test "vector seed oracle cosine-d8-p60-middle" {
 
 ///|
 test "vector seed oracle cosine-d8-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -167,7 +167,7 @@ test "vector seed oracle cosine-d8-p60-cancel-first" {
 
 ///|
 test "vector seed oracle cosine-d8-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -182,7 +182,7 @@ test "vector seed oracle cosine-d8-p60-reverse" {
 
 ///|
 test "vector seed oracle cosine-d16-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -197,7 +197,7 @@ test "vector seed oracle cosine-d16-p30-middle" {
 
 ///|
 test "vector seed oracle cosine-d16-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -212,7 +212,7 @@ test "vector seed oracle cosine-d16-p30-cancel-first" {
 
 ///|
 test "vector seed oracle cosine-d16-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -227,7 +227,7 @@ test "vector seed oracle cosine-d16-p30-reverse" {
 
 ///|
 test "vector seed oracle cosine-d16-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -252,7 +252,7 @@ test "vector seed oracle cosine-d16-p60-middle" {
 
 ///|
 test "vector seed oracle cosine-d16-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -277,7 +277,7 @@ test "vector seed oracle cosine-d16-p60-cancel-first" {
 
 ///|
 test "vector seed oracle cosine-d16-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -302,7 +302,7 @@ test "vector seed oracle cosine-d16-p60-reverse" {
 
 ///|
 test "vector seed oracle euclidean-d3-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -317,7 +317,7 @@ test "vector seed oracle euclidean-d3-p30-middle" {
 
 ///|
 test "vector seed oracle euclidean-d3-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1073741824,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -332,7 +332,7 @@ test "vector seed oracle euclidean-d3-p30-cancel-first" {
 
 ///|
 test "vector seed oracle euclidean-d3-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -347,7 +347,7 @@ test "vector seed oracle euclidean-d3-p30-reverse" {
 
 ///|
 test "vector seed oracle euclidean-d3-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -362,7 +362,7 @@ test "vector seed oracle euclidean-d3-p60-middle" {
 
 ///|
 test "vector seed oracle euclidean-d3-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1152921504606846976,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -377,7 +377,7 @@ test "vector seed oracle euclidean-d3-p60-cancel-first" {
 
 ///|
 test "vector seed oracle euclidean-d3-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -392,7 +392,7 @@ test "vector seed oracle euclidean-d3-p60-reverse" {
 
 ///|
 test "vector seed oracle euclidean-d8-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -407,7 +407,7 @@ test "vector seed oracle euclidean-d8-p30-middle" {
 
 ///|
 test "vector seed oracle euclidean-d8-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1073741824,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -422,7 +422,7 @@ test "vector seed oracle euclidean-d8-p30-cancel-first" {
 
 ///|
 test "vector seed oracle euclidean-d8-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -437,7 +437,7 @@ test "vector seed oracle euclidean-d8-p30-reverse" {
 
 ///|
 test "vector seed oracle euclidean-d8-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -452,7 +452,7 @@ test "vector seed oracle euclidean-d8-p60-middle" {
 
 ///|
 test "vector seed oracle euclidean-d8-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -467,7 +467,7 @@ test "vector seed oracle euclidean-d8-p60-cancel-first" {
 
 ///|
 test "vector seed oracle euclidean-d8-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -482,7 +482,7 @@ test "vector seed oracle euclidean-d8-p60-reverse" {
 
 ///|
 test "vector seed oracle euclidean-d16-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -497,7 +497,7 @@ test "vector seed oracle euclidean-d16-p30-middle" {
 
 ///|
 test "vector seed oracle euclidean-d16-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -512,7 +512,7 @@ test "vector seed oracle euclidean-d16-p30-cancel-first" {
 
 ///|
 test "vector seed oracle euclidean-d16-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -527,7 +527,7 @@ test "vector seed oracle euclidean-d16-p30-reverse" {
 
 ///|
 test "vector seed oracle euclidean-d16-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -552,7 +552,7 @@ test "vector seed oracle euclidean-d16-p60-middle" {
 
 ///|
 test "vector seed oracle euclidean-d16-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -577,7 +577,7 @@ test "vector seed oracle euclidean-d16-p60-cancel-first" {
 
 ///|
 test "vector seed oracle euclidean-d16-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -602,7 +602,7 @@ test "vector seed oracle euclidean-d16-p60-reverse" {
 
 ///|
 test "vector seed oracle dot-d3-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -617,7 +617,7 @@ test "vector seed oracle dot-d3-p30-middle" {
 
 ///|
 test "vector seed oracle dot-d3-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1073741824,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -632,7 +632,7 @@ test "vector seed oracle dot-d3-p30-cancel-first" {
 
 ///|
 test "vector seed oracle dot-d3-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -647,7 +647,7 @@ test "vector seed oracle dot-d3-p30-reverse" {
 
 ///|
 test "vector seed oracle dot-d3-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -662,7 +662,7 @@ test "vector seed oracle dot-d3-p60-middle" {
 
 ///|
 test "vector seed oracle dot-d3-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1152921504606846976,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -677,7 +677,7 @@ test "vector seed oracle dot-d3-p60-cancel-first" {
 
 ///|
 test "vector seed oracle dot-d3-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1152921504606846976,1,0]", 3)),
     (2, @types.vector_parse("[1,1,0]", 3)),
     (3, @types.vector_parse("[1,1,0]", 3)),
@@ -692,7 +692,7 @@ test "vector seed oracle dot-d3-p60-reverse" {
 
 ///|
 test "vector seed oracle dot-d8-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -707,7 +707,7 @@ test "vector seed oracle dot-d8-p30-middle" {
 
 ///|
 test "vector seed oracle dot-d8-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1073741824,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -722,7 +722,7 @@ test "vector seed oracle dot-d8-p30-cancel-first" {
 
 ///|
 test "vector seed oracle dot-d8-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -737,7 +737,7 @@ test "vector seed oracle dot-d8-p30-reverse" {
 
 ///|
 test "vector seed oracle dot-d8-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -752,7 +752,7 @@ test "vector seed oracle dot-d8-p60-middle" {
 
 ///|
 test "vector seed oracle dot-d8-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -767,7 +767,7 @@ test "vector seed oracle dot-d8-p60-cancel-first" {
 
 ///|
 test "vector seed oracle dot-d8-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1152921504606846976,1,0,0,0,0,0,0]", 8)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0]", 8)),
@@ -782,7 +782,7 @@ test "vector seed oracle dot-d8-p60-reverse" {
 
 ///|
 test "vector seed oracle dot-d16-p30-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -797,7 +797,7 @@ test "vector seed oracle dot-d16-p30-middle" {
 
 ///|
 test "vector seed oracle dot-d16-p30-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[-1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -812,7 +812,7 @@ test "vector seed oracle dot-d16-p30-cancel-first" {
 
 ///|
 test "vector seed oracle dot-d16-p30-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (1, @types.vector_parse("[1073741824,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (2, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
     (3, @types.vector_parse("[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]", 16)),
@@ -827,7 +827,7 @@ test "vector seed oracle dot-d16-p30-reverse" {
 
 ///|
 test "vector seed oracle dot-d16-p60-middle" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -852,7 +852,7 @@ test "vector seed oracle dot-d16-p60-middle" {
 
 ///|
 test "vector seed oracle dot-d16-p60-cancel-first" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(
@@ -877,7 +877,7 @@ test "vector seed oracle dot-d16-p60-cancel-first" {
 
 ///|
 test "vector seed oracle dot-d16-p60-reverse" {
-  let input : Array[(Int, @types.VectorData)] = [
+  let input : Array[(Int32, @types.VectorData)] = [
     (
       1,
       @types.vector_parse(

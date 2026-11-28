@@ -2,6 +2,7 @@
 /// A value ready for the wire, already converted to the column's type by the
 /// engine. Temporal ticks are 100 ns units; the codec scales them to the
 /// TYPE_INFO scale (the engine must already have rounded).
+#derive(Debug, Eq)
 pub(all) enum WireValue {
   Null
   Int(Int64) // int family, bit (0/1)
@@ -11,18 +12,18 @@ pub(all) enum WireValue {
   Text(String) // char/varchar (CP1252 on the wire) and nchar/nvarchar
   Binary(Bytes)
   Guid(Bytes) // 16 bytes in wire order
-  Date(Int) // days since 0001-01-01
+  Date(Int32) // days since 0001-01-01
   Time(Int64) // 100 ns ticks since midnight
-  DateTime2(Int, Int64) // days, ticks
-  DateTimeOffset(Int, Int64, Int) // UTC days, UTC ticks, offset minutes
-  DateTime(Int, Int) // legacy: days since 1900-01-01, 1/300 s ticks
+  DateTime2(Int32, Int64) // days, ticks
+  DateTimeOffset(Int32, Int64, Int32) // UTC days, UTC ticks, offset minutes
+  DateTime(Int32, Int32) // legacy: days since 1900-01-01, 1/300 s ticks
   /// sql_variant: base TYPE_INFO (fixed-length form, e.g. Int4, DecimalN,
   /// BigVarChar with its declared length and collation) and base value
   Variant(TypeInfo, WireValue)
-} derive(Debug, Eq)
+}
 
 ///|
-fn pow10(n : Int) -> Int64 {
+fn pow10(n : Int32) -> Int64 {
   let mut v = 1L
   for _ in 0..<n {
     v = v * 10L
@@ -31,7 +32,7 @@ fn pow10(n : Int) -> Int64 {
 }
 
 ///|
-fn time_len(scale : Int) -> Int {
+fn time_len(scale : Int32) -> Int32 {
   if scale <= 2 {
     3
   } else if scale <= 4 {
@@ -42,14 +43,14 @@ fn time_len(scale : Int) -> Int {
 }
 
 ///|
-fn write_uint_n(w : Writer, v : Int64, n : Int) -> Unit {
+fn write_uint_n(w : Writer, v : Int64, n : Int32) -> Unit {
   for i in 0..<n {
     w.u8((v >> (8 * i)).to_int() & 0xFF)
   }
 }
 
 ///|
-fn write_time(w : Writer, scale : Int, ticks : Int64) -> Unit {
+fn write_time(w : Writer, scale : Int32, ticks : Int64) -> Unit {
   write_uint_n(w, ticks / pow10(7 - scale), time_len(scale))
 }
 
@@ -286,7 +287,7 @@ pub fn write_value(
 }
 
 ///|
-fn read_uint_n(r : Reader, n : Int) -> Int64 raise TdsError {
+fn read_uint_n(r : Reader, n : Int32) -> Int64 raise TdsError {
   let mut v = 0L
   for i in 0..<n {
     v = v | (r.u8().to_int64() << (8 * i))
@@ -295,7 +296,7 @@ fn read_uint_n(r : Reader, n : Int) -> Int64 raise TdsError {
 }
 
 ///|
-fn sign_extend(v : Int64, n : Int) -> Int64 {
+fn sign_extend(v : Int64, n : Int32) -> Int64 {
   let shift = 64 - 8 * n
   v << shift >> shift
 }
@@ -312,7 +313,7 @@ fn read_plp(r : Reader) -> Bytes? raise TdsError {
   // or past the message: SQL Server answers 4002, state 2 when the message
   // ends at a chunk length, state 4 inside chunk data (captured, corpus
   // orm/rpc-stream-errors).
-  let ended = (state : Int) => {
+  let ended = (state : Int32) => {
     RpcStream(
       4002, state, "The incoming tabular data stream (TDS) protocol stream is incorrect. The stream ended unexpectedly.",
     )
@@ -328,7 +329,7 @@ fn read_plp(r : Reader) -> Bytes? raise TdsError {
     if n > r.remaining().to_int64() {
       raise ended(4)
     }
-    out.write_bytes(r.bytes(n.to_int()))
+    out.write_bytesview(r.bytes(n.to_int()))
   }
   Some(out.to_bytes())
 }

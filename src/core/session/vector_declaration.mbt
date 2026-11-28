@@ -36,7 +36,7 @@ fn vector_decl_reference_error(
       } else {
         variable = None
       }
-      declared_before.add(name)
+      declared_before.insert(name)
     }
   }
   guard variable is Some(name) else { return None }

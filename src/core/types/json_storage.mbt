@@ -3,12 +3,12 @@
 // json-property-slots. This models retained storage, not a binary serializer.
 
 ///|
-fn json_storage_string(text : String) -> Int {
+fn json_storage_string(text : String) -> Int32 {
   json_storage_string_length(utf8_length(text))
 }
 
 ///|
-fn json_storage_string_length(n : Int) -> Int {
+fn json_storage_string_length(n : Int32) -> Int32 {
   if n == 0 {
     return 0
   }
@@ -22,7 +22,7 @@ fn json_storage_string_length(n : Int) -> Int {
 }
 
 ///|
-fn json_storage_number(text : String) -> Int raise SqlError {
+fn json_storage_number(text : String) -> Int32 raise SqlError {
   guard Decimal::parse(text[:]) is Some(d) else {
     raise internal("noncanonical native JSON number")
   }
@@ -41,14 +41,15 @@ fn json_storage_number(text : String) -> Int raise SqlError {
 }
 
 ///|
+#derive(Debug, Eq)
 priv enum JsonStorageNode {
-  NScalar(Int, String)
+  NScalar(Int32, String)
   NRawString(Bytes)
   NDeleted
-  NArray(Array[JsonStorageNode], Int)
-  NCorruptArray(Array[JsonStorageNode], Int)
-  NObject(Array[(String, JsonStorageNode)], Int)
-} derive(Debug, Eq)
+  NArray(Array[JsonStorageNode], Int32)
+  NCorruptArray(Array[JsonStorageNode], Int32)
+  NObject(Array[(String, JsonStorageNode)], Int32)
+}
 
 ///|
 fn JsonStorageNode::requires_wide(
@@ -61,7 +62,7 @@ fn JsonStorageNode::requires_wide(
       children.length() > 65535 || children.any(c => c.requires_wide(keys))
     NObject(children, _) => {
       for (key, child) in children {
-        keys.add(key)
+        keys.insert(key)
         if keys.length() > 32768 || child.requires_wide(keys) {
           return true
         }
@@ -75,7 +76,7 @@ fn JsonStorageNode::requires_wide(
 ///|
 fn JsonTypeParser::storage_node(
   self : JsonTypeParser,
-  depth : Int,
+  depth : Int32,
 ) -> JsonStorageNode raise SqlError {
   self.ws()
   match self.peek() {
@@ -166,19 +167,19 @@ fn json_storage_tree(canonical : String) -> JsonStorageNode raise SqlError {
 ///|
 priv struct JsonAllocator {
   wide : Bool
-  mut end : Int
+  mut end : Int32
   keys : Set[String]
-  mut dictionary_offset : Int?
-  mut dictionary_capacity : Int
+  mut dictionary_offset : Int32?
+  mut dictionary_capacity : Int32
   mut dictionary_indexed : Bool
 }
 
 ///|
 fn JsonAllocator::container_bytes(
   self : JsonAllocator,
-  capacity : Int,
+  capacity : Int32,
   object : Bool,
-) -> Int {
+) -> Int32 {
   (if self.wide { 6 } else { 4 }) +
   (if object { if self.wide { 8 } else { 6 } } else { 4 }) * capacity
 }
@@ -186,9 +187,9 @@ fn JsonAllocator::container_bytes(
 ///|
 fn JsonAllocator::dictionary_bytes(
   self : JsonAllocator,
-  capacity : Int,
+  capacity : Int32,
   indexed : Bool,
-) -> Int {
+) -> Int32 {
   (if self.wide { 6 } else { 4 }) +
   (8 + (if indexed { if self.wide { 4 } else { 2 } } else { 0 })) * capacity
 }
@@ -196,9 +197,9 @@ fn JsonAllocator::dictionary_bytes(
 ///|
 fn JsonAllocator::container_capacity(
   self : JsonAllocator,
-  old : Int,
+  old : Int32,
   object : Bool,
-) -> Int {
+) -> Int32 {
   let n = json_grow_capacity(old)
   let limit = if object { 32767 } else { 65535 }
   if !self.wide && n > limit {
@@ -211,8 +212,8 @@ fn JsonAllocator::container_capacity(
 ///|
 fn JsonAllocator::allocate(
   self : JsonAllocator,
-  bytes : Int,
-) -> Int raise SqlError {
+  bytes : Int32,
+) -> Int32 raise SqlError {
   if bytes < 0 || self.end.to_int64() + bytes.to_int64() > 2147483631L {
     raise emulator_error(
       EMU_WORK_BUDGET,
@@ -226,7 +227,7 @@ fn JsonAllocator::allocate(
 
 ///|
 /// Captured capacities grow by 120%, with 2..15 additional slots.
-fn json_grow_capacity(capacity : Int) -> Int {
+fn json_grow_capacity(capacity : Int32) -> Int32 {
   capacity +
   (if capacity < 2 {
     2
@@ -240,8 +241,8 @@ fn json_grow_capacity(capacity : Int) -> Int {
 ///|
 fn JsonAllocator::reserve_dictionary(
   self : JsonAllocator,
-  count : Int,
-  relocate? : Bool = false,
+  count : Int32,
+  relocate~ : Bool = false,
 ) -> Unit raise SqlError {
   let old = self.dictionary_capacity
   if count <= old {
@@ -272,8 +273,8 @@ fn JsonAllocator::reserve_dictionary(
 fn JsonAllocator::key(
   self : JsonAllocator,
   key : String,
-  direct? : Bool = false,
-  relocate? : Bool = false,
+  direct~ : Bool = false,
+  relocate~ : Bool = false,
 ) -> Unit raise SqlError {
   if self.keys.contains(key) {
     return
@@ -296,7 +297,7 @@ fn JsonAllocator::key(
   if direct {
     self.reserve_dictionary(self.keys.length() + 1, relocate~)
   }
-  self.keys.add(key)
+  self.keys.insert(key)
   ignore(self.allocate(json_storage_string(key)))
 }
 
@@ -304,7 +305,7 @@ fn JsonAllocator::key(
 fn JsonAllocator::clone_node(
   self : JsonAllocator,
   node : JsonStorageNode,
-  source_wide? : Bool = true,
+  source_wide~ : Bool = true,
 ) -> JsonStorageNode raise SqlError {
   match node {
     NCorruptArray(_, _) => raise json_corruption_error(8)
@@ -417,7 +418,7 @@ fn JsonStorageNode::at_path(
 }
 
 ///|
-fn JsonStorageNode::copy_key_count(self : JsonStorageNode) -> Int? {
+fn JsonStorageNode::copy_key_count(self : JsonStorageNode) -> Int32? {
   guard self is (NArray(_, _) | NObject(_, _)) else { return None }
   let keys = Set([])
   // If this traversal itself requires wide storage, the document-wide check
@@ -561,23 +562,24 @@ fn JsonAllocator::update(
 ///|
 /// Native JSON text plus immutable allocation state. Child arrays and the key
 /// set are never mutated after publication, preserving assignment/snapshots.
+#derive(Debug, Eq)
 pub struct JsonData {
   priv text : String
   priv corrupted : Bool
   priv raw_strings : Bool
   priv wide : Bool
   priv root : JsonStorageNode
-  priv end : Int
+  priv end : Int32
   priv keys : Set[String]
-  priv dictionary_offset : Int?
-  priv dictionary_capacity : Int
+  priv dictionary_offset : Int32?
+  priv dictionary_capacity : Int32
   priv dictionary_indexed : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 fn JsonData::from_canonical(
   canonical : String,
-  force_wide? : Bool = false,
+  force_wide~ : Bool = false,
 ) -> JsonData raise SqlError {
   JsonData::from_tree(json_storage_tree(canonical), force_wide~)
 }
@@ -585,7 +587,7 @@ fn JsonData::from_canonical(
 ///|
 fn JsonData::from_tree(
   tree : JsonStorageNode,
-  force_wide? : Bool = false,
+  force_wide~ : Bool = false,
 ) -> JsonData raise SqlError {
   let wide = force_wide || tree.requires_wide(Set([]))
   let state : JsonAllocator = {
@@ -715,13 +717,15 @@ pub fn JsonData::text(self : JsonData) -> String {
 }
 
 ///|
-pub fn JsonData::storage_bytes(self : JsonData) -> Int {
+pub fn JsonData::storage_bytes(self : JsonData) -> Int32 {
   self.end + 16
 }
 
 ///|
 /// Size of fresh construction, excluding any retained mutation allocations.
-pub fn json_constructed_storage_bytes(canonical : String) -> Int raise SqlError {
+pub fn json_constructed_storage_bytes(
+  canonical : String,
+) -> Int32 raise SqlError {
   JsonData::from_canonical(canonical).end + 16
 }
 
@@ -729,8 +733,8 @@ pub fn json_constructed_storage_bytes(canonical : String) -> Int raise SqlError 
 fn JsonStorageNode::write(
   self : JsonStorageNode,
   out : StringBuilder,
-  navigation? : Bool = false,
-  scalar? : Bool = false,
+  navigation~ : Bool = false,
+  scalar~ : Bool = false,
 ) -> Unit {
   match self {
     NRawString(bytes) => {
@@ -821,7 +825,7 @@ pub fn JsonData::index_scalar_paths(self : JsonData) -> Array[String] {
           if child is NDeleted || seen.contains(key) {
             continue
           }
-          seen.add(key)
+          seen.insert(key)
           walk(child, path + "." + @json.quote(key))
         }
       }

@@ -51,8 +51,8 @@ pub fn compare_strings(
   a : String,
   b : String,
   collation : Collation,
-  ansi? : Bool = false,
-) -> Int {
+  ansi~ : Bool = false,
+) -> Int32 {
   // UTF-8 varchar holds Unicode text and compares like nvarchar; its byte
   // order is the code point order
   // identical text is equal under every collation
@@ -116,7 +116,7 @@ pub fn compare_strings(
 ///|
 /// Length of the longest common prefix of code units that does not end in
 /// a space or a unit a linguistic comparison may ignore (and trim).
-fn shared_prefix(a : String, b : String, version : Int) -> Int {
+fn shared_prefix(a : String, b : String, version : Int32) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   let mut k = 0
   while k < n && a[k] == b[k] {
@@ -134,7 +134,7 @@ fn shared_prefix(a : String, b : String, version : Int) -> Int {
 }
 
 ///|
-fn is_ascii_from(s : String, start : Int) -> Bool {
+fn is_ascii_from(s : String, start : Int32) -> Bool {
   for i in start..<s.length() {
     if s[i].to_int() >= 0x80 {
       return false
@@ -146,7 +146,7 @@ fn is_ascii_from(s : String, start : Int) -> Bool {
 ///|
 /// Length of an ASCII string without trailing spaces and ignorables (NUL
 /// under word sort), as `collation_elements` trims it.
-fn ascii_trimmed_length(s : String, word_sort : Bool) -> Int {
+fn ascii_trimmed_length(s : String, word_sort : Bool) -> Int32 {
   let mut n = s.length()
   while n > 0 {
     let u = s[n - 1].to_int()
@@ -162,13 +162,13 @@ fn ascii_trimmed_length(s : String, word_sort : Bool) -> Int {
 ///|
 /// Does this ASCII unit produce a collation element (not ignorable, not a
 /// word-sort hyphen/apostrophe)?
-fn ascii_is_element(u : Int, word_sort : Bool) -> Bool {
+fn ascii_is_element(u : Int32, word_sort : Bool) -> Bool {
   !(word_sort && (u == 0 || u == '-' || u == '\''))
 }
 
 ///|
 /// The primary weight `collation_elements` gives an ASCII unit.
-fn ascii_primary(u : Int) -> Int {
+fn ascii_primary(u : Int32) -> Int32 {
   if u >= 'a' && u <= 'z' {
     letter_primary(u)
   } else if u >= 'A' && u <= 'Z' {
@@ -190,10 +190,10 @@ fn ascii_primary(u : Int) -> Int {
 fn compare_ascii(
   a : String,
   b : String,
-  start : Int,
+  start : Int32,
   collation : Collation,
   ansi : Bool,
-) -> Int {
+) -> Int32 {
   let word_sort = !(ansi && collation.sql_collation)
   let na = ascii_trimmed_length(a, word_sort)
   let nb = ascii_trimmed_length(b, word_sort)
@@ -314,7 +314,7 @@ fn compare_ascii(
 }
 
 ///|
-fn sign_of(x : Int) -> Int {
+fn sign_of(x : Int32) -> Int32 {
   if x < 0 {
     -1
   } else if x > 0 {
@@ -325,7 +325,7 @@ fn sign_of(x : Int) -> Int {
 }
 
 ///|
-fn compare_bin2(a : String, b : String) -> Int {
+fn compare_bin2(a : String, b : String) -> Int32 {
   let n = if a.length() > b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     let x = if i < a.length() { a[i].to_int() } else { 0x20 }
@@ -339,8 +339,8 @@ fn compare_bin2(a : String, b : String) -> Int {
 
 ///|
 /// Space-padded comparison of the declared code-page bytes of varchar values.
-fn compare_bytes(a : String, b : String, c : Collation) -> Int {
-  let byte = (u : Int) => {
+fn compare_bytes(a : String, b : String, c : Collation) -> Int32 {
+  let byte = (u : Int32) => {
     if c.code_page == 1254 {
       @codepage.cp1254_byte(u)
     } else {
@@ -359,7 +359,7 @@ fn compare_bytes(a : String, b : String, c : Collation) -> Int {
 }
 
 ///|
-fn compare_bin(a : String, b : String) -> Int {
+fn compare_bin(a : String, b : String) -> Int32 {
   // first character as a code unit, the rest byte by byte (UTF-16LE)
   let ua = if a.length() > 0 { a[0].to_int() } else { 0x20 }
   let ub = if b.length() > 0 { b[0].to_int() } else { 0x20 }
@@ -385,7 +385,7 @@ fn compare_bin(a : String, b : String) -> Int {
 ///|
 /// Latin Extended-A (U+0100..U+017F) lowercase letters: base letter and
 /// combining mark. 0 mark = own letter (see `latin_ext_primary`).
-let latin_ext_a : Array[(Int, Int, Int)] = [
+let latin_ext_a : Array[(Int32, Int32, Int32)] = [
   (0x101, 'a', 0x304),
   (0x103, 'a', 0x306),
   (0x105, 'a', 0x328),
@@ -448,7 +448,7 @@ let latin_ext_a : Array[(Int, Int, Int)] = [
 
 ///|
 /// Latin-1 lowercase letters U+00E0..U+00FF: (base, mark); base 0 = special.
-let latin1_lower : FixedArray[(Int, Int)] = [
+let latin1_lower : FixedArray[(Int32, Int32)] = [
   ('a', 0x300),
   ('a', 0x301),
   ('a', 0x302),
@@ -486,7 +486,7 @@ let latin1_lower : FixedArray[(Int, Int)] = [
 ///|
 /// Lowercase a code unit (İ U+0130 stays: the caller handles it). Upper
 /// case is `fold_case(u) != u || u == 0x130`; one Int result, no tuple.
-fn fold_case(u : Int) -> Int {
+fn fold_case(u : Int32) -> Int32 {
   if u >= 'A' && u <= 'Z' {
     u + 32
   } else if u >= 0xC0 && u <= 0xDE && u != 0xD7 {
@@ -529,22 +529,24 @@ fn fold_case(u : Int) -> Int {
 }
 
 ///|
-fn letter_primary(c : Int) -> Int {
+fn letter_primary(c : Int32) -> Int32 {
   0x10000 + (c - 'a') * 4
 }
 
 ///|
 /// Does a linguistic comparison under `c` ignore this code unit?
-pub fn collation_ignores(u : Int, c : Collation) -> Bool {
+pub fn collation_ignores(u : Int32, c : Collation) -> Bool {
   c.kind is Linguistic && is_ignorable(u, c.version)
 }
 
 ///|
-let ignorable_tables : Ref[(Array[(Int, Int)], Array[(Int, Int)])?] = Ref(None)
+let ignorable_tables : Ref[(Array[(Int32, Int32)], Array[(Int32, Int32)])?] = Ref(
+  None,
+)
 
 ///|
 /// (version 0, version 100) ignorable ranges.
-fn ignorable_rows() -> (Array[(Int, Int)], Array[(Int, Int)]) {
+fn ignorable_rows() -> (Array[(Int32, Int32)], Array[(Int32, Int32)]) {
   if ignorable_tables.val is Some(tables) {
     return tables
   }
@@ -561,7 +563,7 @@ fn ignorable_rows() -> (Array[(Int, Int)], Array[(Int, Int)]) {
 /// (21,229 units, not the soft hyphen); in version 100 the soft hyphen,
 /// ZWNJ/ZWJ and a smaller set of unknown code points (captured: 
 /// captured-runs/default-collation weights-ignorable-*).
-fn is_ignorable(u : Int, version : Int) -> Bool {
+fn is_ignorable(u : Int32, version : Int32) -> Bool {
   if u < 0xAD {
     return u == 0
   }
@@ -595,19 +597,19 @@ fn is_ignorable(u : Int, version : Int) -> Bool {
 ///   weight being the accent rank (`accent_weight`).
 /// No element carries both a primary and a secondary weight: accents are
 /// separate elements after their base letter.
-fn pack_element(primary : Int, tertiary : Int, kana_width : Int) -> Int {
+fn pack_element(primary : Int32, tertiary : Int32, kana_width : Int32) -> Int32 {
   (primary << 4) | (tertiary << 2) | kana_width
 }
 
 ///|
-fn accent_element(mark : Int, version : Int) -> Int {
+fn accent_element(mark : Int32, version : Int32) -> Int32 {
   -1 - accent_weight(mark, version)
 }
 
 ///|
 /// Weight of packed element `e` at `level`: 0 primary, 1 secondary
 /// (accent), 2 tertiary (case), 3 kana, 4 width.
-fn element_weight(e : Int, level : Int) -> Int {
+fn element_weight(e : Int32, level : Int32) -> Int32 {
   if e < 0 {
     if level == 1 {
       -1 - e
@@ -628,7 +630,7 @@ fn element_weight(e : Int, level : Int) -> Int {
 ///|
 /// Latin Extended-A lookup: `base | mark << 8` for U+0100 + i, 0 when the
 /// letter has no decomposition (built from `latin_ext_a`).
-let latin_ext_a_index : FixedArray[Int] = {
+let latin_ext_a_index : FixedArray[Int32] = {
   let t = FixedArray::make(0x80, 0)
   for e in latin_ext_a {
     t[e.0 - 0x100] = e.1 | (e.2 << 8)
@@ -638,12 +640,12 @@ let latin_ext_a_index : FixedArray[Int] = {
 
 ///|
 fn push_letter(
-  out : Array[Int],
-  base : Int,
-  mark : Int,
+  out : Array[Int32],
+  base : Int32,
+  mark : Int32,
   upper : Bool,
-  kana_width : Int,
-  version : Int,
+  kana_width : Int32,
+  version : Int32,
 ) -> Unit {
   out.push(
     pack_element(letter_primary(base), if upper { 2 } else { 0 }, kana_width),
@@ -658,7 +660,7 @@ fn push_letter(
 /// except NUL under string sort (SQL sort orders on varchar data give it a
 /// weight below the space; captured: MIN over '', ' ' and CHAR(0) is
 /// CHAR(0); captured-runs/character-extrema #098, #130).
-fn is_ignored(u : Int, version : Int, word_sort : Bool) -> Bool {
+fn is_ignored(u : Int32, version : Int32, word_sort : Bool) -> Bool {
   if u < 0xAD {
     u == 0 && word_sort
   } else {
@@ -669,9 +671,9 @@ fn is_ignored(u : Int, version : Int, word_sort : Bool) -> Bool {
 ///|
 /// Append the elements of one (not ignored, not word-sort) code unit.
 fn push_unit_elements(
-  out : Array[Int],
-  raw : Int,
-  version : Int,
+  out : Array[Int32],
+  raw : Int32,
+  version : Int32,
   word_sort : Bool,
 ) -> Unit {
   // width: fullwidth ASCII; kana: katakana → hiragana
@@ -697,7 +699,7 @@ fn push_unit_elements(
   } else if u >= '0' && u <= '9' {
     out.push(pack_element(0x8000 + u, 0, kw))
   } else if u == 0xB9 || u == 0xB2 || u == 0xB3 {
-    let digit : Int = if u == 0xB9 {
+    let digit : Int32 = if u == 0xB9 {
       '1'
     } else if u == 0xB2 {
       '2'
@@ -727,7 +729,7 @@ fn push_unit_elements(
     push_letter(out, 'j', 0, upper, kw, version)
   } else if u == 0xE6 || u == 0x153 || u == 0x133 {
     // string sort: own letters right after a / o / i
-    let base : Int = if u == 0xE6 {
+    let base : Int32 = if u == 0xE6 {
       'a'
     } else if u == 0x153 {
       'o'
@@ -771,9 +773,9 @@ fn push_unit_elements(
 /// First primary for ASCII / Latin-1 / Latin Extended-A, derived from the
 /// same element generator as the full comparison. Never decide from a
 /// space (it may be trimmed), ignorable unit or word-sort punctuation.
-fn leading_primaries(version : Int, word_sort : Bool) -> FixedArray[Int] {
+fn leading_primaries(version : Int32, word_sort : Bool) -> FixedArray[Int32] {
   let table = FixedArray::make(0x180, 0)
-  let elements : Array[Int] = []
+  let elements : Array[Int32] = []
   for raw in 0..<table.length() {
     if raw == ' ' ||
       is_ignored(raw, version, word_sort) ||
@@ -790,16 +792,16 @@ fn leading_primaries(version : Int, word_sort : Bool) -> FixedArray[Int] {
 }
 
 ///|
-let leading_primary_v0 : FixedArray[Int] = leading_primaries(0, true)
+let leading_primary_v0 : FixedArray[Int32] = leading_primaries(0, true)
 
 ///|
-let leading_primary_sql_v0 : FixedArray[Int] = leading_primaries(0, false)
+let leading_primary_sql_v0 : FixedArray[Int32] = leading_primaries(0, false)
 
 ///|
-let leading_primary_v100 : FixedArray[Int] = leading_primaries(100, true)
+let leading_primary_v100 : FixedArray[Int32] = leading_primaries(100, true)
 
 ///|
-let leading_primary_sql_v100 : FixedArray[Int] = leading_primaries(100, false)
+let leading_primary_sql_v100 : FixedArray[Int32] = leading_primaries(100, false)
 
 ///|
 /// The packed elements of `s` from code unit `start` on (into `out`), plus
@@ -807,11 +809,11 @@ let leading_primary_sql_v100 : FixedArray[Int] = leading_primaries(100, false)
 /// two Ints each). Both buffers are cleared first.
 fn collation_elements_into(
   s : String,
-  start : Int,
+  start : Int32,
   collation : Collation,
   ansi : Bool,
-  out : Array[Int],
-  ws : Array[Int],
+  out : Array[Int32],
+  ws : Array[Int32],
 ) -> Unit {
   out.clear()
   ws.clear()
@@ -847,8 +849,8 @@ fn collation_elements_into(
 /// nothing in steady state. Core runs one comparison at a time and these
 /// helpers never nest, so two sets (one per operand) suffice.
 priv struct ElementBuffers {
-  elems : Array[Int]
-  ws : Array[Int]
+  elems : Array[Int32]
+  ws : Array[Int32]
 }
 
 ///|
@@ -873,7 +875,7 @@ fn ElementBuffers::release(self : ElementBuffers) -> Unit {
 ///|
 /// Compare two element sequences at one level (see `element_weight`),
 /// skipping accent-only elements except at the accent level.
-fn compare_level(a : Array[Int], b : Array[Int], level : Int) -> Int {
+fn compare_level(a : Array[Int32], b : Array[Int32], level : Int32) -> Int32 {
   let skip_accents = level != 1
   let mut i = 0
   let mut j = 0
@@ -912,10 +914,10 @@ fn compare_level(a : Array[Int], b : Array[Int], level : Int) -> Int {
 fn compare_linguistic(
   a : String,
   b : String,
-  start : Int,
+  start : Int32,
   collation : Collation,
   ansi : Bool,
-) -> Int {
+) -> Int32 {
   let ba = buffers_a
   let bb = buffers_b
   collation_elements_into(a, start, collation, ansi, ba.elems, ba.ws)
@@ -928,13 +930,13 @@ fn compare_linguistic(
 
 ///|
 fn compare_elements(
-  ea : Array[Int],
-  wa : Array[Int],
-  eb : Array[Int],
-  wb : Array[Int],
+  ea : Array[Int32],
+  wa : Array[Int32],
+  eb : Array[Int32],
+  wb : Array[Int32],
   collation : Collation,
   ansi : Bool,
-) -> Int {
+) -> Int32 {
   let primary = compare_level(ea, eb, 0)
   // pad semantics under SQL sort orders on varchar data: the shorter
   // operand is space-padded, so a control character (NUL) after the common
@@ -1021,7 +1023,7 @@ fn compare_elements(
 /// Secondary weight of combining mark `mark` (U+0300..U+036F) in a sort
 /// table version (collation_weights_data.mbt); other marks keep their code
 /// point above every rank.
-fn accent_weight(mark : Int, version : Int) -> Int {
+fn accent_weight(mark : Int32, version : Int32) -> Int32 {
   let table = if version == 0 { accent_rank_v0 } else { accent_rank_v100 }
   if mark >= 0x300 && mark - 0x300 < table.length() {
     table[mark - 0x300]

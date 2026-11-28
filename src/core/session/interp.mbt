@@ -5,7 +5,7 @@
 /// a TRY of a calling scope (captured: captured/try-binding-error,
 /// gaps-procedures #061).
 priv suberror Caught {
-  Caught(@types.SqlError, Int, String?, Int)
+  Caught(@types.SqlError, Int32, String?, Int32)
 }
 
 ///|
@@ -491,7 +491,7 @@ fn Session::exec_one(self : Session, s : @ast.Stmt) -> Unit raise {
 /// (cmd 253) error that no other rule makes batch-aborting.
 fn scope_abort(
   e : @types.SqlError,
-  cmd : Int,
+  cmd : Int32,
   throwing : Bool,
   xact_abort : Bool,
 ) -> Bool {
@@ -502,7 +502,7 @@ fn scope_abort(
 /// Uncaught errors that end the batch rather than just the statement.
 fn aborts_batch(
   e : @types.SqlError,
-  cmd : Int,
+  cmd : Int32,
   throwing : Bool,
   xact_abort : Bool,
 ) -> Bool {
@@ -1085,7 +1085,7 @@ fn stmt_name(s : @ast.Stmt) -> String {
 fn Session::exec_select(
   self : Session,
   q : @ast.Query,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   // SELECT @v = expr assignments
   if q.body is Select(sel) &&
@@ -1128,7 +1128,7 @@ fn Session::exec_raiserror(
   self : Session,
   args : Array[@ast.Expr],
   options : Array[String],
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   self.cur_cmd = 246
   let values = args.map(a => self.eval(a))
@@ -1304,7 +1304,7 @@ fn Session::exec_try(
 ///|
 /// Binder errors SQL Server reports while compiling (or recompiling) a
 /// statement, which TRY in the same scope cannot catch.
-fn is_compile_error(n : Int) -> Bool {
+fn is_compile_error(n : Int32) -> Bool {
   // 4413 and the FROM exposed-name errors 1011-1013 too (probed:
   // tail/views-binding-errors, tail/views-exposed-names)
   [

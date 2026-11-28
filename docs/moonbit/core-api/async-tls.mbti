@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitlang/core/async/tls"
+
+import {
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+#derive(@debug.Debug, @json.ToJson)
+type TlsError
+pub fn TlsError::to_string(Self) -> String
+pub impl Show for TlsError
+
+// Types and methods
+type Tls
+pub async fn[Inner : @io.BinaryReader + @io.BinaryWriter] Tls::client(Inner, host? : String, sni? : Bool, require_shutdown? : Bool, trust? : TrustedRoot) -> Self
+pub async fn[R : @io.BinaryReader, W : @io.BinaryWriter] Tls::client_from_pair(R, W, host? : String, sni? : Bool, require_shutdown? : Bool, trust? : TrustedRoot) -> Self
+pub fn Tls::close(Self) -> Unit
+pub async fn Tls::drop_all(Self) -> Int64 raise @io.ReaderError
+pub async fn Tls::drop_exactly(Self, Int32) -> Unit raise @io.ReaderError
+pub async fn Tls::flush_partial_data(Self) -> Unit
+pub fn Tls::get_peer_certificate(Self) -> Bytes? raise
+pub async fn Tls::peek(Self) -> BytesView? raise @io.ReaderError
+pub async fn Tls::peek_at_least(Self, Int32) -> BytesView raise @io.ReaderError
+pub async fn Tls::peek_exactly(Self, Int32) -> BytesView raise @io.ReaderError
+pub async fn Tls::peek_until(Self, BytesView, include_delimiter? : Bool) -> BytesView? raise @io.ReaderError
+pub async fn Tls::read(Self) -> Bytes? raise @io.ReaderError
+pub async fn Tls::read_all(Self) -> Bytes raise @io.ReaderError
+pub async fn Tls::read_at_least(Self, Int32) -> Bytes raise @io.ReaderError
+pub async fn Tls::read_exactly(Self, Int32) -> Bytes raise @io.ReaderError
+pub async fn Tls::read_into(Self, MutArrayView[Byte]) -> Int32 raise @io.ReaderError
+pub async fn Tls::read_until(Self, BytesView, include_delimiter? : Bool) -> Bytes? raise @io.ReaderError
+pub fn Tls::server_endpoint_channel_binding(Self) -> Bytes raise
+pub async fn Tls::shutdown(Self) -> Unit
+pub fn Tls::unique_channel_binding(Self) -> Bytes raise
+pub async fn Tls::write(Self, BytesView) -> Unit raise @io.WriterError
+pub async fn Tls::write_reader(Self, &@io.BinaryReader) -> Unit
+pub impl @io.BinaryReader for Tls
+pub impl @io.BinaryWriter for Tls
+
+pub(all) enum TrustedRoot {
+  NoVerification
+  SystemRoot
+  CustomPemFile(String)
+}
+
+// Type aliases
+
+// Traits

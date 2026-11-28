@@ -2,14 +2,14 @@
 /// A running trigger: its pseudo-tables live in the table-variable database
 /// (scope 3) for the duration of the trigger.
 priv struct TriggerCtx {
-  module_id : Int
-  inserted : Int
-  deleted : Int
+  module_id : Int32
+  inserted : Int32
+  deleted : Int32
   /// An empty copy: after a ROLLBACK inside the trigger, inserted and
   /// deleted read no rows (captured: gaps-triggers #021 rows=0)
-  empty : Int
+  empty : Int32
   /// Columns reported by UPDATE(col).
-  updated : Array[Int]
+  updated : Array[Int32]
   table : @store.Table
 }
 
@@ -85,9 +85,9 @@ fn Session::fire_after(
   ev : @ast.DmlEvent,
   deleted : Array[Array[@types.Value]],
   inserted : Array[Array[@types.Value]],
-  updated : Array[Int],
+  updated : Array[Int32],
   pre : @store.Db,
-  firing_count? : Int64 = -1L,
+  firing_count~ : Int64 = -1L,
 ) -> Unit raise {
   let trs = self.table_triggers(target, ev).filter(x => !x.0.instead_of)
   self.run_triggers(target, trs, deleted, inserted, updated, pre, firing_count~)
@@ -101,8 +101,8 @@ fn Session::pseudo_table(
   self : Session,
   t : @store.Table,
   rows : Array[Array[@types.Value]],
-  in_order? : Bool = false,
-) -> Int {
+  in_order~ : Bool = false,
+) -> Int32 {
   let id = self.server.object_id()
   let pt : @store.Table = {
     ..t,
@@ -139,9 +139,9 @@ fn Session::run_triggers(
   trs : Array[(@store.Module, @ast.CreateTrigger)],
   deleted : Array[Array[@types.Value]],
   inserted : Array[Array[@types.Value]],
-  updated : Array[Int],
+  updated : Array[Int32],
   pre : @store.Db,
-  firing_count? : Int64 = -1L,
+  firing_count~ : Int64 = -1L,
 ) -> Unit raise {
   // RECURSIVE_TRIGGERS OFF: a trigger does not fire itself directly
   let trs = trs.filter(x => {

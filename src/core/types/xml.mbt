@@ -15,7 +15,7 @@ pub fn xml_error(e : @xml.XmlError) -> SqlError {
 ///|
 /// Parses an xml value from text (CONVERT style 1 keeps insignificant
 /// whitespace).
-pub fn parse_xml(s : String, preserve? : Bool = false) -> Value raise SqlError {
+pub fn parse_xml(s : String, preserve~ : Bool = false) -> Value raise SqlError {
   Xml(@xml.parse(s, preserve~)) catch {
     e => raise xml_error(e)
   }
@@ -87,7 +87,7 @@ fn cast_xml(
   v : Value,
   from : SqlType,
   to : SqlType,
-  style : Int?,
+  style : Int32?,
 ) -> Value raise SqlError {
   let style = style.unwrap_or(0)
   if to is Xml && style != 0 && style != 1 {

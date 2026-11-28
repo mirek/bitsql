@@ -85,7 +85,10 @@ async fn http_attempt(
         guard client.read_until("\r\n") is Some(line) else {
           raise OutboundHttp("malformed HTTP response or URL")
         }
-        let n = @string.parse_int(line.split(";").next().unwrap_or(""), base=16)
+        let n = @string.parse_int(
+          line.split(";").next().unwrap_or(""),
+          radix=16,
+        )
         if n < 0 {
           raise OutboundHttp("malformed HTTP response or URL")
         }
@@ -100,7 +103,7 @@ async fn http_attempt(
           }
           break
         }
-        out.write_bytes(client.read_exactly(n))
+        out.write_bytesview(client.read_exactly(n))
         if client.read_exactly(2) != b"\r\n" {
           raise OutboundHttp("malformed HTTP response or URL")
         }

@@ -1,6 +1,11 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitlang/core/debug"
 
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/json",
+}
+
 // Values
 #callsite(autofill(loc))
 pub fn[T : Eq + Debug] assert_eq(T, T, msg? : String, loc~ : SourceLoc) -> Unit raise
@@ -15,7 +20,7 @@ pub fn debug_inspect(&Debug, content? : String, loc~ : SourceLoc, args_loc~ : Ar
 #callsite(autofill(loc))
 pub fn[T : Debug] dump(T, name? : String, loc~ : SourceLoc) -> T
 
-pub fn render(Repr, max_depth? : Int) -> String
+pub fn render(Repr, max_depth? : Int32) -> String
 
 #alias(repr)
 pub fn[T : Debug] to_string(T) -> String
@@ -40,20 +45,22 @@ pub impl Debug for Unit
 pub impl Debug for Bool
 pub impl Debug for Byte
 pub impl Debug for Char
-pub impl Debug for Int
+pub impl Debug for Int32
 pub impl Debug for Int16
 pub impl Debug for Int64
-pub impl Debug for UInt
+pub impl Debug for UInt32
 pub impl Debug for UInt16
 pub impl Debug for UInt64
 pub impl Debug for Float
 pub impl Debug for Double
 pub impl Debug for String
+pub impl Debug for V128
 pub impl[T : Debug] Debug for T?
-pub impl[T : Debug, E : Debug] Debug for Result[T, E]
 pub impl[T : Debug] Debug for FixedArray[T]
 pub impl[T : Debug] Debug for ReadOnlyArray[T]
 pub impl Debug for Bytes
+pub impl Debug for Error
+pub impl Debug for @buffer.Buffer
 pub impl Debug for ArgsLoc
 pub impl[T : Debug] Debug for Array[T]
 pub impl[T : Debug] Debug for ArrayView[T]
@@ -63,13 +70,19 @@ pub impl Debug for Hasher
 pub impl Debug for InspectError
 pub impl[A] Debug for Iter[A]
 pub impl[A, B] Debug for Iter2[A, B]
-pub impl Debug for Json
 pub impl[K : Debug, V : Debug] Debug for Map[K, V]
 pub impl[T : Debug] Debug for MutArrayView[T]
+pub impl[T : Debug, E : Debug] Debug for Result[T, E]
 pub impl Debug for SnapshotError
 pub impl Debug for SourceLoc
 pub impl Debug for StringBuilder
 pub impl[T] Debug for UninitializedArray[T]
+pub impl Debug for @json.DecodeContext
+pub impl Debug for @json.Json
+pub impl Debug for @json.JsonDecodeError
+pub impl Debug for @json.ParseError
+pub impl Debug for @json.Position
+pub impl Debug for @json.Replacer
 pub impl[A : Debug, B : Debug] Debug for (A, B)
 pub impl[A : Debug, B : Debug, C : Debug] Debug for (A, B, C)
 pub impl[A : Debug, B : Debug, C : Debug, D : Debug] Debug for (A, B, C, D)

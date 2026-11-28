@@ -19,13 +19,13 @@
 //   non-Unicode ('a ' LIKE 'a' is true, N'a ' LIKE N'a' false).
 
 ///|
-fn like_ascii_letter(c : Int) -> Bool {
+fn like_ascii_letter(c : Int32) -> Bool {
   (c >= 'a'.to_int() && c <= 'z'.to_int()) ||
   (c >= 'A'.to_int() && c <= 'Z'.to_int())
 }
 
 ///|
-fn like_unit_string(c : Int) -> String {
+fn like_unit_string(c : Int32) -> String {
   if c >= 0x10000 {
     let v = c - 0x10000
     let sb = StringBuilder()
@@ -39,7 +39,12 @@ fn like_unit_string(c : Int) -> String {
 
 ///|
 /// Character equality under the collation.
-fn like_char_eq(a : Int, b : Int, coll : @types.Collation, ansi : Bool) -> Bool {
+fn like_char_eq(
+  a : Int32,
+  b : Int32,
+  coll : @types.Collation,
+  ansi : Bool,
+) -> Bool {
   if a == b {
     return true
   }
@@ -59,7 +64,12 @@ fn like_char_eq(a : Int, b : Int, coll : @types.Collation, ansi : Bool) -> Bool 
 
 ///|
 /// Character order under the collation (ranges).
-fn like_char_cmp(a : Int, b : Int, coll : @types.Collation, ansi : Bool) -> Int {
+fn like_char_cmp(
+  a : Int32,
+  b : Int32,
+  coll : @types.Collation,
+  ansi : Bool,
+) -> Int32 {
   if a == b {
     return 0
   }
@@ -83,7 +93,7 @@ fn like_units(
   s : String,
   coll : @types.Collation,
   drop_ignorable : Bool,
-) -> (Array[Int], Array[Int]) {
+) -> (Array[Int32], Array[Int32]) {
   let units = []
   let pos = []
   let sc = coll.supplementary()
@@ -117,7 +127,7 @@ fn like_units(
 pub fn like_match(
   s : String,
   p : String,
-  esc : Int?,
+  esc : Int32?,
   coll : @types.Collation,
   ansi : Bool,
 ) -> Bool {
@@ -129,10 +139,10 @@ pub fn like_match(
 ///|
 /// Match of `su[from..]` (with the ANSI trailing-blank rule).
 fn like_from(
-  su : Array[Int],
-  from : Int,
-  pu : Array[Int],
-  esc : Int?,
+  su : Array[Int32],
+  from : Int32,
+  pu : Array[Int32],
+  esc : Int32?,
   coll : @types.Collation,
   ansi : Bool,
 ) -> Bool {
@@ -148,20 +158,20 @@ fn like_from(
 
 ///|
 fn like_exact(
-  su : Array[Int],
-  from : Int,
-  end : Int,
-  pu : Array[Int],
-  esc : Int?,
+  su : Array[Int32],
+  from : Int32,
+  end : Int32,
+  pu : Array[Int32],
+  esc : Int32?,
   coll : @types.Collation,
   ansi : Bool,
 ) -> Bool {
   let sl = end - from
   let pl = pu.length()
-  let s = (k : Int) => su[from + k]
+  let s = (k : Int32) => su[from + k]
   // memo[i][j]: does s[i..] match p[j..] (0 unknown, 1 yes, 2 no)
   let memo = FixedArray::make((sl + 1) * (pl + 1), 0)
-  fn go(i : Int, j : Int) -> Bool {
+  fn go(i : Int32, j : Int32) -> Bool {
     let key = i * (pl + 1) + j
     if memo[key] != 0 {
       return memo[key] == 1
@@ -235,7 +245,7 @@ fn patindex(
   s : String,
   coll : @types.Collation,
   ansi : Bool,
-) -> Int {
+) -> Int32 {
   let (pu, _) = like_units(p, coll, true)
   let (su, pos) = like_units(s, coll, true)
   let mut lead = 0

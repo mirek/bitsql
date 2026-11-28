@@ -10,7 +10,7 @@ pub const CONTAINER_MESSAGE : String = "Object or array cannot be found in the s
 
 pub const DEPTH_MESSAGE : String = "JSON text/path that has more than 128 nesting levels cannot be parsed."
 
-pub const MAX_DEPTH : Int = 128
+pub const MAX_DEPTH : Int32 = 128
 
 pub const MISSING_MESSAGE : String = "Property cannot be found on the specified JSON path."
 
@@ -20,17 +20,17 @@ pub const TRUNCATED_MESSAGE : String = "String value in the specified JSON path 
 
 pub fn contains_values(String, String, ordered? : Bool) -> Array[OpenJsonRow]? raise JsonError
 
-pub fn isjson(String, ty? : IsJsonType) -> Int raise JsonError
+pub fn isjson(String, ty? : IsJsonType) -> Int32 raise JsonError
 
 pub fn json_modify(String, String, String?) -> String raise JsonError
 
-pub fn json_path_exists(String, String, native? : Bool) -> Int raise JsonError
+pub fn json_path_exists(String, String, native? : Bool) -> Int32 raise JsonError
 
 pub fn json_query(String, path? : String, lob? : Bool, json_type? : Bool, array_wrapper? : Bool) -> String? raise JsonError
 
 pub fn json_value(String, String, lob? : Bool, json_type? : Bool) -> String? raise JsonError
 
-pub fn json_value_kind(String, String, native? : Bool) -> Int? raise JsonError
+pub fn json_value_kind(String, String, native? : Bool) -> Int32? raise JsonError
 
 pub fn json_value_typed(String, String) -> OpenJsonRow? raise JsonError
 
@@ -47,21 +47,24 @@ pub fn parse_path(String, allow_append? : Bool, native? : Bool) -> Path raise Js
 pub fn quote(String) -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JsonError {
-  JsonError(Int, Int, String)
-} derive(Eq, @debug.Debug)
+  JsonError(Int32, Int32, String)
+}
 pub fn JsonError::message(Self) -> String
-pub fn JsonError::number(Self) -> Int
+pub fn JsonError::number(Self) -> Int32
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum IsJsonType {
   Default
   Value
   Array
   Object
   Scalar
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Kind {
   Null
   String
@@ -69,30 +72,33 @@ pub(all) enum Kind {
   Boolean
   Array
   Object
-} derive(Eq, @debug.Debug)
-pub fn Kind::code(Self) -> Int
+}
+pub fn Kind::code(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OpenJsonRow {
   key : String
   value : String?
-  ty : Int
-} derive(Eq, @debug.Debug)
+  ty : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Path {
   strict : Bool
   append : Bool
   steps : Array[Step]
-} derive(Eq, @debug.Debug)
+}
 pub fn Path::concrete_prefix(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Step {
   Key(String)
-  Index(Int)
+  Index(Int32)
   AnyKey
   AnyIndex
   Range(Int64, Int64)
   Elements(Array[(Int64, Int64)])
-} derive(Eq, @debug.Debug)
+}
 pub fn Step::is_multi(Self) -> Bool
 
 // Type aliases

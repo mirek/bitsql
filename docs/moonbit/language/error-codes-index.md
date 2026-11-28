@@ -94,6 +94,10 @@ Use `moon explain <code>` for details.
 - E0091
 - E0092
 - E0093
+- E0094
+- E0095
+- E0097
+- E0098
 - E1000
 - E1001
 - E3001
@@ -140,7 +144,6 @@ Use `moon explain <code>` for details.
 - E4017
 - E4018
 - E4019
-- E4020
 - E4021
 - E4022
 - E4023
@@ -259,7 +262,6 @@ Use `moon explain <code>` for details.
 - E4162
 - E4163
 - E4164
-- E4165
 - E4167
 - E4168
 - E4171
@@ -308,3 +310,12 @@ Use `moon explain <code>` for details.
 - E4226
 - E4227
 - E4228
+- E4229
+- E4230
+- E4232
+- E4233
+- E4234
+- E4235
+- E4236
+- E4237
+- E4238

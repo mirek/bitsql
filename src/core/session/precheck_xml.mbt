@@ -10,14 +10,14 @@ fn precheck_xml(
   stmts : Array[@ast.Stmt],
   types : Map[String, @types.SqlType],
   preview : Bool,
-) -> (@types.SqlError, Int)? {
+) -> (@types.SqlError, Int32)? {
   // every variable of the batch (137 is checked before this runs)
   let vars : Map[String, @bind.VarInfo] = Map([])
   for k, t in types {
     vars[k] = { slot: vars.length(), ty: t, }
   }
-  let mut failure : (@types.SqlError, Int)? = None
-  let check = (line : Int, f : (@bind.Env) -> Unit raise @types.SqlError) => {
+  let mut failure : (@types.SqlError, Int32)? = None
+  let check = (line : Int32, f : (@bind.Env) -> Unit raise @types.SqlError) => {
     if failure is Some(_) {
       return
     }

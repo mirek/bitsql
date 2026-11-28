@@ -24,7 +24,7 @@ pub fn readpast_hint_class(hints : Array[@ast.TableHint]) -> String {
 fn readpast_guard(
   hints : Array[@ast.TableHint],
   plan : @ir.Plan,
-  width : Int,
+  width : Int32,
   view~ : Bool,
 ) -> @ir.Plan {
   if !hints.iter().any(h => h.name == "READPAST") {

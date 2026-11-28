@@ -9,26 +9,28 @@
 
 ///|
 /// TVP column flag fDefault: the column has no values in the rows.
-pub const TVP_DEFAULT_COLUMN : Int = 0x200
+pub const TVP_DEFAULT_COLUMN : Int32 = 0x200
 
 ///|
+#derive(Debug)
 pub(all) struct TvpColumn {
-  user_type : Int
-  flags : Int
+  user_type : Int32
+  flags : Int32
   type_info : TypeInfo
-} derive(Debug)
+}
 
 ///|
 /// A decoded table-valued parameter. `rows` is None for a NULL table
 /// (column count 0xFFFF); otherwise each row has one value per column
 /// (Null for fDefault columns).
+#derive(Debug)
 pub(all) struct Tvp {
   database : String
   schema : String
   name : String
   columns : Array[TvpColumn]
   rows : Array[Array[WireValue]]?
-} derive(Debug)
+}
 
 ///|
 /// Reads a TVP after its 0xF3 type byte.

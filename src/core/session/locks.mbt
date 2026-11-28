@@ -6,7 +6,7 @@ pub(all) struct LockKey {
 }
 
 ///|
-fn lock_key_cmp(a : LockKey, b : LockKey) -> Int {
+fn lock_key_cmp(a : LockKey, b : LockKey) -> Int32 {
   let n = @cmp.minimum(a.values.length(), b.values.length())
   for i in 0..<n {
     let c = match (a.values[i], b.values[i]) {
@@ -28,7 +28,9 @@ fn lock_key_cmp(a : LockKey, b : LockKey) -> Int {
 ///|
 /// The deadlock victim is the session with the lowest DEADLOCK_PRIORITY
 /// (the manager picks the lowest cost; ties: longest waiter).
-fn new_lock_manager(priorities : Map[Int, Int]) -> @sched.LockManager[LockKey] {
+fn new_lock_manager(
+  priorities : Map[Int32, Int32],
+) -> @sched.LockManager[LockKey] {
   @sched.LockManager::new(lock_key_cmp, cost=s => {
     priorities.get(s).unwrap_or(0).to_int64()
   })
@@ -39,7 +41,7 @@ fn new_lock_manager(priorities : Map[Int, Int]) -> @sched.LockManager[LockKey] {
 priv suberror Park
 
 ///|
-fn deadlock_error(spid : Int) -> @types.SqlError {
+fn deadlock_error(spid : Int32) -> @types.SqlError {
   @types.sql_error(
     1205,
     "Transaction (Process ID \{spid}) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.",
@@ -112,7 +114,7 @@ fn Session::acquire(
 ///|
 /// 1205 (deadlock victim: the transaction is rolled back and the batch
 /// ends) or 1222 (lock timeout: the statement fails).
-fn Session::wait_failure(self : Session, n : Int) -> @types.SqlError {
+fn Session::wait_failure(self : Session, n : Int32) -> @types.SqlError {
   if n == 1205 {
     // exec_one rolls the transaction back after reporting the error
     self.throwing = true // ends the batch
@@ -142,10 +144,10 @@ fn index_colls(t : @store.Table, ix : @store.Index) -> Array[@types.Collation?] 
 /// How rows of one table are identified for locking (its primary key, or
 /// the row id), computed once per statement rather than per row.
 priv struct RowLock {
-  table : Int
+  table : Int32
   /// Position of the primary key in `indexes`; -1 locks by row id.
-  index : Int
-  cols : Array[Int]
+  index : Int32
+  cols : Array[Int32]
   colls : Array[@types.Collation?]
 }
 
@@ -222,7 +224,7 @@ fn Session::pk_point(
   t : @store.Table,
   alias_ : String,
   where_ : @ast.Expr?,
-) -> (Int, LockKey)? raise {
+) -> (Int32, LockKey)? raise {
   guard where_ is Some(w) else { return None }
   // which conjunct gives each key column depends only on the (immutable)
   // table, the alias and the WHERE: kept for a repeated statement
@@ -273,7 +275,7 @@ priv struct PkPointMemo {
   table : @store.Table
   alias_ : String
   where_ : @ast.Expr
-  index : Int
+  index : Int32
   keys : Array[@ast.Expr?]
 }
 
@@ -284,7 +286,7 @@ fn pk_point_keys(
   t : @store.Table,
   alias_ : String,
   w : @ast.Expr,
-) -> (Int, Array[@ast.Expr?])? {
+) -> (Int32, Array[@ast.Expr?])? {
   let pk_i = match t.indexes.search_by(ix => ix.primary) {
     Some(i) => i
     None => return None

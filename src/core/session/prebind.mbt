@@ -13,7 +13,7 @@
 fn Session::prebind_batch(
   self : Session,
   stmts : Array[@ast.Stmt],
-) -> (Array[@types.SqlError], Int)? {
+) -> (Array[@types.SqlError], Int32)? {
   if !stmts.iter().all(prebindable) {
     return None
   }
@@ -39,7 +39,7 @@ fn Session::prebind_batch(
 fn Session::prebind_list(
   self : Session,
   stmts : Array[@ast.Stmt],
-) -> (Array[@types.SqlError], Int)? {
+) -> (Array[@types.SqlError], Int32)? {
   for s in stmts {
     match self.prebind_stmt(s) {
       Some(e) => return Some(e)
@@ -53,7 +53,7 @@ fn Session::prebind_list(
 fn Session::prebind_stmt(
   self : Session,
   s : @ast.Stmt,
-) -> (Array[@types.SqlError], Int)? {
+) -> (Array[@types.SqlError], Int32)? {
   let line = s.span.line
   let attempt = (f : () -> Unit raise) => {
     self.deferred.clear()
@@ -173,9 +173,9 @@ fn Session::keep_prebound(
   self : Session,
   q : @ast.Query,
   bound : @bind.BoundQuery,
-  out_len : Int,
-  cur_cmd : Int,
-  error : Int,
+  out_len : Int32,
+  cur_cmd : Int32,
+  error : Int32,
 ) -> Unit {
   guard self.prebound_candidate is Some(c) && physical_equal(c, q) else {
     return
@@ -203,7 +203,7 @@ fn prebound_candidate(stmts : Array[@ast.Stmt]) -> @ast.Query? {
 
 ///|
 /// Errors the binder raises that SQL Server raises while compiling.
-fn compile_type_error(number : Int) -> Bool {
+fn compile_type_error(number : Int32) -> Bool {
   number
   is (102
   | 174

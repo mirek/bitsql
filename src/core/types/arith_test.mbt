@@ -207,7 +207,7 @@ test "decimal result types match captured metadata" {
     a : @types.SqlType,
     b : @types.SqlType,
   ) -> String {
-    (try! @types.arith_result_type(op, a, b)).to_string()
+    Show::to_string(try! @types.arith_result_type(op, a, b))
   }
   assert_eq(rt(Div, Numeric(10, 0), Numeric(1, 0)), "numeric(16,6)")
   assert_eq(rt(Div, Numeric(10, 0), Numeric(7, 0)), "numeric(18,8)")
@@ -247,7 +247,7 @@ test "decimal result types match captured metadata" {
     try @types.arith_result_type(op, a, b) catch {
       e => "\{e.number()}/\{e.state()} \{e.message()}"
     } noraise {
-      t => t.to_string()
+      t => Show::to_string(t)
     }
   }
   inspect(

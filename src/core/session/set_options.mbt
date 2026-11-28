@@ -8,11 +8,11 @@ fn Session::set_options(
   self : Session,
   names : Array[String],
   value : @ast.SetValue,
-  line : Int,
-) -> Int? raise {
+  line : Int32,
+) -> Int32? raise {
   let on = value is On
   let flag = if value is Off { 186 } else { 185 }
-  let mut cmd : Int? = Some(flag)
+  let mut cmd : Int32? = Some(flag)
   let unsupported = (n : String) => {
     @types.not_supported("SET \{n} \{set_value_text(value)}")
   }
@@ -280,7 +280,7 @@ fn Session::set_option_flag(
   self : Session,
   key : String,
   on : Bool,
-  bit : Int,
+  bit : Int32,
   default : Bool,
 ) -> Unit {
   self.flags_mut()[key] = on
@@ -360,13 +360,13 @@ fn Session::check_ansi_padding(
 /// as a string literal; bitsql parses it as an identifier, so a
 /// double-quoted token where the option is OFF is an Emulator error.
 /// Applies the final value and returns that token's line.
-fn Session::quoted_identifier_scan(self : Session, text : String) -> Int? {
+fn Session::quoted_identifier_scan(self : Session, text : String) -> Int32? {
   let mut on = self.session_flags.get("QUOTED_IDENTIFIER").unwrap_or(true)
   if on && !contains_ascii_ci(text, "quoted_identifier") {
     return None
   }
   let toks = @lex.lex(text) catch { _ => return None }
-  let mut conflict : Int? = None
+  let mut conflict : Int32? = None
   for k, t in toks {
     if t.is_kw("QUOTED_IDENTIFIER") &&
       k > 0 &&

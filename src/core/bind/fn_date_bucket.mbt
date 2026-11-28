@@ -7,7 +7,7 @@
 /// (captured: date + datetime2 origin names argument 3 `date`, datetime2 +
 /// date origin argument 4 `date`, datetime + smalldatetime origin argument
 /// 4 `smalldatetime`).
-fn bucket_rank(t : @types.SqlType) -> Int {
+fn bucket_rank(t : @types.SqlType) -> Int32 {
   match t {
     DateTimeOffset(_) => 6
     DateTime2(_) => 5

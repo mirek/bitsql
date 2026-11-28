@@ -160,7 +160,7 @@ fn bind_expr_kind(env : Env, e : @ast.Expr) -> @ir.Expr raise @types.SqlError {
         kind: IntLit("2147483648")
         | Paren({ kind: IntLit("2147483648"), .. }),
         ..
-      }
+      },
     ) => mk(Lit(Int(-2147483648)), Int, false)
     // captured: -NULL and ~NULL stay the NULL constant (untyped), while
     // -col over a derived NULL column is int, ~col and +col are not
@@ -460,7 +460,7 @@ fn bind_expr_kind(env : Env, e : @ast.Expr) -> @ir.Expr raise @types.SqlError {
 }
 
 ///|
-fn parse_style(s : String) -> Int {
+fn parse_style(s : String) -> Int32 {
   let mut v = 0
   for c in s {
     v = v * 10 + (c.to_int() - '0'.to_int())
@@ -473,7 +473,7 @@ fn conversion(
   a : @ir.Expr,
   t : @types.SqlType,
   try_ : Bool,
-  style : Int?,
+  style : Int32?,
 ) -> @ir.Expr raise @types.SqlError {
   // a bare NULL converts to any type (CAST(NULL AS date)); a typed NULL
   // keeps its type's rules (captured: CONVERT(varchar(max), CAST(NULL AS
@@ -576,7 +576,7 @@ fn all_null_constants(bound : Array[@ir.Expr], asts : Array[@ast.Expr]) -> Bool 
 fn bind_column(
   env : Env,
   parts : Array[@ast.Ident],
-  raw? : Bool = false,
+  raw~ : Bool = false,
 ) -> @ir.Expr raise @types.SqlError {
   let name = parts[parts.length() - 1].name.to_lower()
   let qualifier = if parts.length() >= 2 {

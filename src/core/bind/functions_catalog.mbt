@@ -61,7 +61,7 @@ fn bind_call_catalog(
   }
   let sysname : @types.SqlType = NVarChar(Some(128), @types.default_collation)
   let ident : @types.SqlType = Numeric(38, 0)
-  let (lo, hi, ty) : (Int, Int, @types.SqlType) = match name {
+  let (lo, hi, ty) : (Int32, Int32, @types.SqlType) = match name {
     "OBJECT_ID" => (1, 2, Int)
     "OBJECT_NAME" | "OBJECT_SCHEMA_NAME" => (1, 2, sysname)
     "SCHEMA_ID" => (0, 1, Int)
@@ -103,7 +103,7 @@ fn applock_args(
   env : Env,
   name : String,
   args : Array[@ast.Expr],
-  checked : Int,
+  checked : Int32,
 ) -> Array[@ir.Expr] raise @types.SqlError {
   let fname = name.to_lower()
   args.mapi((i, a) => {

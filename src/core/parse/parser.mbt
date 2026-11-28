@@ -2,8 +2,8 @@
 priv struct Parser {
   src : String
   toks : Array[@lex.Token]
-  mut pos : Int
-  mut depth : Int
+  mut pos : Int32
+  mut depth : Int32
   /// Parsing a procedure body: CREATE PROCEDURE there is 156 near the
   /// keyword, not 111 (captured: gaps-procedures #137).
   mut in_procedure : Bool
@@ -26,7 +26,7 @@ priv struct Parser {
 
 ///|
 /// Maximum nesting of expressions / statements before error 191.
-const MAX_DEPTH : Int = 400
+const MAX_DEPTH : Int32 = 400
 
 ///|
 /// SQL Server reserved keywords (T-SQL "Reserved Keywords" list). These are
@@ -68,7 +68,7 @@ fn reserved_words() -> Set[String] {
   let set : Set[String] = Set([])
   for line in reserved_word_text.split("\n") {
     for word in line.split(" ") {
-      set.add(word.to_owned())
+      set.insert(word.to_owned())
     }
   }
   reserved_word_set.val = Some(set)
@@ -87,7 +87,7 @@ fn Parser::peek(self : Parser) -> @lex.Token {
 }
 
 ///|
-fn Parser::peek_at(self : Parser, k : Int) -> @lex.Token {
+fn Parser::peek_at(self : Parser, k : Int32) -> @lex.Token {
   let i = self.pos + k
   if i < self.toks.length() {
     self.toks[i]
@@ -136,7 +136,7 @@ fn Parser::is_kw(self : Parser, kw : String) -> Bool {
 }
 
 ///|
-fn Parser::is_kw_at(self : Parser, k : Int, kw : String) -> Bool {
+fn Parser::is_kw_at(self : Parser, k : Int32, kw : String) -> Bool {
   self.peek_at(k).is_kw(kw)
 }
 
@@ -146,7 +146,7 @@ fn Parser::is_punct(self : Parser, p : String) -> Bool {
 }
 
 ///|
-fn Parser::is_punct_at(self : Parser, k : Int, p : String) -> Bool {
+fn Parser::is_punct_at(self : Parser, k : Int32, p : String) -> Bool {
   self.peek_at(k).is_punct(p)
 }
 
@@ -189,7 +189,7 @@ fn Parser::expect_punct(
 
 ///|
 fn syntax_error(
-  number : Int,
+  number : Int32,
   message : String,
   span : @ast.Span,
 ) -> @ast.SyntaxError {
@@ -345,5 +345,5 @@ fn upper(t : @lex.Token) -> String {
 
 ///|
 fn Parser::slice(self : Parser, span : @ast.Span) -> String {
-  self.src.view(start_offset=span.start, end_offset=span.end).to_owned()
+  self.src.clamped_view(start=span.start, end=span.end).to_owned()
 }

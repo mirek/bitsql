@@ -24,7 +24,7 @@ fn Session::exec_alter_index(
       state=9,
     )
   }
-  let targets : Array[Int] = match index {
+  let targets : Array[Int32] = match index {
     None => (0).until(t.indexes.length()).collect()
     Some(name) =>
       match
@@ -116,8 +116,8 @@ fn Session::exec_alter_index(
         }
       }
     "REBUILD" => {
-      let mut fill_factor : Int? = None
-      let mut compression : Int? = None
+      let mut fill_factor : Int32? = None
+      let mut compression : Int32? = None
       for o in options {
         match o.name {
           "FILLFACTOR" =>

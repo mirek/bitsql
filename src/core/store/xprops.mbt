@@ -7,18 +7,24 @@
 /// One extended property. `class` 1 is an object or column (major_id the
 /// object id, minor_id the column id or 0), 3 a schema (major_id the
 /// schema id). `value` is a sql_variant value or Null.
+#derive(Debug, Eq)
 pub(all) struct ExtendedProperty {
-  class : Int
-  major_id : Int
-  minor_id : Int
+  class : Int32
+  major_id : Int32
+  minor_id : Int32
   name : String
   value : @types.Value
-} derive(Debug, Eq)
+}
 
 ///|
-fn xprop_key(class : Int, major : Int, minor : Int, name : String) -> String {
+fn xprop_key(
+  class : Int32,
+  major : Int32,
+  minor : Int32,
+  name : String,
+) -> String {
   // fixed-width numbers keep the map in (class, major, minor, name) order
-  let pad = (n : Int) => {
+  let pad = (n : Int32) => {
     let t = (n.to_int64() + 0x80000000L).to_string()
     "0".repeat(11 - t.length()) + t
   }
@@ -29,9 +35,9 @@ fn xprop_key(class : Int, major : Int, minor : Int, name : String) -> String {
 /// The property `name` (case-insensitive) of (class, major, minor).
 pub fn Db::xprop(
   self : Db,
-  class : Int,
-  major : Int,
-  minor : Int,
+  class : Int32,
+  major : Int32,
+  minor : Int32,
   name : String,
 ) -> ExtendedProperty? {
   self.props.get(xprop_key(class, major, minor, name))
@@ -49,9 +55,9 @@ pub fn Db::set_xprop(self : Db, p : ExtendedProperty) -> Db {
 ///|
 pub fn Db::drop_xprop(
   self : Db,
-  class : Int,
-  major : Int,
-  minor : Int,
+  class : Int32,
+  major : Int32,
+  minor : Int32,
   name : String,
 ) -> Db {
   { ..self, props: self.props.remove(xprop_key(class, major, minor, name)), }

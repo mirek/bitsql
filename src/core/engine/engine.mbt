@@ -1,34 +1,35 @@
 ///|
+#derive(Debug)
 priv enum Phase {
   AwaitPrelogin
   AwaitLogin
   LoggedIn
-} derive(Debug)
+}
 
 ///|
 priv struct Conn {
-  id : Int
+  id : Int32
   reassembler : @tds.Reassembler
   mut phase : Phase
-  mut packet_size : Int
+  mut packet_size : Int32
   /// Negotiated PRELOGIN encryption (ENCRYPT_OFF: TLS for LOGIN7 only).
-  mut encryption : Int
+  mut encryption : Int32
 }
 
 ///|
 struct Engine {
   config : Config
   seed : Int64
-  conns : Map[Int, Conn]
+  conns : Map[Int32, Conn]
   server : @session.Server
-  sessions : Map[Int, @session.Session]
+  sessions : Map[Int32, @session.Session]
   /// Requests waiting for locks, by connection id (decisions.md: request
   /// restart). Re-run when their session is woken.
-  parked : Map[Int, Parked]
+  parked : Map[Int32, Parked]
   /// RESETCONNECTION tokens to send before a connection's next response.
-  reset_prefix : Map[Int, Bytes]
-  http_pending : Map[Int, Int]
-  mut http_generation : Int
+  reset_prefix : Map[Int32, Bytes]
+  http_pending : Map[Int32, Int32]
+  mut http_generation : Int32
 }
 
 ///|
@@ -155,7 +156,7 @@ fn Engine::send(
   conn : Conn,
   payload : Bytes,
   out : Array[Output],
-  complete? : Bool = true,
+  complete~ : Bool = true,
 ) -> Unit {
   // tokens of a RESETCONNECTION go first (once, even if the request parked)
   let payload = match self.reset_prefix.get(conn.id) {
@@ -390,7 +391,7 @@ fn done_only() -> Bytes {
 fn Engine::login_response(
   self : Engine,
   database : String,
-  packet_size : Int,
+  packet_size : Int32,
 ) -> Bytes {
   let w = @tds.Writer::new(size_hint=512)
   let server = self.config.server_name
@@ -557,7 +558,7 @@ fn Engine::drain(self : Engine, now : Int64, out : Array[Output]) -> Unit raise 
 
 ///|
 /// SET LOCK_TIMEOUT > 0: the host fires TimerFired(connection id).
-fn Engine::arm_timeout(self : Engine, id : Int, out : Array[Output]) -> Unit {
+fn Engine::arm_timeout(self : Engine, id : Int32, out : Array[Output]) -> Unit {
   if self.sessions[id].needs_sample() {
     out.push(Sample(id))
     return
@@ -577,7 +578,7 @@ fn Engine::arm_timeout(self : Engine, id : Int, out : Array[Output]) -> Unit {
 }
 
 ///|
-fn Engine::cancel_http(self : Engine, id : Int, out : Array[Output]) -> Unit {
+fn Engine::cancel_http(self : Engine, id : Int32, out : Array[Output]) -> Unit {
   if self.http_pending.get(id) is Some(generation) {
     self.http_pending.remove(id)
     out.push(CancelHttp(id, generation))
@@ -588,7 +589,7 @@ fn Engine::cancel_http(self : Engine, id : Int, out : Array[Output]) -> Unit {
 /// Re-runs a connection's parked request from the start.
 fn Engine::rerun(
   self : Engine,
-  id : Int,
+  id : Int32,
   now : Int64,
   out : Array[Output],
 ) -> Unit raise {
@@ -614,7 +615,7 @@ pub fn version() -> String {
 pub fn Engine::enable_monitoring(
   self : Engine,
   now : Int64,
-  cpus : Int,
+  cpus : Int32,
   memory_kb : Int64,
 ) -> Unit {
   self.server.enable_monitoring(now, cpus, memory_kb)

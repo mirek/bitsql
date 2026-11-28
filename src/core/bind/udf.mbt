@@ -5,7 +5,7 @@
 
 ///|
 /// Nesting limit for expanding views and inline functions into one plan.
-let max_module_nesting : Int = 32
+let max_module_nesting : Int32 = 32
 
 ///|
 /// Arguments of a user function call converted to its parameter types.
@@ -16,7 +16,7 @@ fn bind_user_args(
   f : UserFunction,
   written : String,
   args : Array[@ast.Expr],
-  state : Int,
+  state : Int32,
 ) -> Array[@ir.Expr] raise @types.SqlError {
   if args.length() > f.params.length() {
     raise err(

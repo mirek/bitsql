@@ -8,7 +8,7 @@ fn named(
   name : String,
   args : Array[@ir.Expr],
   ty : @types.SqlType,
-  nullable? : Bool = true,
+  nullable~ : Bool = true,
 ) -> @ir.Expr {
   mk(Call(Named(name), args), ty, nullable)
 }
@@ -18,9 +18,9 @@ fn named(
 /// captured otherwise).
 fn bad_arg_type(
   t : @types.SqlType,
-  index : Int,
+  index : Int32,
   fname : String,
-  state? : Int = 1,
+  state~ : Int32 = 1,
 ) -> @types.SqlError {
   err(
     8116,
@@ -31,7 +31,11 @@ fn bad_arg_type(
 
 ///|
 /// Error 8116 for a bare NULL literal argument.
-fn null_arg(index : Int, fname : String, state? : Int = 1) -> @types.SqlError {
+fn null_arg(
+  index : Int32,
+  fname : String,
+  state~ : Int32 = 1,
+) -> @types.SqlError {
   err(
     8116,
     "Argument data type NULL is invalid for argument \{index} of \{fname} function.",
@@ -134,7 +138,7 @@ fn fold_int(e : @ir.Expr) -> Int64? {
 /// every type: bit 1, tinyint 4, smallint 6, int 12, bigint 24,
 /// decimal/numeric 41, money 40, float/real 23, date/time types and
 /// uniqueidentifier 40. None = max.
-fn string_len(t : @types.SqlType) -> Int? {
+fn string_len(t : @types.SqlType) -> Int32? {
   match t {
     Char(n, _) | NChar(n, _) | Binary(n) => Some(n)
     VarChar(n, _) | NVarChar(n, _) | VarBinary(n) => n
@@ -164,7 +168,7 @@ fn string_len(t : @types.SqlType) -> Int? {
 
 ///|
 /// Length of an argument converted to a string; a bare NULL counts as 1.
-fn arg_len(e : @ir.Expr) -> Int? {
+fn arg_len(e : @ir.Expr) -> Int32? {
   if is_null_lit(e) {
     Some(1)
   } else {
@@ -192,7 +196,7 @@ fn string_arg_type(e : @ir.Expr, env : Env) -> @types.SqlType {
 /// A character type of the same family as `t` with `n` characters, capped
 /// at 8000 bytes (4000 Unicode characters) and becoming max when unknown or
 /// larger.
-fn sized_like(t : @types.SqlType, n : Int?) -> @types.SqlType {
+fn sized_like(t : @types.SqlType, n : Int32?) -> @types.SqlType {
   let unicode = t.is_unicode()
   let cap = if unicode { 4000 } else { 8000 }
   let c = t.collation().unwrap_or(@types.default_collation)
@@ -244,7 +248,7 @@ fn as_int_arg(e : @ir.Expr) -> @ir.Expr raise @types.SqlError {
 /// STUFF positions: 8116 for varchar).
 fn require_numeric(
   e : @ir.Expr,
-  index : Int,
+  index : Int32,
   fname : String,
 ) -> Unit raise @types.SqlError {
   if is_null_lit(e) {
@@ -261,7 +265,7 @@ fn require_numeric(
 fn arity_n(
   name : String,
   args : Array[@ast.Expr],
-  n : Int,
+  n : Int32,
 ) -> Unit raise @types.SqlError {
   if args.length() != n {
     raise err(
@@ -277,8 +281,8 @@ fn arity_n(
 fn arity_189(
   name : String,
   args : Array[@ast.Expr],
-  lo : Int,
-  hi : Int,
+  lo : Int32,
+  hi : Int32,
 ) -> Unit raise @types.SqlError {
   if args.length() < lo || args.length() > hi {
     raise err(

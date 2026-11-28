@@ -1,22 +1,24 @@
 ///|
 /// Wire formats of SQL Server external embedding models. The caller resolves
 /// the stored API_FORMAT before preparing or decoding an HTTP exchange.
+#derive(Debug, Eq)
 pub(all) enum EmbeddingApi {
   OpenAI
   AzureOpenAI
   Ollama
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct EmbeddingRequest {
   body : String
-  retry_count : Int
-} derive(Debug, Eq)
+  retry_count : Int32
+}
 
 ///|
 fn embedding_parameters(
   doc : JsonData?,
-  stage : Int,
+  stage : Int32,
 ) -> Array[(String, JsonStorageNode)] raise SqlError {
   guard doc is Some(doc) else { return [] }
   match json_storage_tree(doc.checked_text()) {
@@ -45,7 +47,7 @@ pub fn embedding_request(
       31701, "Parameter 'input data' must be specified. This parameter cannot be NULL.",
     )
   }
-  let fields : Array[(String, JsonStorageNode, Int)] = []
+  let fields : Array[(String, JsonStorageNode, Int32)] = []
   for (doc, stage) in [(parameters, 1), (optional, 2)] {
     for (key, value) in embedding_parameters(doc, stage) {
       let mut replaced = false
@@ -133,7 +135,7 @@ pub fn embedding_request(
 ///|
 /// Statuses SQL Server treats as retryable. With no retries remaining the
 /// embedding result is NULL (captured, including an error JSON response).
-pub fn embedding_retryable_status(status : Int) -> Bool {
+pub fn embedding_retryable_status(status : Int32) -> Bool {
   [408, 429, 500, 502, 503, 504].contains(status)
 }
 
@@ -143,7 +145,7 @@ pub fn embedding_retryable_status(status : Int) -> Bool {
 /// Captures: harness/fixtures/embeddings.expected.json.
 pub fn embedding_response(
   api : EmbeddingApi,
-  status : Int,
+  status : Int32,
   body : String,
 ) -> Value raise SqlError {
   if embedding_retryable_status(status) {

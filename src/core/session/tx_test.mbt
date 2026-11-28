@@ -1,5 +1,5 @@
 ///|
-fn messages(items : Array[@reply.Item]) -> Array[Int] {
+fn messages(items : Array[@reply.Item]) -> Array[Int32] {
   let out = []
   for it in items {
     if it is Message(m) {

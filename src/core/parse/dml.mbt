@@ -2,7 +2,7 @@
 /// DML target: `@t` or an object name, with optional `WITH (hints)`.
 fn Parser::dml_target(
   self : Parser,
-  delete? : Bool = false,
+  delete~ : Bool = false,
 ) -> @ast.TableRef raise @ast.SyntaxError {
   let start = self.start()
   let t = self.peek()

@@ -20,7 +20,7 @@ struct Memo {
   subqueries : Array[SubqueryMemo]
   lookups : Array[LookupCache]
   /// work table ids handed to unnested subqueries (exec/decorrelate.mbt)
-  mut decor_ids : Int
+  mut decor_ids : Int32
 }
 
 ///|
@@ -42,8 +42,8 @@ pub fn Runtime::clear_caches(self : Runtime) -> Unit {
 ///|
 /// What an uncorrelated subquery reads besides its own rows.
 priv struct Deps {
-  tables : Array[(Int, Int)]
-  vars : Array[Int]
+  tables : Array[(Int32, Int32)]
+  vars : Array[Int32]
 }
 
 ///|
@@ -93,13 +93,13 @@ let volatile_functions : Array[String] = [
 /// out is a correlation. `own_vars`: `Var` slots are the caller's variables
 /// (false inside an inline function, whose slots are its arguments).
 priv struct DepsWalk {
-  tables : Array[(Int, Int)]
-  vars : Array[Int]
-  work_tables : Array[Int]
+  tables : Array[(Int32, Int32)]
+  vars : Array[Int32]
+  work_tables : Array[Int32]
   mut ok : Bool
   /// with `correlated`, references to the subquery's own outer row (one
   /// level out) are allowed and their columns collected here
-  outer_cols : Array[Int]
+  outer_cols : Array[Int32]
   mut correlated : Bool
 }
 
@@ -128,7 +128,7 @@ fn plan_deps(plan : @ir.Plan) -> Deps? {
 fn DepsWalk::plan(
   self : DepsWalk,
   plan : @ir.Plan,
-  depth : Int,
+  depth : Int32,
   own : Bool,
 ) -> Unit {
   if !self.ok {
@@ -263,7 +263,7 @@ fn DepsWalk::plan(
 fn DepsWalk::expr(
   self : DepsWalk,
   e : @ir.Expr,
-  depth : Int,
+  depth : Int32,
   own : Bool,
 ) -> Unit {
   if !self.ok {
@@ -559,13 +559,13 @@ fn Members::contains(
 /// no NULL key, sorted by key (under each conjunct's collation and ansi
 /// flag) and then by row id, so equal keys keep the scan order.
 priv struct LookupCache {
-  scope : Int
-  id : Int
-  columns : Array[Int]
+  scope : Int32
+  id : Int32
+  columns : Array[Int32]
   collations : Array[@types.Collation?]
   ansi : Array[Bool]
   mut stamp : Int64
-  mut uses : Int
+  mut uses : Int32
   mut index : Array[(Array[@types.Value], Int64, Row)]?
 }
 
@@ -575,7 +575,7 @@ fn LookupCache::compare(
   self : LookupCache,
   a : Array[@types.Value],
   b : Array[@types.Value],
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   for i in 0..<a.length() {
     let c = @types.compare(
       a[i],
@@ -597,9 +597,9 @@ fn LookupCache::compare(
 /// the table cannot be stamped.
 fn cached_lookup(
   ctx : Ctx,
-  scope : Int,
-  id : Int,
-  columns : Array[Int],
+  scope : Int32,
+  id : Int32,
+  columns : Array[Int32],
   collations : Array[@types.Collation?],
   ansi : Array[Bool],
   values : Array[@types.Value],

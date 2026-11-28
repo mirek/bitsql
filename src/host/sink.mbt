@@ -11,7 +11,7 @@ priv struct Sink {
   /// `None` closes the socket once everything before it is written.
   backlog : @aqueue.Queue[Bytes?]
   /// Items in `backlog` not yet fully written.
-  mut pending : Int
+  mut pending : Int32
   mut shut : Bool
 }
 
@@ -22,7 +22,12 @@ fn Sink::new(tcp : @socket.Tcp) -> Sink {
 
 ///|
 #borrow(buf)
-extern "C" fn try_send(fd : Int, buf : Bytes, offset : Int, len : Int) -> Int = "bitsql_try_send"
+extern "C" fn try_send(
+  fd : Int32,
+  buf : Bytes,
+  offset : Int32,
+  len : Int32,
+) -> Int32 = "bitsql_try_send"
 
 ///|
 fn Sink::send(self : Sink, bytes : BytesView) -> Unit {

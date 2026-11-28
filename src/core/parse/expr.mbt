@@ -160,7 +160,7 @@ fn Parser::at_query_start(self : Parser) -> Bool {
 }
 
 ///|
-fn Parser::bin_op(self : Parser) -> (@ast.BinOp, Int)? {
+fn Parser::bin_op(self : Parser) -> (@ast.BinOp, Int32)? {
   let t = self.peek()
   if !(t.kind is Punct) {
     return None
@@ -215,7 +215,10 @@ fn regex_predicate_span(e : @ast.Expr) -> @ast.Span? {
 }
 
 ///|
-fn Parser::binary(self : Parser, min : Int) -> @ast.Expr raise @ast.SyntaxError {
+fn Parser::binary(
+  self : Parser,
+  min : Int32,
+) -> @ast.Expr raise @ast.SyntaxError {
   let start = self.start()
   let mut left = self.unary()
   while self.bin_op() is Some((op, prec)) && prec >= min {
@@ -497,7 +500,7 @@ fn Parser::primary_inner(self : Parser) -> @ast.Expr raise @ast.SyntaxError {
           // tail5/b1-next-value-over); only ORDER BY is allowed
           let over = if self.is_kw("OVER") {
             let o = self.over()
-            let fail = (n : Int, m : String) => {
+            let fail = (n : Int32, m : String) => {
               self.defer_error(window_error(n, 1, m, o.span))
             }
             if self.nvf_over_forbidden {
@@ -650,7 +653,7 @@ fn Parser::paren_expr(self : Parser) -> @ast.Expr raise @ast.SyntaxError {
 }
 
 ///|
-fn Parser::at_query_start_at(self : Parser, k : Int) -> Bool {
+fn Parser::at_query_start_at(self : Parser, k : Int32) -> Bool {
   let mut k = k
   while self.is_punct_at(k, "(") {
     k += 1

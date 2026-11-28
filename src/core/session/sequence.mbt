@@ -10,7 +10,7 @@ priv struct SeqState {
   mut max : Int64
   mut cycle : Bool
   /// Cache size (None: NO CACHE); 50 when CACHE has no size.
-  mut cache : Int?
+  mut cache : Int32?
   /// CACHE was given with an explicit size (sys.sequences.cache_size is
   /// NULL otherwise; captured: properties/sequences-catalog.sql).
   mut cache_sized : Bool
@@ -19,7 +19,7 @@ priv struct SeqState {
 }
 
 ///|
-fn seq_key(database : String, id : Int) -> String {
+fn seq_key(database : String, id : Int32) -> String {
   database.to_lower() + ":" + id.to_string()
 }
 
@@ -115,7 +115,7 @@ fn Session::seq_cache_warning(
   self : Session,
   s : SeqState,
   name : String,
-  line : Int,
+  line : Int32,
 ) -> Unit {
   guard s.cache is Some(cache) else { return }
   let b = s.base()
@@ -151,8 +151,8 @@ fn Session::exec_create_sequence(
   name : @ast.ObjectName,
   type_ : @ast.TypeName?,
   options : Array[String],
-  start : Int,
-  line : Int,
+  start : Int32,
+  line : Int32,
 ) -> Unit raise {
   let written = object_text(name)
   let ty = match type_ {
@@ -237,7 +237,7 @@ fn Session::exec_alter_sequence(
   self : Session,
   name : @ast.ObjectName,
   options : Array[String],
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   guard self.find_sequence(name) is Some((m, s)) else {
     raise @types.sql_error(

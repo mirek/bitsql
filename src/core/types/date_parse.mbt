@@ -40,7 +40,7 @@ priv struct DateStyle {
   /// month names (SET LANGUAGE)
   lang : Language
   /// required year width in separated numeric dates: 0 any, 2 or 4
-  year_digits : Int
+  year_digits : Int32
   /// an explicit style (not 0): the new parser takes the year position from
   /// `order` instead of accepting a leading 4-digit year
   explicit : Bool
@@ -86,13 +86,13 @@ let default_date_style : DateStyle = {
 ///   131 only, 130 accepts no numeric date).
 /// - Any other number: the new parser raises 9809, the legacy one behaves
 ///   like 112.
-fn date_style(style : Int, legacy : Bool, dates : DateSettings) -> DateStyle? {
+fn date_style(style : Int32, legacy : Bool, dates : DateSettings) -> DateStyle? {
   let default_date_style = {
     ..default_date_style,
     order: dates.format,
     lang: language(dates.language),
   }
-  let numeric = (order : DateFormat, digits : Int) => {
+  let numeric = (order : DateFormat, digits : Int32) => {
     Some({
       ..default_date_style,
       order,
@@ -175,6 +175,7 @@ fn date_style(style : Int, legacy : Bool, dates : DateSettings) -> DateStyle? {
 // ------------------------------------------------------------------ tokens
 
 ///|
+#derive(Eq)
 priv enum TokKind {
   Num
   Month
@@ -183,17 +184,17 @@ priv enum TokKind {
   TLetter
   ZLetter
   Sep(UInt16)
-} derive(Eq)
+}
 
 ///|
 priv struct Tok {
   kind : TokKind
   /// first code unit in the source
-  start : Int
+  start : Int32
   /// digit count (Num)
-  len : Int
+  len : Int32
   /// numeric value (Num, -1 when longer than 9 digits) or month (Month)
-  value : Int
+  value : Int32
   /// whitespace precedes this token
   sp : Bool
 }
@@ -292,7 +293,7 @@ fn is_date_sep(t : Tok) -> Bool {
 
 ///|
 /// A two-digit year under the default two digit year cutoff (2049).
-fn window_year(v : Int) -> Int {
+fn window_year(v : Int32) -> Int32 {
   if v < 50 {
     2000 + v
   } else {
@@ -303,7 +304,7 @@ fn window_year(v : Int) -> Int {
 ///|
 /// Fraction digits starting at `start` (`len` of them) as 100 ns ticks,
 /// rounded half up at the 8th digit (captured: `.12345678` → `.1234568`).
-fn fraction_ticks(s : String, start : Int, len : Int) -> Int64 {
+fn fraction_ticks(s : String, start : Int32, len : Int32) -> Int64 {
   let mut v = 0L
   for k in 0..<7 {
     v = v * 10L +
@@ -322,7 +323,7 @@ fn fraction_ticks(s : String, start : Int, len : Int) -> Int64 {
 ///|
 /// Hour adjusted for AM/PM (`ampm`: 0 none, 1 AM, 2 PM). Captured: `12 AM`
 /// is 0, `13 PM` stays 13, `0 PM` and `13 AM` fail.
-fn ampm_hour(h : Int, ampm : Int) -> Int? {
+fn ampm_hour(h : Int32, ampm : Int32) -> Int32? {
   match ampm {
     1 => if h > 12 { None } else if h == 12 { Some(0) } else { Some(h) }
     2 => if h == 0 { None } else if h < 12 { Some(h + 12) } else { Some(h) }
@@ -332,11 +333,11 @@ fn ampm_hour(h : Int, ampm : Int) -> Int? {
 
 ///|
 fn time_ticks(
-  h : Int,
-  m : Int,
-  sec : Int,
+  h : Int32,
+  m : Int32,
+  sec : Int32,
   frac : Int64,
-  ampm : Int,
+  ampm : Int32,
 ) -> Int64 raise DateParseError {
   let hour = match ampm_hour(h, ampm) {
     Some(x) => x
@@ -354,10 +355,10 @@ fn time_ticks(
 ///|
 fn check_date(
   st : DateStyle,
-  y : Int,
-  m : Int,
-  d : Int,
-) -> (Int, Int, Int) raise DateParseError {
+  y : Int32,
+  m : Int32,
+  d : Int32,
+) -> (Int32, Int32, Int32) raise DateParseError {
   // Hijri styles: a Hijri date, converted by the caller (captured:
   // 29/02/1445 is valid under 131 although 1445 is no Gregorian leap year)
   if !(if st.hijri { hijri_valid(y, m, d) } else { is_valid_date(y, m, d) }) {
@@ -368,7 +369,7 @@ fn check_date(
 
 ///|
 /// The date from a 4-, 6- or 8-digit unseparated number.
-fn unseparated_date(t : Tok) -> (Int, Int, Int)? {
+fn unseparated_date(t : Tok) -> (Int32, Int32, Int32)? {
   let v = t.value
   match t.len {
     4 => Some((v, 1, 1))
@@ -386,16 +387,16 @@ priv struct NewParser {
   s : String
   toks : Array[Tok]
   style : DateStyle
-  mut i : Int
+  mut i : Int32
 }
 
 ///|
-fn NewParser::peek(self : NewParser, k : Int) -> Tok? {
+fn NewParser::peek(self : NewParser, k : Int32) -> Tok? {
   self.toks.get(self.i + k)
 }
 
 ///|
-fn NewParser::at_kind(self : NewParser, k : Int, kind : TokKind) -> Bool {
+fn NewParser::at_kind(self : NewParser, k : Int32, kind : TokKind) -> Bool {
   match self.peek(k) {
     Some(t) => t.kind == kind
     None => false
@@ -406,10 +407,10 @@ fn NewParser::at_kind(self : NewParser, k : Int, kind : TokKind) -> Bool {
 /// Next token must be a number of `lo..=hi` digits.
 fn NewParser::num(
   self : NewParser,
-  lo : Int,
-  hi : Int,
+  lo : Int32,
+  hi : Int32,
   tight : Bool,
-) -> Int raise DateParseError {
+) -> Int32 raise DateParseError {
   match self.peek(0) {
     Some({ kind: Num, len, value, sp, .. }) if len >= lo &&
       len <= hi &&
@@ -494,7 +495,7 @@ fn NewParser::time(self : NewParser) -> Int64 raise DateParseError {
 fn NewParser::offset(
   self : NewParser,
   tight : Bool,
-) -> Int? raise DateParseError {
+) -> Int32? raise DateParseError {
   match self.peek(0) {
     Some({ kind: ZLetter, sp, .. }) => {
       if tight && sp {
@@ -524,7 +525,7 @@ fn NewParser::offset(
 ///|
 /// A year field of a numeric or alphabetic date: 1-2 digits are windowed,
 /// 4 are literal; 3 or 5+ digits fail.
-fn new_year(t : Tok) -> Int raise DateParseError {
+fn new_year(t : Tok) -> Int32 raise DateParseError {
   match t.len {
     1 | 2 => window_year(t.value)
     4 => t.value
@@ -533,7 +534,7 @@ fn new_year(t : Tok) -> Int raise DateParseError {
 }
 
 ///|
-fn new_day_or_month(t : Tok) -> Int raise DateParseError {
+fn new_day_or_month(t : Tok) -> Int32 raise DateParseError {
   if t.len > 2 {
     raise Syntax
   }
@@ -585,7 +586,7 @@ fn NewParser::numeric_date(
   a : Tok,
   b : Tok,
   c : Tok,
-) -> (Int, Int, Int) raise DateParseError {
+) -> (Int32, Int32, Int32) raise DateParseError {
   let st = self.style
   if !st.numeric {
     raise StyleMismatch
@@ -632,7 +633,7 @@ fn session_numeric_date(
   a : Tok,
   b : Tok,
   c : Tok,
-) -> (Int, Int, Int) raise DateParseError {
+) -> (Int32, Int32, Int32) raise DateParseError {
   if a.len == 4 {
     return (a.value, new_day_or_month(b), new_day_or_month(c))
   }
@@ -651,7 +652,7 @@ fn session_numeric_date(
 ///|
 /// Day and year from an alphabetic date's numbers: a 4-digit number is the
 /// year, otherwise the first is the day and the second the year.
-fn alpha_day_year(nums : Array[Tok]) -> (Int, Int) raise DateParseError {
+fn alpha_day_year(nums : Array[Tok]) -> (Int32, Int32) raise DateParseError {
   match nums {
     [y] if y.len == 4 => (1, y.value)
     [a, b] if a.len == 4 && b.len != 4 => (new_day_or_month(b), a.value)
@@ -666,7 +667,7 @@ fn alpha_day_year(nums : Array[Tok]) -> (Int, Int) raise DateParseError {
 /// an ISO `yyyy-mm-dd` (which alone may carry a `Z`).
 fn NewParser::date(
   self : NewParser,
-) -> ((Int, Int, Int), Bool) raise DateParseError {
+) -> ((Int32, Int32, Int32), Bool) raise DateParseError {
   let first = self.toks[self.i]
   // separated: a <sep> b <sep> c, where b may be a month name
   match (self.peek(1), self.peek(2), self.peek(3), self.peek(4)) {
@@ -801,9 +802,9 @@ fn NewParser::parse(self : NewParser) -> ParsedTemporal raise DateParseError {
       raise Syntax
     }
   }
-  let mut date : (Int, Int, Int)? = None
+  let mut date : (Int32, Int32, Int32)? = None
   let mut time : Int64? = None
-  let mut offset : Int? = None
+  let mut offset : Int32? = None
   if !self.time_starts() {
     let (d, iso) = self.date()
     date = Some(d)
@@ -842,7 +843,7 @@ priv struct LegacyParser {
 /// The legacy year: 1-2 digits windowed, 3 digits windowed below 100 (`024`
 /// is 2024, `123` is year 123 and out of range), 4 literal, 5+ a syntax
 /// error.
-fn legacy_year(t : Tok) -> Int raise DateParseError {
+fn legacy_year(t : Tok) -> Int32 raise DateParseError {
   match t.len {
     1 | 2 => window_year(t.value)
     3 => if t.value < 100 { window_year(t.value) } else { t.value }
@@ -856,19 +857,19 @@ fn legacy_year(t : Tok) -> Int raise DateParseError {
 /// the ticks and the index after it (including an AM/PM).
 fn LegacyParser::time_group(
   self : LegacyParser,
-  i : Int,
-) -> (Int64, Int) raise DateParseError {
+  i : Int32,
+) -> (Int64, Int32) raise DateParseError {
   let toks = self.toks
   let n = toks.length()
-  let num = (k : Int) => {
+  let num = (k : Int32) => {
     if k < n && toks[k].kind == Num {
       Some(toks[k])
     } else {
       None
     }
   }
-  let sep = (k : Int, c : UInt16) => k < n && toks[k].kind == Sep(c)
-  let field = (k : Int) => {
+  let sep = (k : Int32, c : UInt16) => k < n && toks[k].kind == Sep(c)
+  let field = (k : Int32) => {
     match num(k) {
       Some(t) if t.len <= 3 => t.value
       _ => raise Syntax
@@ -930,13 +931,13 @@ fn LegacyParser::iso(
   let toks = self.toks
   let n = toks.length()
   let st = self.style
-  let num = (k : Int, len : Int) => {
+  let num = (k : Int32, len : Int32) => {
     k < n && toks[k].kind == Num && toks[k].len == len && !toks[k].sp
   }
-  let sep = (k : Int, c : UInt16) => {
+  let sep = (k : Int32, c : UInt16) => {
     k < n && toks[k].kind == Sep(c) && !toks[k].sp
   }
-  let mut date : (Int, Int, Int)? = None
+  let mut date : (Int32, Int32, Int32)? = None
   let mut time : Int64? = None
   let mut j = 0
   if num(0, 4) && sep(1, '-') && num(2, 2) && sep(3, '-') && num(4, 2) {
@@ -1084,7 +1085,7 @@ fn LegacyParser::parse(
 fn LegacyParser::date(
   self : LegacyParser,
   rest : Array[Tok],
-) -> (Int, Int, Int)? raise DateParseError {
+) -> (Int32, Int32, Int32)? raise DateParseError {
   let st = self.style
   let n = rest.length()
   if n == 0 {
@@ -1177,7 +1178,7 @@ fn LegacyParser::numeric_date(
   a : Tok,
   b : Tok,
   c : Tok,
-) -> (Int, Int, Int) raise DateParseError {
+) -> (Int32, Int32, Int32) raise DateParseError {
   let st = self.style
   let parts = [a, b, c]
   let fours = parts.filter(t => t.len == 4).length()
@@ -1217,8 +1218,8 @@ fn LegacyParser::numeric_date(
 fn LegacyParser::alpha_date(
   self : LegacyParser,
   rest : Array[Tok],
-  month : Int,
-) -> (Int, Int, Int) raise DateParseError {
+  month : Int32,
+) -> (Int32, Int32, Int32) raise DateParseError {
   ignore(self)
   let nums : Array[Tok] = []
   let n = rest.length()

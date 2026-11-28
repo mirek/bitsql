@@ -6,7 +6,7 @@ fn Session::exec_prepare_proc(
   self : Session,
   which : String,
   e : @ast.Exec,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   if e.args.iter().any(a => a.name is Some(_)) {
     raise @types.not_supported("named arguments of \{which} in T-SQL")
@@ -44,7 +44,7 @@ fn Session::prepare_proc_fail(
 }
 
 ///|
-fn handle_not_found(handle : Int, state : Int) -> @types.SqlError {
+fn handle_not_found(handle : Int32, state : Int32) -> @types.SqlError {
   @types.sql_error(
     8179,
     "Could not find prepared statement with handle \{handle}.",
@@ -61,7 +61,7 @@ fn handle_not_found(handle : Int, state : Int) -> @types.SqlError {
 fn Session::exec_sp_prepare(
   self : Session,
   e : @ast.Exec,
-  _line : Int,
+  _line : Int32,
 ) -> Unit raise {
   let args = e.args
   if args.length() < 3 || args.length() > 4 {
@@ -171,7 +171,7 @@ fn Session::exec_sp_prepare(
 fn Session::exec_sp_execute(
   self : Session,
   e : @ast.Exec,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   guard e.args.get(0) is Some(h) else {
     raise @types.not_supported("sp_execute without a handle")
@@ -235,7 +235,7 @@ fn Session::exec_sp_execute(
 fn Session::exec_sp_unprepare(
   self : Session,
   e : @ast.Exec,
-  _line : Int,
+  _line : Int32,
 ) -> Unit raise {
   guard e.args.length() == 1 else {
     raise @types.not_supported("sp_unprepare with \{e.args.length()} arguments")
@@ -258,13 +258,14 @@ fn Session::exec_sp_unprepare(
 /// compile error. Captured (tail5/b2-prepare): INSERT 195, DELETE 196,
 /// UPDATE 197, MERGE 279 and `SET @p =` / `SELECT @p =` 193 with count 0;
 /// SET NOCOUNT ON 185, CREATE TABLE 198, BEGIN TRAN 212, PRINT 247 without.
+#warnings("-result_error_return")
 fn Session::prepare_compile(
   self : Session,
   stmt : @ast.Stmt,
   decls : String,
   sql : String,
-) -> Result[(Int, Bool), @types.SqlError] raise {
-  let shape : (Int, Bool) = match stmt.kind {
+) -> Result[(Int32, Bool), @types.SqlError] raise {
+  let shape : (Int32, Bool) = match stmt.kind {
     Insert(_) => (195, true)
     Delete(_) => (196, true)
     Update(_) => (197, true)

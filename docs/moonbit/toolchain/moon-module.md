@@ -5,8 +5,10 @@
 moon uses a module file to identify and describe a module. The legacy format is `moon.mod.json`, 
 and the new format is `moon.mod`. For full JSON schema, please check [moon's repository](https://github.com/moonbitlang/moon/blob/main/crates/moonbuild/template/mod.schema.json).
 
-Support for `moon.mod.json` is deprecated. Prefer `moon.mod` for new projects
-and migrate existing JSON files with `moon fmt`.
+`moon.mod.json` is no longer accepted by ordinary toolchain commands.
+Run `moon fmt` to migrate existing JSON manifests to `moon.mod` and `moon.pkg`
+before checking or building the project. The JSON examples below are migration
+references, not configurations for new projects.
 
 
 Full syntax of moon.mod is as follows:
@@ -54,6 +56,11 @@ The module name can contain letters, numbers, `_`, `-`, and `/`.
 
 For modules published to [mooncakes.io](https://mooncakes.io), the module name must begin with the username. 
 
+A major-version module path can end in `/vN`, as in `owner/library/v2`.
+The root package's default alias is still `@library`; use explicit aliases
+when importing multiple major versions. Publishing version `1.0.0` or later
+is not supported before MoonBit 1.0.
+
 ## Version
 
 The `version` field is used to specify the version of the module.
@@ -76,6 +83,8 @@ version = "0.1.0"
 `````````
 
 ## Dependency Management
+
+A dependency's declared version must exist in the registry.
 
 Module dependencies are declared with `import` in `moon.mod`. The legacy
 `moon.mod.json` format represents the same information in its `deps` field.
@@ -594,7 +603,7 @@ unqualified_local_using    unqualified local using                              
 unnecessary_annotation     unnecessary type annotation                                     73 off
 missing_doc                Missing documentation for public definition                     74 off
 unnecessary_view_op        Unnecessary `[:]` view operator                                 75 off
-result_error_return        Using `Result[T, E]` where `E` is an error type.                78 off
+result_error_return        Using `Result[T, E]` where `E` is an error type.                78 warn
 implicit_impl_as_method    `impl` implicitly promoted as method                            79 warn
 regex_match_missing_before Missing `before` binding in `regex match`.                      80 warn
 regex_match_missing_after  Missing `after` binding in `regex match`.                       81 warn
@@ -610,6 +619,11 @@ unused_lexcase             `lexmatch`/`lexscan` branch that can never be selecte
 unused_errdefer            unused `errdefer` statement                                     91 warn
 fragile_catch_all          fragile `catch` handler that can be converted to `defer` or `errdefer`  92 warn
 unknown_constr_pat_on_exhaustive_type using `TypeName::..` pattern on a type not marked with `#non_exhaustive`  93 warn
+unknown_intrinsic          `#intrinsic` attribute names an unknown intrinsic.              94 warn
+nan_pattern                Pattern on a NaN constant, which never matches.                 95 warn
+regex_runtime_fallback     Regex match over the compile limits, which runs on the runtime engine.  97 off
+cancellable_defer          Fragile cancellable async code inside `defer`/`errdefer`        98 warn
+pending_deprecated         Usage of an API marked `#pending_deprecated`, to migrate with `moon fix`.  99 off
 all                        all warnings
 state: warn = enabled, error = promoted to error, off = disabled
 note: default alert exceptions: alert_unsafe=off
@@ -676,7 +690,6 @@ options(
 
 ```{warning}
 This feature is extremely experimental, and its API may change at any time.
-This documentation reflects the implementation as of 2025-06-03.
 ```
 
 ```{important}
@@ -707,38 +720,53 @@ options(
 
 The path is a relative path from the root of the project. The script may either
 be a JavaScript script (with extension `.js`, `.cjs`, `.mjs`) executed with
-`node`, or a Python script (with extension `.py`) executed with `python3` or
-`python`.
+`node`, a Python script (with extension `.py`) executed with `python3` or
+`python`, or a MoonBit script (`.mbtx`) compiled to Wasm and executed with
+`moonrun`. Its working directory is the module root.
 
 #### Input
 
-The script will be provided with a JSON with the structure of
-`BuildScriptEnvironment` from standard input stream (stdin):
+Read build information from environment variables, not standard input. The
+legacy JSON input on stdin is retained only for compatibility with older scripts.
 
-```ts
-/** Represents the environment a build script receives */
-interface BuildScriptEnvironment {
-  env: Record<string, string>
-  paths: Paths
-}
+| Variable | Meaning |
+| --- | --- |
+| `MOON_MOD` | Path to the module's configuration file (`moon.mod` or `moon.mod.json`). |
+| `MOON_BUILD_DIR` | Writable output directory for this module's build script. |
+| `MOON_HOST_OS` | Host operating system, such as `linux`, `macos`, or `windows`. |
+| `MOON_HOST_ARCH` | Host architecture, such as `x86_64` or `aarch64`. |
+| `MOON_BACKEND` | Selected backend, such as `native`, `llvm`, `wasm`, `wasm-gc`, or `js`. |
+| `MOON_PROFILE` | Build profile: `debug` or `release`. |
+| `MOON_JOBS` | Number of parallel jobs available to the build, as a decimal string. |
 
-interface BuildInfo {
-  /** The target info for the build script currently being run. */
-  host: TargetInfo
-  /** The target info for the module being built. */
-  target: TargetInfo
-}
+`MOON_HOST_OS` and `MOON_HOST_ARCH` describe the machine running the script,
+not a cross-compilation target. Write generated files under `MOON_BUILD_DIR`
+instead of modifying dependency source directories. Use the supplied path
+rather than relying on a particular build-directory layout.
 
-interface TargetInfo {
-  /** The actual backend we're using, e.g. `wasm32`, `wasmgc`, `js`, `c`, `llvm` */
-  kind: string // TargetBackend
-}
+For example, a Python build script can expose its output directory as a build
+variable without reading stdin:
+
+```python
+import json
+import os
+
+print(json.dumps({"vars": {"OUT_DIR": os.environ["MOON_BUILD_DIR"]}}))
 ```
 
 #### Output
 
 The script is expected to print a JSON string in its standard output stream
-(stdout) with the structure of `BuildScriptOutput`:
+(stdout) with the structure of `BuildScriptOutput`. Reserve stdout for this JSON
+object and write diagnostic messages to stderr. Exit with a nonzero status if
+the script fails.
+
+```{note}
+Unlike `dev_build`, pre-build configuration scripts can also run for dependencies.
+Only build dependencies whose scripts you trust.
+```
+
+The output has the following fields:
 
 ```ts
 interface BuildScriptOutput {
@@ -784,11 +812,7 @@ and your `moon.pkg` is structured like:
 
 ```text
 options(
-  link: {
-    "native": {
-      "cc": "${build.CC}",
-    },
-  },
+  link: { "native": { "cc": "${build.CC}" } },
 )
 ```
 

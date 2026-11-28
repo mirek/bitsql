@@ -20,7 +20,7 @@ priv struct UdfDef {
 
 ///|
 /// Nesting limit of procedures, functions and triggers (error 217).
-let max_nest_level : Int = 32
+let max_nest_level : Int32 = 32
 
 ///|
 fn is_function_kind(k : @store.ObjectKind) -> Bool {
@@ -106,7 +106,7 @@ fn Session::function_def(
 /// The stored function `id` (dropped between bind and run: not supported).
 fn Session::function_by_id(
   self : Session,
-  id : Int,
+  id : Int32,
 ) -> UdfDef raise @types.SqlError {
   match self.db_of(0).get_module(id) {
     Some(m) if is_function_kind(m.kind) => self.function_def(m)
@@ -141,7 +141,7 @@ fn[T] Session::in_function(
     if p.table_type is Some(_) {
       // a READONLY table-valued parameter: the caller's table variable id
       let key = p.name.to_lower()
-      frame.read_only_tvps.add(key)
+      frame.read_only_tvps.insert(key)
       match args.get(i) {
         Some(Int(id)) => frame.tables[key] = id
         _ => ()
@@ -222,7 +222,7 @@ fn[T] Session::in_function(
 /// `Ctx::user_fn`: evaluates a scalar function for converted arguments.
 fn Session::call_scalar_udf(
   self : Session,
-  id : Int,
+  id : Int32,
   args : Array[@types.Value],
 ) -> @types.Value raise @types.SqlError {
   let d = self.function_by_id(id)
@@ -249,7 +249,7 @@ fn Session::call_scalar_udf(
 /// (captured; inline and scalar functions do not add it).
 fn Session::call_table_udf(
   self : Session,
-  id : Int,
+  id : Int32,
   args : Array[@types.Value],
 ) -> Array[Array[@types.Value]] raise @types.SqlError {
   let d = self.function_by_id(id)
@@ -380,7 +380,7 @@ fn returns_data(q : @ast.Query) -> Bool {
 /// Captured oddity: table-valued function argument errors (313/8144 state
 /// 3, 216) on a schema-qualified name report line 13 whatever the
 /// statement's line (harness/corpus/udf/tvf-errors.sql).
-fn udf_error_line(e : @types.SqlError, line : Int) -> Int {
+fn udf_error_line(e : @types.SqlError, line : Int32) -> Int32 {
   let n = e.number()
   let tvf_arity = (n == 313 || n == 8144) && e.state() == 3
   // 4413 (view or function with binding errors) likewise (captured:
@@ -415,7 +415,7 @@ fn qualified_in_message(m : String) -> Bool {
 
 ///|
 /// 443: a side-effecting statement or built-in inside a function.
-fn side_effect(op : String, state : Int) -> @types.SqlError {
+fn side_effect(op : String, state : Int32) -> @types.SqlError {
   @types.sql_error(
     443,
     "Invalid use of a side-effecting operator '\{op}' within a function.",
@@ -478,7 +478,7 @@ fn Session::validate_function(
 fn Session::side_effects(
   self : Session,
   stmts : Array[@ast.Stmt],
-  select_state : Int,
+  select_state : Int32,
   out : Array[@types.SqlError],
 ) -> Unit {
   let walk = (list : Array[@ast.Stmt]) => {

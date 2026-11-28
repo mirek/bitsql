@@ -13,7 +13,7 @@ RUN apt-get update \
 
 # Keep in step with .github/workflows/pages.yml and docs/moonbit/VERSIONS.md
 # (release tarballs are keyed by the moonc version, `+` escaped).
-ARG MOON_VERSION=0.10.14%2B7d59c7ec9
+ARG MOON_VERSION=1.0.0-rc1%2B3c0520448
 ARG TARGETARCH
 USER vscode
 RUN set -eux; \

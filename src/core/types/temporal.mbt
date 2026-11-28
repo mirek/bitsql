@@ -12,44 +12,44 @@ pub const TICKS_PER_DAY : Int64 = 864_000_000_000L
 
 ///|
 /// 1/300 s units per day (legacy datetime).
-pub const DATETIME_UNITS_PER_DAY : Int = 25_920_000
+pub const DATETIME_UNITS_PER_DAY : Int32 = 25_920_000
 
 ///|
 /// Days from 0001-01-01 to 9999-12-31.
-pub const MAX_DAYS : Int = 3_652_058
+pub const MAX_DAYS : Int32 = 3_652_058
 
 ///|
 /// Days from 0001-01-01 to 1900-01-01 (legacy datetime epoch).
-pub const DAYS_TO_1900 : Int = 693_595
+pub const DAYS_TO_1900 : Int32 = 693_595
 
 ///|
 /// Days from 0001-01-01 to 1753-01-01 (legacy datetime minimum).
-pub const DAYS_TO_1753 : Int = 639_905
+pub const DAYS_TO_1753 : Int32 = 639_905
 
 ///|
 /// Days from 0001-01-01 to 2079-06-06 (smalldatetime maximum).
-pub const DAYS_TO_2079_06_06 : Int = 759_130
+pub const DAYS_TO_2079_06_06 : Int32 = 759_130
 
 ///|
 /// Proleptic Gregorian date → days since 0001-01-01 (no validation;
 /// `@proved.days_from_civil` proves years 1..9999 land in range).
-pub fn days_from_civil(year : Int, month : Int, day : Int) -> Int {
+pub fn days_from_civil(year : Int32, month : Int32, day : Int32) -> Int32 {
   @proved.days_from_civil(year, month, day)
 }
 
 ///|
 /// Days since 0001-01-01 → (year, month, day) (`@proved.civil_from_days`).
-pub fn civil_from_days(days : Int) -> (Int, Int, Int) {
+pub fn civil_from_days(days : Int32) -> (Int32, Int32, Int32) {
   @proved.civil_from_days(days)
 }
 
 ///|
-fn is_leap(y : Int) -> Bool {
+fn is_leap(y : Int32) -> Bool {
   (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
 }
 
 ///|
-fn days_in_month(y : Int, m : Int) -> Int {
+fn days_in_month(y : Int32, m : Int32) -> Int32 {
   match m {
     1 | 3 | 5 | 7 | 8 | 10 | 12 => 31
     4 | 6 | 9 | 11 => 30
@@ -59,7 +59,7 @@ fn days_in_month(y : Int, m : Int) -> Int {
 
 ///|
 /// Is (y, m, d) a valid date in 0001-01-01 .. 9999-12-31?
-pub fn is_valid_date(year : Int, month : Int, day : Int) -> Bool {
+pub fn is_valid_date(year : Int32, month : Int32, day : Int32) -> Bool {
   year >= 1 &&
   year <= 9999 &&
   month >= 1 &&
@@ -70,7 +70,7 @@ pub fn is_valid_date(year : Int, month : Int, day : Int) -> Bool {
 
 ///|
 /// 10^(7 - scale) ticks: the unit of a temporal scale.
-pub fn scale_unit(scale : Int) -> Int64 {
+pub fn scale_unit(scale : Int32) -> Int64 {
   @proved.scale_unit(scale)
 }
 
@@ -78,7 +78,7 @@ pub fn scale_unit(scale : Int) -> Int64 {
 /// Round non-negative ticks to a temporal scale, half up (SQL Server rounds
 /// datetime2/time/datetimeoffset scale reductions: captured-runs/temporal-guid-format,
 /// `2024-02-29T23:59:59.9999999` as DATETIME2(0) is `2024-03-01 00:00:00`).
-pub fn round_ticks(ticks : Int64, scale : Int) -> Int64 {
+pub fn round_ticks(ticks : Int64, scale : Int32) -> Int64 {
   @proved.round_ticks(ticks, scale)
 }
 
@@ -89,7 +89,7 @@ pub fn round_ticks(ticks : Int64, scale : Int) -> Int64 {
 /// `23:59:59.999`; captured-runs/temporal-guid-format). Whether
 /// SQL Server rounds or truncates mid-day for TIME is unverified; bitsql
 /// rounds, like datetime2.
-pub fn round_time_ticks(ticks : Int64, scale : Int) -> Int64 {
+pub fn round_time_ticks(ticks : Int64, scale : Int32) -> Int64 {
   @proved.round_time_ticks(ticks, scale)
 }
 
@@ -104,36 +104,38 @@ pub fn ticks_to_datetime_units(ticks : Int64) -> Int64 {
 ///|
 /// Ticks since 0001-01-01 → legacy datetime (days since 0001-01-01, 1/300 s
 /// units), a time that rounds up to midnight carried into the next day.
-pub fn datetime_parts(ticks : Int64) -> (Int, Int) {
+pub fn datetime_parts(ticks : Int64) -> (Int32, Int32) {
   let (days, units) = @proved.datetime_parts(ticks)
   (days.to_int(), units.to_int())
 }
 
 ///|
 /// Legacy datetime 1/300 s units → 100 ns ticks (rounded half up).
-pub fn datetime_units_to_ticks(units : Int) -> Int64 {
+pub fn datetime_units_to_ticks(units : Int32) -> Int64 {
   @proved.datetime_units_to_ticks(units.to_int64())
 }
 
 ///|
 /// A parsed date/time literal before it is fitted to a target type.
+#derive(Debug, Eq)
 pub(all) struct ParsedTemporal {
   /// (year, month, day) if a date was present
-  date : (Int, Int, Int)?
+  date : (Int32, Int32, Int32)?
   /// time of day in 100 ns ticks if a time was present
   time : Int64?
   /// number of fractional-second digits written
-  fraction_digits : Int
+  fraction_digits : Int32
   /// UTC offset in minutes if present (`Z` = 0)
-  offset : Int?
-} derive(Debug, Eq)
+  offset : Int32?
+}
 
 ///|
 /// Why a string did not parse as a date/time.
+#derive(Debug, Eq)
 pub(all) suberror TemporalParseError {
   /// Not a valid date/time: SQL Server error 241.
   Invalid
-} derive(Debug, Eq)
+}
 
 ///|
 fn is_digit(c : UInt16) -> Bool {
@@ -161,7 +163,7 @@ pub fn trim_spaces(s : String) -> String {
 }
 
 ///|
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -170,7 +172,7 @@ fn pad2(n : Int) -> String {
 }
 
 ///|
-fn pad_n(n : Int64, width : Int) -> String {
+fn pad_n(n : Int64, width : Int32) -> String {
   let s = n.to_string()
   if s.length() >= width {
     s
@@ -181,14 +183,14 @@ fn pad_n(n : Int64, width : Int) -> String {
 
 ///|
 /// `yyyy-mm-dd`
-pub fn format_date_iso(days : Int) -> String {
+pub fn format_date_iso(days : Int32) -> String {
   let (y, m, d) = civil_from_days(days)
   pad_n(y.to_int64(), 4) + "-" + pad2(m) + "-" + pad2(d)
 }
 
 ///|
 /// `hh:mi:ss` plus `.` and `digits` fraction digits (none when 0).
-pub fn format_time_iso(ticks : Int64, digits : Int) -> String {
+pub fn format_time_iso(ticks : Int64, digits : Int32) -> String {
   let secs = ticks / TICKS_PER_SECOND
   let frac = ticks % TICKS_PER_SECOND
   let h = (secs / 3600L).to_int()
@@ -210,7 +212,7 @@ let month_abbrev : Array[String] = [
 ///|
 /// Style 0/100 date part: `Mon dd yyyy` with the day space-padded
 /// (`Jan  2 2024`), us_english month names.
-pub fn format_date_style0(days : Int) -> String {
+pub fn format_date_style0(days : Int32) -> String {
   let (y, m, d) = civil_from_days(days)
   let dd = if d < 10 { " " + d.to_string() } else { d.to_string() }
   month_abbrev[m - 1] + " " + dd + " " + pad_n(y.to_int64(), 4)
@@ -230,7 +232,7 @@ pub fn format_time_style0(ticks : Int64) -> String {
 
 ///|
 /// ` +hh:mm` / ` -hh:mm` suffix (with the leading space) for an offset.
-pub fn format_offset(minutes : Int) -> String {
+pub fn format_offset(minutes : Int32) -> String {
   let sign = if minutes < 0 { "-" } else { "+" }
   let m = if minutes < 0 { -minutes } else { minutes }
   sign + pad2(m / 60) + ":" + pad2(m % 60)

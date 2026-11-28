@@ -6,6 +6,7 @@
 
 ///|
 /// SET DATEFORMAT: the order of the parts of a numeric date.
+#derive(Eq, Debug)
 pub(all) enum DateFormat {
   Mdy
   Dmy
@@ -13,7 +14,7 @@ pub(all) enum DateFormat {
   Ydm
   Myd
   Dym
-} derive(Eq, Debug)
+}
 
 ///|
 /// A DATEFORMAT name (case-insensitive), or None (2741).
@@ -46,17 +47,17 @@ pub fn DateFormat::name(self : DateFormat) -> String {
 ///|
 /// A row of sys.syslanguages plus its INFO 5703 text.
 pub(all) struct Language {
-  langid : Int
+  langid : Int32
   name : String
   alias_name : String
   dateformat : DateFormat
-  datefirst : Int
+  datefirst : Int32
   months : Array[String]
   short_months : Array[String]
   /// Monday first.
   days : Array[String]
-  lcid : Int
-  msglangid : Int
+  lcid : Int32
+  msglangid : Int32
   /// "Changed language setting to …." in the language itself.
   changed_message : String
 }
@@ -74,7 +75,7 @@ pub fn languages() -> Array[Language] {
     .split("\n")
     .map(line => {
       let f = line.split("|").collect()
-      let list = (i : Int) => f[i].split(",").map(p => p.to_owned()).collect()
+      let list = (i : Int32) => f[i].split(",").map(p => p.to_owned()).collect()
       {
         langid: @tabletext.int(f[0]),
         name: f[1].to_owned(),
@@ -96,7 +97,7 @@ pub fn languages() -> Array[Language] {
 
 ///|
 /// The language with `langid` (us_english for unknown ids).
-pub fn language(langid : Int) -> Language {
+pub fn language(langid : Int32) -> Language {
   match languages().get(langid) {
     Some(l) => l
     None => languages()[0]
@@ -118,11 +119,12 @@ pub fn find_language(name : String) -> Language? {
 
 ///|
 /// What string ↔ date/time conversions read from the session.
+#derive(Eq, Debug)
 pub(all) struct DateSettings {
   format : DateFormat
   /// sys.syslanguages langid
-  language : Int
-} derive(Eq, Debug)
+  language : Int32
+}
 
 ///|
 /// SQL Server's defaults (and bitsql's before a SET): us_english, mdy.
@@ -132,7 +134,7 @@ pub let default_date_settings : DateSettings = { format: Mdy, language: 0, }
 /// The month (1-12) a word names in `lang`: its full or short name, any
 /// case, accents significant (captured: settings/language, 'MÄRZ' and
 /// 'Mär' under German; 'aout', 'March' fail under French).
-fn month_of_word(word : String, lang : Language) -> Int? {
+fn month_of_word(word : String, lang : Language) -> Int32? {
   for i, m in lang.months {
     if compare_strings(m, word, default_collation) == 0 {
       return Some(i + 1)

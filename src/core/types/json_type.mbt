@@ -29,11 +29,11 @@ pub let json_collation : Collation = Collation::parse(
 ///|
 priv struct JsonTypeParser {
   b : Bytes
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
-fn JsonTypeParser::fail_at(self : JsonTypeParser, pos : Int) -> SqlError {
+fn JsonTypeParser::fail_at(self : JsonTypeParser, pos : Int32) -> SqlError {
   let c = if pos < self.b.length() {
     self.b[pos].to_int().unsafe_to_char().to_string()
   } else {
@@ -47,7 +47,7 @@ fn JsonTypeParser::fail_at(self : JsonTypeParser, pos : Int) -> SqlError {
 }
 
 ///|
-fn JsonTypeParser::peek(self : JsonTypeParser) -> Int {
+fn JsonTypeParser::peek(self : JsonTypeParser) -> Int32 {
   if self.pos < self.b.length() {
     self.b[self.pos].to_int()
   } else {
@@ -138,7 +138,7 @@ pub fn replace_lone_surrogates(s : String) -> String {
 fn JsonTypeParser::value(
   self : JsonTypeParser,
   out : StringBuilder,
-  depth : Int,
+  depth : Int32,
 ) -> Unit raise SqlError {
   match self.peek() {
     0x7B => {
@@ -169,7 +169,7 @@ fn JsonTypeParser::value(
         let v = StringBuilder()
         self.value(v, depth + 1)
         if !seen.contains(key) {
-          seen.add(key)
+          seen.insert(key)
           if !first {
             out.write_char(',')
           }
@@ -255,7 +255,7 @@ fn JsonTypeParser::literal(
 }
 
 ///|
-fn hex_digit(c : Int) -> Int {
+fn hex_digit(c : Int32) -> Int32 {
   if c >= 0x30 && c <= 0x39 {
     c - 0x30
   } else if c >= 0x41 && c <= 0x46 {
@@ -405,7 +405,7 @@ fn JsonTypeParser::number(self : JsonTypeParser) -> String raise SqlError {
   let start = self.pos
   let b = self.b
   let n = b.length()
-  let digit = (i : Int) => i < n && b[i] >= b'0' && b[i] <= b'9'
+  let digit = (i : Int32) => i < n && b[i] >= b'0' && b[i] <= b'9'
   let mut i = start
   if i < n && b[i] == b'-' {
     i += 1
@@ -458,7 +458,7 @@ fn JsonTypeParser::number(self : JsonTypeParser) -> String raise SqlError {
   }
   self.pos = i
   let lexeme = utf8_text(b[start:i])
-  let out_of_range = (state : Int) => {
+  let out_of_range = (state : Int32) => {
     sql_error(
       1007,
       "The number '\{lexeme}' is out of the range for numeric representation (maximum precision 38).",

@@ -134,7 +134,7 @@ test "prepared compiled arithmetic preserves operand evaluation and deferred err
 ///|
 /// Random integer expression trees over columns of every integer type,
 /// NULLs, literals near the type limits and all arithmetic operators.
-fn int_tree(seed : Ref[Int], depth : Int) -> @ir.Expr {
+fn int_tree(seed : Ref[Int32], depth : Int32) -> @ir.Expr {
   let next = () => {
     seed.val = (seed.val * 1103515245 + 12345) & 0x7FFFFFFF
     seed.val

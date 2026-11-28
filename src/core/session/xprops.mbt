@@ -27,19 +27,19 @@
 /// Where a property lives: (class, major_id, minor_id, path text for
 /// messages, objtype for fn_listextendedproperty, objname).
 priv struct XTarget {
-  class : Int
-  major : Int
-  minor : Int
+  class : Int32
+  major : Int32
+  minor : Int32
   path : String
 }
 
 ///|
 priv suberror XFail {
-  XFail(Int, Int, String) // number, state, message
+  XFail(Int32, Int32, String) // number, state, message
 }
 
 ///|
-fn xprop_invalid(proc : String, state : Int) -> XFail {
+fn xprop_invalid(proc : String, state : Int32) -> XFail {
   XFail(
     15600,
     state,
@@ -48,7 +48,7 @@ fn xprop_invalid(proc : String, state : Int) -> XFail {
 }
 
 ///|
-fn xprop_missing(path : String, state : Int) -> XFail {
+fn xprop_missing(path : String, state : Int32) -> XFail {
   XFail(
     15135,
     state,
@@ -200,9 +200,9 @@ fn Session::xprop_args(
 fn Session::xprop_abort(
   self : Session,
   proc : String,
-  line : Int,
-  number : Int,
-  state : Int,
+  line : Int32,
+  number : Int32,
+  state : Int32,
   text : String,
 ) -> Unit raise {
   let e = @types.sql_error(number, text, state~)
@@ -247,7 +247,7 @@ fn Session::exec_xprop_proc(
   }
   let vals = self.xprop_args(names, args)
   let text = (key : String) => sysproc_text(vals.get(key).map(p => p.0))
-  let finish = (status : Int) => {
+  let finish = (status : Int32) => {
     match return_var {
       Some(rv) =>
         match self.frame().vars.get(rv.to_lower()) {

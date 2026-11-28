@@ -7,16 +7,16 @@
 ///|
 /// One collation element.
 priv struct RefElement {
-  primary : Int // 0 = accent-only element
-  secondary : Int // accent rank (accent_weight), 0 = none
-  tertiary : Int // 0 lower / uncased, 1 variant (final sigma), 2 upper
-  kana : Int // 1 = katakana form of a hiragana primary
-  width : Int // 1 = fullwidth form
+  primary : Int32 // 0 = accent-only element
+  secondary : Int32 // accent rank (accent_weight), 0 = none
+  tertiary : Int32 // 0 lower / uncased, 1 variant (final sigma), 2 upper
+  kana : Int32 // 1 = katakana form of a hiragana primary
+  width : Int32 // 1 = fullwidth form
 }
 
 ///|
 /// Lowercase a code unit; returns (lower, is_upper).
-fn ref_fold_case(u : Int) -> (Int, Bool) {
+fn ref_fold_case(u : Int32) -> (Int32, Bool) {
   if u >= 'A' && u <= 'Z' {
     (u + 32, true)
   } else if u >= 0xC0 && u <= 0xDE && u != 0xD7 {
@@ -63,8 +63,8 @@ fn ref_fold_case(u : Int) -> (Int, Bool) {
 ///|
 fn ref_push_letter(
   out : Array[RefElement],
-  base : Int,
-  mark : Int,
+  base : Int32,
+  mark : Int32,
   upper : Bool,
 ) -> Unit {
   out.push({
@@ -89,20 +89,22 @@ fn ref_collation_elements(
   s : String,
   collation : Collation,
   ansi : Bool,
-) -> (Array[RefElement], Array[(Int, Int)]) {
+) -> (Array[RefElement], Array[(Int32, Int32)]) {
   let version = collation.version
   let word_sort = !(ansi && collation.sql_collation)
   // SQL sort orders on varchar data give NUL a weight below the space
   // (captured: MIN over '', ' ' and CHAR(0) is CHAR(0); 
   // captured-runs/character-extrema #098, #130)
-  let ignored = (u : Int) => is_ignorable(u, version) && !(u == 0 && !word_sort)
+  let ignored = (u : Int32) => {
+    is_ignorable(u, version) && !(u == 0 && !word_sort)
+  }
   // pad semantics: drop trailing spaces (and trailing ignorables)
   let mut n = s.length()
   while n > 0 && (s[n - 1] == ' ' || ignored(s[n - 1].to_int())) {
     n -= 1
   }
   let out : Array[RefElement] = []
-  let ws : Array[(Int, Int)] = []
+  let ws : Array[(Int32, Int32)] = []
   for i in 0..<n {
     let raw = s[i].to_int()
     if ignored(raw) {
@@ -141,7 +143,7 @@ fn ref_collation_elements(
         width: 0,
       })
     } else if u == 0xB9 || u == 0xB2 || u == 0xB3 {
-      let digit : Int = if u == 0xB9 {
+      let digit : Int32 = if u == 0xB9 {
         '1'
       } else if u == 0xB2 {
         '2'
@@ -177,7 +179,7 @@ fn ref_collation_elements(
       ref_push_letter(out, 'j', 0, upper)
     } else if u == 0xE6 || u == 0x153 || u == 0x133 {
       // string sort: own letters right after a / o / i
-      let base : Int = if u == 0xE6 {
+      let base : Int32 = if u == 0xE6 {
         'a'
       } else if u == 0x153 {
         'o'
@@ -304,9 +306,9 @@ fn ref_collation_elements(
 fn ref_compare_level(
   a : Array[RefElement],
   b : Array[RefElement],
-  key : (RefElement) -> Int,
+  key : (RefElement) -> Int32,
   skip_zero_primary : Bool,
-) -> Int {
+) -> Int32 {
   // walks both arrays, skipping accent-only elements when asked, without
   // building filtered copies
   let mut i = 0
@@ -346,7 +348,7 @@ fn ref_compare_linguistic(
   b : String,
   collation : Collation,
   ansi : Bool,
-) -> Int {
+) -> Int32 {
   let (ea, wa) = ref_collation_elements(a, collation, ansi)
   let (eb, wb) = ref_collation_elements(b, collation, ansi)
   let primary = ref_compare_level(ea, eb, e => e.primary, true)
@@ -423,15 +425,15 @@ fn ref_text_key(
   s : String,
   collation : Collation,
   ansi : Bool,
-) -> FixedArray[Int]? {
+) -> FixedArray[Int32]? {
   let ansi = ansi && !collation.utf8()
   if !(collation.kind is Linguistic) || (ansi && collation.sql_collation) {
     return None
   }
   // no ASCII shortcut: the reference always builds elements
   let (es, ws) = ref_collation_elements(s, collation, ansi)
-  let out : Array[Int] = []
-  let level = (key : (RefElement) -> Int, skip_zero_primary : Bool) => {
+  let out : Array[Int32] = []
+  let level = (key : (RefElement) -> Int32, skip_zero_primary : Bool) => {
     for e in es {
       if !(skip_zero_primary && e.primary == 0) {
         out.push(key(e) + 1)

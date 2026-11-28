@@ -1,11 +1,11 @@
 ///|
-const REST_CONFIGURATION : Int = 16402
+const REST_CONFIGURATION : Int32 = 16402
 
 ///|
-const MASTER_SCOPE : Int = 101
+const MASTER_SCOPE : Int32 = 101
 
 ///|
-fn configuration_int(v : @types.Value) -> Int {
+fn configuration_int(v : @types.Value) -> Int32 {
   match v {
     Variant(Int(n), Int) | Int(n) => n
     _ => abort("configuration seed type")
@@ -16,7 +16,7 @@ fn configuration_int(v : @types.Value) -> Int {
 fn Session::configuration_values(
   self : Session,
   seed : Array[@types.Value],
-) -> (Int, Int) {
+) -> (Int32, Int32) {
   self
   .db_of(MASTER_SCOPE)
   .configuration(configuration_int(seed[0]))
@@ -68,14 +68,14 @@ fn Session::exec_sp_configure(
     return
   }
   let vals = self.xprop_args(names, args)
-  let finish = (status : Int) => {
+  let finish = (status : Int32) => {
     if return_var is Some(rv) &&
       self.frame().vars.get(rv.to_lower()) is Some(info) {
       self.frame().values[info.slot] = @types.cast(Int(status), Int, info.ty)
     }
     self.proc_done(status)
   }
-  let failure = (error : @types.SqlError, line : Int) => {
+  let failure = (error : @types.SqlError, line : Int32) => {
     if self.try_depth > 0 {
       self.rt.error = error.number()
       self.module_done(error=false)
@@ -184,7 +184,7 @@ fn Session::exec_sp_configure(
 /// Catalog reads lock even under NOLOCK/READ UNCOMMITTED.
 fn Session::configuration_lock(
   self : Session,
-  id : Int,
+  id : Int32,
   mode : @sched.LockMode,
 ) -> Unit raise @types.SqlError {
   let cmd = self.cur_cmd
@@ -211,8 +211,8 @@ fn Session::configuration_lock(
 ///|
 fn Session::configuration_scan_row(
   self : Session,
-  scope : Int,
-  id : Int,
+  scope : Int32,
+  id : Int32,
   row : Int64,
 ) -> Unit raise @types.SqlError {
   if scope != 2 || id < 0 {
@@ -231,10 +231,11 @@ fn Session::configuration_scan_row(
 ///|
 /// Completed procedure reads survive request replay. A later read may wait
 /// independently; replay must neither wait again nor lose an earlier error.
+#warnings("-result_error_return")
 fn Session::configuration_read(
   self : Session,
   seed : Array[@types.Value],
-) -> Result[(Int, Int), @types.SqlError] raise @types.SqlError {
+) -> Result[(Int32, Int32), @types.SqlError] raise @types.SqlError {
   let index = self.configuration_reads_seen
   self.configuration_reads_seen += 1
   if self.configuration_reads.get(index) is Some(result) {
@@ -255,7 +256,7 @@ fn Session::configuration_read(
 fn Session::configuration_read_error(
   self : Session,
   error : @types.SqlError,
-  line : Int,
+  line : Int32,
 ) -> Unit raise {
   if self.try_depth > 0 {
     self.module_done(error=false)

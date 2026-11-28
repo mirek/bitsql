@@ -1,17 +1,17 @@
 ///|
 priv struct Parser {
   text : String
-  mut pos : Int
+  mut pos : Int32
   mut fold : Bool
   mut dotall : Bool
   mut multiline : Bool
   mut ungreedy : Bool
-  mut groups : Int
-  mut depth : Int
+  mut groups : Int32
+  mut depth : Int32
 }
 
 ///|
-fn Parser::peek(self : Parser) -> Int {
+fn Parser::peek(self : Parser) -> Int32 {
   if self.pos < self.text.length() {
     self.text[self.pos].to_int()
   } else {
@@ -20,7 +20,7 @@ fn Parser::peek(self : Parser) -> Int {
 }
 
 ///|
-fn Parser::take(self : Parser) -> Int {
+fn Parser::take(self : Parser) -> Int32 {
   let c = self.peek()
   if c < 0 {
     return c
@@ -40,7 +40,7 @@ fn Parser::take(self : Parser) -> Int {
 }
 
 ///|
-fn Parser::fragment(self : Parser, start : Int) -> String {
+fn Parser::fragment(self : Parser, start : Int32) -> String {
   self.text.unsafe_substring(start~, end=self.pos)
 }
 
@@ -105,7 +105,7 @@ fn Parser::sequence(self : Parser) -> Node raise @types.SqlError {
       }
     }
     let mut min = 0
-    let mut max : Int? = None
+    let mut max : Int32? = None
     let quantifier = match self.peek() {
       42 => {
         self.pos += 1
@@ -177,7 +177,7 @@ fn Parser::sequence(self : Parser) -> Node raise @types.SqlError {
 }
 
 ///|
-fn Parser::number(self : Parser) -> Int? {
+fn Parser::number(self : Parser) -> Int32? {
   let start = self.pos
   let mut n = 0
   while self.peek() >= 48 && self.peek() <= 57 {
@@ -219,7 +219,7 @@ fn Parser::atom(self : Parser) -> Node raise @types.SqlError {
 }
 
 ///|
-fn Parser::group(self : Parser, start : Int) -> Node raise @types.SqlError {
+fn Parser::group(self : Parser, start : Int32) -> Node raise @types.SqlError {
   self.depth += 1
   if self.depth > 128 {
     raise @types.emulator_error(
@@ -316,7 +316,7 @@ fn Parser::group(self : Parser, start : Int) -> Node raise @types.SqlError {
 }
 
 ///|
-fn ascii_ranges(c : Int) -> Array[(Int, Int)] {
+fn ascii_ranges(c : Int32) -> Array[(Int32, Int32)] {
   match c {
     100 | 68 => [(48, 57)]
     115 | 83 => [(9, 10), (12, 13), (32, 32)]
@@ -325,7 +325,7 @@ fn ascii_ranges(c : Int) -> Array[(Int, Int)] {
 }
 
 ///|
-fn complement(ranges : Array[(Int, Int)]) -> Array[(Int, Int)] {
+fn complement(ranges : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
   let sorted = ranges.copy()
   sorted.sort_by((a, b) => a.0.compare(b.0))
   let out = []
@@ -429,9 +429,9 @@ fn Parser::escape(self : Parser, in_class : Bool) -> Node raise @types.SqlError 
       let mut n = 0
       while self.peek() >= 0 && (braces || count < 2) {
         let d = match self.peek() {
-          48..=57 => self.peek() - 48
-          65..=70 => self.peek() - 65 + 10
-          97..=102 => self.peek() - 97 + 10
+          48..<=57 => self.peek() - 48
+          65..<=70 => self.peek() - 65 + 10
+          97..<=102 => self.peek() - 97 + 10
           _ => break
         }
         n = n * 16 + d
@@ -449,7 +449,7 @@ fn Parser::escape(self : Parser, in_class : Bool) -> Node raise @types.SqlError 
       }
       n
     }
-    48..=55 => {
+    48..<=55 => {
       let mut n = c - 48
       let mut count = 1
       while count < 3 && self.peek() >= 48 && self.peek() <= 55 {
@@ -475,7 +475,9 @@ fn Parser::escape(self : Parser, in_class : Bool) -> Node raise @types.SqlError 
 }
 
 ///|
-fn Parser::class_atom(self : Parser) -> Array[(Int, Int)] raise @types.SqlError {
+fn Parser::class_atom(
+  self : Parser,
+) -> Array[(Int32, Int32)] raise @types.SqlError {
   if self.peek() == 92 {
     self.pos += 1
     match self.escape(true) {
@@ -542,7 +544,7 @@ fn Parser::char_class(self : Parser) -> Node raise @types.SqlError {
   if negate {
     self.pos += 1
   }
-  let ranges : Array[(Int, Int)] = []
+  let ranges : Array[(Int32, Int32)] = []
   let mut first = true
   while self.peek() >= 0 && (self.peek() != 93 || first) {
     let start = self.pos

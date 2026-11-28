@@ -1,10 +1,11 @@
 ///|
 /// A column announced in a BulkLoad COLMETADATA token.
+#derive(Debug)
 pub(all) struct BulkColumn {
   name : String
   type_info : TypeInfo
   nullable : Bool
-} derive(Debug)
+}
 
 ///|
 /// Decodes a BulkLoad (0x07) message as tedious sends it: COLMETADATA, ROW

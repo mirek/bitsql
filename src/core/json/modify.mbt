@@ -32,22 +32,22 @@ fn parse_modify_path(path : String) -> Path raise JsonError {
 /// Where a path step landed inside its container.
 priv struct Slot {
   /// Position of the container's closing `}` / `]`.
-  close : Int
+  close : Int32
   /// Whether the container has any member.
   nonempty : Bool
   /// The member (key or element) start, value span and adjacent commas
   /// (-1 when absent); `start` is -1 when the step was not found.
-  start : Int
-  value_start : Int
-  value_end : Int
-  comma_before : Int
-  comma_after : Int
+  start : Int32
+  value_start : Int32
+  value_end : Int32
+  comma_before : Int32
+  comma_after : Int32
 }
 
 ///|
 /// Finds `step` inside the container at `pos` (an object for keys, an array
 /// for indexes; the caller checked the kind). The text is already valid.
-fn find_in(doc : String, pos : Int, step : Step) -> Slot raise JsonError {
+fn find_in(doc : String, pos : Int32, step : Step) -> Slot raise JsonError {
   let s : Scanner = { text: doc, pos: pos + 1, doc_state: 7, }
   let is_obj = step is Key(_)
   let close_ch = if is_obj { 0x7D } else { 0x5D }
@@ -136,7 +136,7 @@ pub fn quote(s : String) -> String {
 }
 
 ///|
-fn splice(doc : String, start : Int, end : Int, text : String) -> String {
+fn splice(doc : String, start : Int32, end : Int32, text : String) -> String {
   doc.unsafe_substring(start=0, end=start) +
   text +
   doc.unsafe_substring(start=end, end=doc.length())

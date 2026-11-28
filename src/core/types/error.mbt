@@ -2,16 +2,22 @@
 /// SQL execution failure or internal suspension, shared across the core.
 /// Only the SqlError constructor is a client-visible diagnostic. Suspend
 /// propagates to the session request boundary and has no SQL error fields.
+#derive(Debug, Eq)
 pub(all) suberror SqlError {
-  SqlError(number~ : Int, severity~ : Int, state~ : Int, message~ : String)
+  SqlError(
+    number~ : Int32,
+    severity~ : Int32,
+    state~ : Int32,
+    message~ : String,
+  )
   /// Internal execution control, never a SQL diagnostic. The session must
   /// unwind and restart the request when an expression or scan waits.
   Suspend
-} derive(Debug, Eq)
+}
 
 ///|
 /// Message number.
-pub fn SqlError::number(self : SqlError) -> Int {
+pub fn SqlError::number(self : SqlError) -> Int32 {
   match self {
     SqlError(number~, ..) => number
     Suspend => abort("suspension has no SQL error number")
@@ -20,7 +26,7 @@ pub fn SqlError::number(self : SqlError) -> Int {
 
 ///|
 /// Severity (TDS "class").
-pub fn SqlError::severity(self : SqlError) -> Int {
+pub fn SqlError::severity(self : SqlError) -> Int32 {
   match self {
     SqlError(severity~, ..) => severity
     Suspend => abort("suspension has no SQL severity")
@@ -29,7 +35,7 @@ pub fn SqlError::severity(self : SqlError) -> Int {
 
 ///|
 /// Error state.
-pub fn SqlError::state(self : SqlError) -> Int {
+pub fn SqlError::state(self : SqlError) -> Int32 {
   match self {
     SqlError(state~, ..) => state
     Suspend => abort("suspension has no SQL error state")
@@ -60,10 +66,10 @@ pub impl Show for SqlError with fn output(self, logger) {
 ///|
 /// Build an error; severity defaults to 16 and state to 1.
 pub fn sql_error(
-  number : Int,
+  number : Int32,
   message : String,
-  state? : Int = 1,
-  severity? : Int = 16,
+  state~ : Int32 = 1,
+  severity~ : Int32 = 16,
 ) -> SqlError {
   SqlError(number~, severity~, state~, message~)
 }

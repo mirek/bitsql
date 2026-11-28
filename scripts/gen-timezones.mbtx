@@ -1,3 +1,14 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Generates src/core/types/timezone_data.mbt (AT TIME ZONE rules).
 //
@@ -37,15 +48,6 @@
 // all divisions of possibly negative values go through fdiv/fmod. MoonBit's
 // String compare orders by length first, so string sorts use str_cmp
 // (lexicographic, like Python).
-
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/cmp",
-  "moonbitlang/core/env",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
-}
 
 ///|
 const DUMP : String = "scripts/timezones/sqlserver-timezones.json"
@@ -87,7 +89,7 @@ impl Show for Fail with fn output(self, logger) {
 // ---------------------------------------------------------------- helpers
 
 ///|
-fn fdiv(a : Int, b : Int) -> Int {
+fn fdiv(a : Int32, b : Int32) -> Int32 {
   let q = a / b
   if a % b != 0 && (a < 0) != (b < 0) {
     q - 1
@@ -97,7 +99,7 @@ fn fdiv(a : Int, b : Int) -> Int {
 }
 
 ///|
-fn fmod(a : Int, b : Int) -> Int {
+fn fmod(a : Int32, b : Int32) -> Int32 {
   a - fdiv(a, b) * b
 }
 
@@ -118,13 +120,13 @@ fn fmod64(a : Int64, b : Int64) -> Int64 {
 
 ///|
 /// Day number (days since 0001-01-01) of a tick instant.
-fn day_of(t : Int64) -> Int {
+fn day_of(t : Int64) -> Int32 {
   fdiv64(t, tpd).to_int()
 }
 
 ///|
 /// Python's `str.__lt__`: lexicographic by code unit (all inputs are ASCII).
-fn str_cmp(a : String, b : String) -> Int {
+fn str_cmp(a : String, b : String) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     let x = a.at(i)
@@ -138,7 +140,7 @@ fn str_cmp(a : String, b : String) -> Int {
 
 ///|
 /// Python's `f'{n:0{w}d}'`.
-fn zpad(n : Int64, w : Int) -> String {
+fn zpad(n : Int64, w : Int32) -> String {
   if n < 0L {
     "-" + (-n).to_string().pad_start(w - 1, '0')
   } else {
@@ -182,14 +184,14 @@ fn py_repr(s : String) -> String {
 
 ///|
 /// Python's `int(s)` for decimal text.
-fn py_int(s : StringView) -> Int raise {
+fn py_int(s : StringView) -> Int32 raise {
   @string.parse_int(s.trim())
 }
 
 // ---------------------------------------------------------------- calendar
 
 ///|
-fn days_from_civil(y : Int, m : Int, d : Int) -> Int {
+fn days_from_civil(y : Int32, m : Int32, d : Int32) -> Int32 {
   let y = if m <= 2 { y - 1 } else { y }
   let era = fdiv(if y >= 0 { y } else { y - 399 }, 400)
   let yoe = y - era * 400
@@ -200,7 +202,7 @@ fn days_from_civil(y : Int, m : Int, d : Int) -> Int {
 }
 
 ///|
-fn civil_from_days(days : Int) -> (Int, Int, Int) {
+fn civil_from_days(days : Int32) -> (Int32, Int32, Int32) {
   let z = days - 719162 + 719468
   let era = fdiv(if z >= 0 { z } else { z - 146096 }, 146097)
   let doe = z - era * 146097
@@ -217,24 +219,24 @@ fn civil_from_days(days : Int) -> (Int, Int, Int) {
 }
 
 ///|
-fn year_of(days : Int) -> Int {
+fn year_of(days : Int32) -> Int32 {
   civil_from_days(days).0
 }
 
 ///|
-fn is_leap(y : Int) -> Bool {
+fn is_leap(y : Int32) -> Bool {
   fmod(y, 4) == 0 && (fmod(y, 100) != 0 || fmod(y, 400) == 0)
 }
 
 ///|
-fn dim(y : Int, m : Int) -> Int {
+fn dim(y : Int32, m : Int32) -> Int32 {
   [31, if is_leap(y) { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m -
   1]
 }
 
 ///|
 /// 0 = Sunday (Windows SYSTEMTIME.wDayOfWeek); 0001-01-01 is a Monday.
-fn dow(days : Int) -> Int {
+fn dow(days : Int32) -> Int32 {
   fmod(days + 1, 7)
 }
 
@@ -248,7 +250,7 @@ fn parse_ticks(s : String) -> Int64 raise {
   guard hms is [hh, mm, rest] else { raise Fail("bad timestamp \{s}") }
   let sf = rest.split(".").to_array()
   guard sf is [sec, frac] else { raise Fail("bad timestamp \{s}") }
-  let frac = (frac.to_owned() + "0000000").view(end_offset=7)
+  let frac = (frac.to_owned() + "0000000").clamped_view(end=7)
   days_from_civil(py_int(y), py_int(m), py_int(d)).to_int64() * tpd +
   ((py_int(hh) * 60 + py_int(mm)) * 60 + py_int(sec)).to_int64() * tps +
   py_int(frac).to_int64()
@@ -272,28 +274,29 @@ fn fmt_ticks(t : Int64) -> String {
 
 ///|
 /// An observed offset change: (UTC instant, offset before, offset after).
-type Trans = (Int64, Int, Int)
+type Trans = (Int64, Int32, Int32)
 
 ///|
 /// A transition spec candidate: (month, week 1..5 (5 = last), dow, wall ticks).
-type Spec = (Int, Int, Int, Int64)
+type Spec = (Int32, Int32, Int32, Int64)
 
 ///|
 /// An annual rule: standard/daylight offsets, the (month, week, dow) of DST
 /// start and its standard wall ticks, and of DST end and its daylight wall
 /// ticks.
+#derive(Eq, Hash)
 struct Rule {
-  std : Int
-  dst : Int
-  s_spec : (Int, Int, Int)
+  std : Int32
+  dst : Int32
+  s_spec : (Int32, Int32, Int32)
   s_tod : Int64
-  e_spec : (Int, Int, Int)
+  e_spec : (Int32, Int32, Int32)
   e_tod : Int64
-} derive(Eq, Hash)
+}
 
 ///|
 /// Day number of (month, week 1..5 (5 = last), dow) in `year`.
-fn spec_day(year : Int, spec : (Int, Int, Int)) -> Int {
+fn spec_day(year : Int32, spec : (Int32, Int32, Int32)) -> Int32 {
   let (month, week, wd) = spec
   let first = days_from_civil(year, month, 1)
   let mut d = first + fmod(wd - dow(first), 7) + (week - 1) * 7
@@ -304,7 +307,7 @@ fn spec_day(year : Int, spec : (Int, Int, Int)) -> Int {
 }
 
 ///|
-fn clamp_year(y : Int) -> Int {
+fn clamp_year(y : Int32) -> Int32 {
   if y < 1 {
     1
   } else if y > 9999 {
@@ -315,13 +318,13 @@ fn clamp_year(y : Int) -> Int {
 }
 
 ///|
-fn min_ticks(o : Int) -> Int64 {
+fn min_ticks(o : Int32) -> Int64 {
   o.to_int64() * tpm
 }
 
 ///|
 /// (DST start, DST end) UTC instants of `rule` in rule year `year`.
-fn rule_bounds(rule : Rule, year : Int) -> (Int64, Int64) {
+fn rule_bounds(rule : Rule, year : Int32) -> (Int64, Int64) {
   let s = spec_day(year, rule.s_spec).to_int64() * tpd +
     rule.s_tod -
     min_ticks(rule.std)
@@ -341,7 +344,7 @@ fn rule_bounds(rule : Rule, year : Int) -> (Int64, Int64) {
 /// years this reproduces SQL Server's odd results (Central Brazilian Standard
 /// Time: DST end at 1903-01-01 04:00 UTC instead of 03:00, a one-hour
 /// standard-time blip at 1904-01-01 03:00 UTC).
-fn rule_offset(rule : Rule, utc : Int64) -> Int {
+fn rule_offset(rule : Rule, utc : Int64) -> Int32 {
   let y = clamp_year(year_of(day_of(utc + min_ticks(rule.std))))
   let wall_t = utc + min_ticks(rule.dst)
   let (_, m, d) = civil_from_days(day_of(wall_t))
@@ -402,7 +405,7 @@ fn year_artifact(tr : Trans) -> Bool {
 ///|
 /// (year, candidate (month, week, dow, wall ticks) specs) of a transition,
 /// from the wall clock in the offset before it.
-fn describe(tr : Trans) -> (Int, Array[Spec]) {
+fn describe(tr : Trans) -> (Int32, Array[Spec]) {
   let (t, before, _) = tr
   let wall = t + min_ticks(before)
   let days = day_of(wall)
@@ -416,10 +419,11 @@ fn describe(tr : Trans) -> (Int, Array[Spec]) {
 }
 
 ///|
+#derive(Eq, Hash)
 enum Kind {
   Start
   End
-} derive(Eq, Hash)
+}
 
 ///|
 fn kind(t : Trans) -> Kind {
@@ -435,10 +439,10 @@ fn kind(t : Trans) -> Kind {
 /// carried along without constraining the specs.
 struct Group {
   items : Array[Trans]
-  std : Int
-  dst : Int
+  std : Int32
+  dst : Int32
   cands : Map[Kind, Array[Spec]]
-  years : Map[Kind, Int]
+  years : Map[Kind, Int32]
   mut last_kind : Kind?
 }
 
@@ -537,14 +541,14 @@ struct Segment {
   /// first instant (inclusive); neg_inf for the first
   mut start : Int64
   /// fixed offset (rule is None)
-  initial : Int?
+  initial : Int32?
   rule : Rule?
   /// fixed offset that is daylight saving time
   mut daylight : Bool
 }
 
 ///|
-fn seg(start : Int64, initial : Int?, rule : Rule?) -> Segment {
+fn seg(start : Int64, initial : Int32?, rule : Rule?) -> Segment {
   { start, initial, rule, daylight: false, }
 }
 
@@ -567,7 +571,7 @@ fn mark_daylight(segs : Array[Segment]) -> Array[Segment] {
 }
 
 ///|
-fn find_segment(segs : Array[Segment], t : Int64) -> Int {
+fn find_segment(segs : Array[Segment], t : Int64) -> Int32 {
   let mut lo = 0
   let mut hi = segs.length() - 1
   while lo < hi {
@@ -582,7 +586,7 @@ fn find_segment(segs : Array[Segment], t : Int64) -> Int {
 }
 
 ///|
-fn offset_at(segs : Array[Segment], t : Int64) -> Int {
+fn offset_at(segs : Array[Segment], t : Int64) -> Int32 {
   let s = segs[find_segment(segs, t)]
   match s.rule {
     None => s.initial.unwrap()
@@ -668,7 +672,7 @@ fn make_groups(transitions : Array[Trans]) -> Array[Group] {
 /// transition.
 fn group_segments(
   groups : Array[Group],
-  choice : Map[Int, Int],
+  choice : Map[Int32, Int32],
 ) -> Array[Segment] {
   let segs = []
   for gi, g in groups {
@@ -691,9 +695,9 @@ fn group_segments(
 /// candidates (for groups that extrapolate). A first rule group starting in
 /// the first scanned year extends to -infinity.
 fn build(
-  initial : Int,
+  initial : Int32,
   transitions : Array[Trans],
-  choice : Map[Int, Int],
+  choice : Map[Int32, Int32],
   transitions_lo : Int64,
 ) -> (Array[Segment], Array[Group]) {
   let groups = make_groups(transitions)
@@ -712,9 +716,9 @@ fn build(
 /// a[:keep] + mid + a[from:]
 fn splice(
   a : Array[Segment],
-  keep : Int,
+  keep : Int32,
   mid : Array[Segment],
-  from : Int,
+  from : Int32,
 ) -> Array[Segment] {
   let out = a[0:keep].to_owned()
   out.append(mid[:])
@@ -779,7 +783,7 @@ fn fix(
 
 ///|
 /// Wall-clock times a change at `t` (offset b → a) repeats or skips.
-fn wall_range(t : Int64, b : Int, a : Int) -> (Int64, Int64) {
+fn wall_range(t : Int64, b : Int32, a : Int32) -> (Int64, Int64) {
   let x = t + min_ticks(b)
   let y = t + min_ticks(a)
   if x < y {
@@ -801,8 +805,8 @@ fn wall_range(t : Int64, b : Int, a : Int) -> (Int64, Int64) {
 fn local_to_utc(
   segs : Array[Segment],
   wall_t : Int64,
-  after_picks : Set[(Int64, Int)],
-) -> (Int64, Int) {
+  after_picks : Set[(Int64, Int32)],
+) -> (Int64, Int32) {
   let span = 1000L * tpm
   for tr in model_transitions(segs, wall_t - span, wall_t + span) {
     let (t, b, a) = tr
@@ -841,22 +845,22 @@ fn probe_locals(segs : Array[Segment], t : Int64) -> Array[Int64] {
 ///|
 struct Window {
   start : String
-  steps : Int
-  step_minutes : Int
+  steps : Int32
+  step_minutes : Int32
 }
 
 ///|
 struct Scan {
-  initial : Int
+  initial : Int32
   /// as dumped: (instant text, offset before, offset after)
-  raw : Array[(String, Int, Int)]
+  raw : Array[(String, Int32, Int32)]
   transitions : Array[Trans]
 }
 
 ///|
 /// Probes of a zone keyed by transition instant (dump order): SQL Server's
 /// (shown offset, offset used) for each probe_locals wall time.
-type Probes = Array[(String, Array[(Int, Double)])]
+type Probes = Array[(String, Array[(Int32, Double)])]
 
 ///|
 struct Catalog {
@@ -890,7 +894,7 @@ fn jstr(j : Json) -> String raise Fail {
 }
 
 ///|
-fn jint(j : Json) -> Int raise Fail {
+fn jint(j : Json) -> Int32 raise Fail {
   guard j is Number(d, ..) else { raise Fail("JSON number expected") }
   d.to_int()
 }
@@ -1008,11 +1012,11 @@ fn Dump::probes_of(self : Dump, zone : String) -> Probes raise Fail {
 fn fit_local(
   segs : Array[Segment],
   probes : Probes,
-) -> (Set[(Int64, Int)], Set[Int]) raise {
-  let after_picks : Set[(Int64, Int)] = Set([])
-  let bad_years : Set[Int] = Set([])
+) -> (Set[(Int64, Int32)], Set[Int32]) raise {
+  let after_picks : Set[(Int64, Int32)] = Set([])
+  let bad_years : Set[Int32] = Set([])
   // picks seen per (change, wall-clock year): 1 = before, 2 = after, 4 = bad
-  let observed : Map[(Int64, Int), Int] = Map([])
+  let observed : Map[(Int64, Int32), Int32] = Map([])
   for p in probes {
     let (at, results) = p
     let locs = probe_locals(segs, parse_ticks(at))
@@ -1043,9 +1047,9 @@ fn fit_local(
   }
   for key, picks in observed {
     if picks == 2 {
-      after_picks.add(key)
+      after_picks.insert(key)
     } else if picks != 1 {
-      bad_years.add(key.1)
+      bad_years.insert(key.1)
     }
   }
   for p in probes {
@@ -1057,7 +1061,7 @@ fn fit_local(
       let (utc, sh) = local_to_utc(segs, wall_t, after_picks)
       if sh != shown ||
         ((wall_t - utc).to_double() / tpm.to_double() - used).abs() > 1.0e-9 {
-        bad_years.add(year_of(day_of(wall_t)))
+        bad_years.insert(year_of(day_of(wall_t)))
       }
     }
   }
@@ -1160,7 +1164,7 @@ fn model_zone(zone : String, dump : Dump) -> Array[Segment] raise {
 
 ///|
 /// (zone, segments, sorted after-picks, sorted unsupported local years)
-type OutZone = (String, Array[Segment], Array[(Int64, Int)], Array[Int])
+type OutZone = (String, Array[Segment], Array[(Int64, Int32)], Array[Int32])
 
 ///|
 async fn generate() -> Unit {
@@ -1187,7 +1191,7 @@ async fn generate() -> Unit {
       }
       let s = segs[find_segment(segs, t)]
       if s.rule is None || s.start == t {
-        bad_years.add(year_of(day_of(t)))
+        bad_years.insert(year_of(day_of(t)))
       }
     }
     let picks = after_picks.to_array()
@@ -1244,8 +1248,8 @@ async fn generate() -> Unit {
 ///|
 async fn emit(dump : Dump, zones : Array[OutZone]) -> Unit {
   let rules : Array[Rule] = []
-  let rule_ix : Map[Rule, Int] = Map([])
-  let seg_rows : Array[(Int64, Int, Int, Bool)] = []
+  let rule_ix : Map[Rule, Int32] = Map([])
+  let seg_rows : Array[(Int64, Int32, Int32, Bool)] = []
   let first = []
   let picks = []
   let bad = []
@@ -1371,7 +1375,7 @@ async fn emit_test(dump : Dump, zones : Array[OutZone]) -> Unit {
     let (zone, segs, picks, bad) = z
     let scans = dump.scans_of(zone)
     let keep = scans[0].raw.filter(t => {
-      years.contains(t.0.view(end_offset=4).to_owned())
+      years.contains(t.0.clamped_view(end=4).to_owned())
     })
     for sc in scans[1:] {
       keep.append(sc.raw[:])

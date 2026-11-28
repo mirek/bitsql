@@ -1,5 +1,5 @@
 ///|
-fn regex_text(bytes : Bytes, start : Int, end : Int) -> String {
+fn regex_text(bytes : Bytes, start : Int32, end : Int32) -> String {
   @utf8.decode_lossy(bytes[start:end])
 }
 
@@ -18,7 +18,7 @@ fn regex_replacement(
       if next >= 49 && next <= 57 {
         let group = next - 48
         if group < m.groups.length() && m.groups[group] is Some((a, b)) {
-          out.write_bytes(bytes[a:b])
+          out.write_bytesview(bytes[a:b])
         }
         i += 2
         continue
@@ -92,7 +92,7 @@ fn call_regex(
     if name == "REGEXP_REPLACE" {
       if occurrence == 0 || occurrence == count {
         changed = true
-        output.write_bytes(bytes[copied:a])
+        output.write_bytesview(bytes[copied:a])
         let before = output.length()
         regex_replacement(replacement_bytes, bytes, m, output)
         ctx.rt.charge((output.length() - before).to_int64())
@@ -145,7 +145,7 @@ fn call_regex(
       "REGEXP_INSTR" => Int(0)
       "REGEXP_SUBSTR" => Null
       _ => {
-        output.write_bytes(bytes[copied:bytes.length()])
+        output.write_bytesview(bytes[copied:bytes.length()])
         let result = if changed {
           @utf8.decode_lossy(output.to_bytes())
         } else {

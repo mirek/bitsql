@@ -6,16 +6,16 @@
 ///|
 /// A loc civil moment.
 priv struct Moment {
-  days : Int
+  days : Int32
   ns : Int64 // nanoseconds since midnight
-  offset : Int? // minutes, datetimeoffset only
+  offset : Int32? // minutes, datetimeoffset only
 }
 
 ///|
 let ns_per_day : Int64 = 86_400_000_000_000L
 
 ///|
-fn units_to_ns(units : Int) -> Int64 {
+fn units_to_ns(units : Int32) -> Int64 {
   units.to_int64() * 10_000_000L / 3L
 }
 
@@ -102,7 +102,7 @@ fn unsupported_part(
   p : String,
   fname : String,
   t : @types.SqlType,
-  state : Int,
+  state : Int32,
 ) -> @types.SqlError {
   @types.sql_error(
     9810,
@@ -142,12 +142,12 @@ fn round_half_away(num : Int64, den : Int64) -> Int64 {
 }
 
 ///|
-fn leap(y : Int) -> Bool {
+fn leap(y : Int32) -> Bool {
   (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
 }
 
 ///|
-fn month_days(y : Int, m : Int) -> Int {
+fn month_days(y : Int32, m : Int32) -> Int32 {
   match m {
     1 | 3 | 5 | 7 | 8 | 10 | 12 => 31
     4 | 6 | 9 | 11 => 30
@@ -158,7 +158,7 @@ fn month_days(y : Int, m : Int) -> Int {
 ///|
 /// Adds months, clipping the day to the target month (Jan 31 + 1 month is
 /// Feb 29 in 2024). None when the year leaves 1..9999.
-fn add_months(days : Int, n : Int64) -> Int? {
+fn add_months(days : Int32, n : Int64) -> Int32? {
   let (y, m, d) = @types.civil_from_days(days)
   let total = y.to_int64() * 12L + (m - 1).to_int64() + n
   let ny = floor_div(total, 12L)
@@ -172,12 +172,12 @@ fn add_months(days : Int, n : Int64) -> Int? {
 
 ///|
 /// 0 = Sunday … 6 = Saturday (0001-01-01 was a Monday).
-fn weekday_index(days : Int) -> Int {
+fn weekday_index(days : Int32) -> Int32 {
   (days + 1) % 7
 }
 
 ///|
-fn day_of_year(days : Int) -> Int {
+fn day_of_year(days : Int32) -> Int32 {
   let (y, _, _) = @types.civil_from_days(days)
   days - @types.days_from_civil(y, 1, 1) + 1
 }
@@ -185,13 +185,13 @@ fn day_of_year(days : Int) -> Int {
 ///|
 /// Position of a day within its week (0-based) when weeks start on
 /// @@DATEFIRST (1 = Monday … 7 = Sunday).
-fn week_position(days : Int, datefirst : Int) -> Int {
+fn week_position(days : Int32, datefirst : Int32) -> Int32 {
   (weekday_index(days) - datefirst % 7 + 7) % 7
 }
 
 ///|
 /// DATEPART(week): week 1 contains January 1, weeks start on @@DATEFIRST.
-fn week_of_year(days : Int, datefirst : Int) -> Int {
+fn week_of_year(days : Int32, datefirst : Int32) -> Int32 {
   let (y, _, _) = @types.civil_from_days(days)
   let jan1 = @types.days_from_civil(y, 1, 1)
   (days - jan1 + week_position(jan1, datefirst)) / 7 + 1
@@ -199,7 +199,7 @@ fn week_of_year(days : Int, datefirst : Int) -> Int {
 
 ///|
 /// ISO 8601 week number.
-fn iso_week(days : Int) -> Int {
+fn iso_week(days : Int32) -> Int32 {
   let wd = days % 7 + 1 // Monday = 1
   let thursday = days - wd + 4
   let (y, _, _) = @types.civil_from_days(thursday)
@@ -207,7 +207,7 @@ fn iso_week(days : Int) -> Int {
 }
 
 ///|
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0\{n}"
   } else {
@@ -216,7 +216,7 @@ fn pad2(n : Int) -> String {
 }
 
 ///|
-fn offset_text(off : Int) -> String {
+fn offset_text(off : Int32) -> String {
   let sign = if off < 0 { "-" } else { "+" }
   let a = off.abs()
   "\{sign}\{pad2(a / 60)}:\{pad2(a % 60)}"
@@ -228,7 +228,7 @@ fn date_part(
   name : String,
   v : Array[@types.Value],
   args : Array[@ir.Expr],
-  datefirst : Int,
+  datefirst : Int32,
   dates : @types.DateSettings,
 ) -> @types.Value raise @types.SqlError {
   let p = part_of(v[0])
@@ -286,7 +286,7 @@ fn date_part(
 
 ///|
 /// UTC (days, ns) of a DATEDIFF operand: non-offset types count as UTC.
-fn utc_moment(m : Moment) -> (Int, Int64) {
+fn utc_moment(m : Moment) -> (Int32, Int64) {
   match m.offset {
     None | Some(0) => (m.days, m.ns)
     Some(off) => {
@@ -322,7 +322,7 @@ fn datediff(
   let (d1, n1) = utc_moment(ma)
   let (d2, n2) = utc_moment(mb)
   let big = (x : Int64) => @bigint.BigInt::from_int64(x)
-  let calendar = (f : (Int) -> Int64) => big(f(d2) - f(d1))
+  let calendar = (f : (Int32) -> Int64) => big(f(d2) - f(d1))
   let clock = (unit : Int64) => {
     let per_day = ns_per_day / unit
     big((d2 - d1).to_int64()) * big(per_day) + big(n2 / unit - n1 / unit)
@@ -454,7 +454,7 @@ fn dateadd(
     _ => None
   }
   // shifts a day number by the calendar part, or None on overflow
-  let shift_days = (d : Int) => {
+  let shift_days = (d : Int32) => {
     match (months, days_delta) {
       (Some(mm), _) => add_months(d, mm)
       (_, Some(dd)) => {
@@ -571,9 +571,9 @@ fn dateadd(
 ///|
 fn add_ticks(
   ticks : Int64,
-  shift_days : (Int) -> Int?,
+  shift_days : (Int32) -> Int32?,
   delta : Int64,
-  scale : Int,
+  scale : Int32,
   t : @types.SqlType,
 ) -> Int64 raise @types.SqlError {
   let d = (ticks / @types.TICKS_PER_DAY).to_int()
@@ -623,7 +623,7 @@ fn eomonth(
 }
 
 ///|
-fn int_args(v : Array[@types.Value]) -> Array[Int]? raise @types.SqlError {
+fn int_args(v : Array[@types.Value]) -> Array[Int32]? raise @types.SqlError {
   let out = []
   for x in v {
     match int_of(x) {
@@ -635,7 +635,7 @@ fn int_args(v : Array[@types.Value]) -> Array[Int]? raise @types.SqlError {
 }
 
 ///|
-fn cannot_construct(t : String, state : Int) -> @types.SqlError {
+fn cannot_construct(t : String, state : Int32) -> @types.SqlError {
   @types.sql_error(
     289,
     "Cannot construct data type \{t}, some of the arguments have values which are not valid.",
@@ -644,7 +644,7 @@ fn cannot_construct(t : String, state : Int) -> @types.SqlError {
 }
 
 ///|
-fn pow10i(n : Int) -> Int64 {
+fn pow10i(n : Int32) -> Int64 {
   let mut r = 1L
   for _ in 0..<n {
     r = r * 10L
@@ -654,7 +654,7 @@ fn pow10i(n : Int) -> Int64 {
 
 ///|
 /// Ticks of a time of day from parts (None when out of range).
-fn tod_ticks(h : Int, mi : Int, s : Int) -> Int64? {
+fn tod_ticks(h : Int32, mi : Int32, s : Int32) -> Int64? {
   if h < 0 || h > 23 || mi < 0 || mi > 59 || s < 0 || s > 59 {
     None
   } else {
@@ -664,7 +664,7 @@ fn tod_ticks(h : Int, mi : Int, s : Int) -> Int64? {
 
 ///|
 /// Fraction ticks of `frac` at precision `p` (frac must be < 10^p).
-fn frac_ticks(frac : Int, p : Int) -> Int64? {
+fn frac_ticks(frac : Int32, p : Int32) -> Int64? {
   if frac < 0 || frac.to_int64() >= pow10i(p) {
     None
   } else {
@@ -679,7 +679,7 @@ fn from_parts(
   e : @ir.Expr,
 ) -> @types.Value raise @types.SqlError {
   guard int_args(v) is Some(a) else { return Null }
-  let valid_date = (st : Int, tname : String) => {
+  let valid_date = (st : Int32, tname : String) => {
     if @types.is_valid_date(a[0], a[1], a[2]) {
       @types.days_from_civil(a[0], a[1], a[2])
     } else {
@@ -763,7 +763,7 @@ fn from_parts(
 
 ///|
 /// Parses a time zone argument: '+hh:mm' / '-hh:mm' text or minutes.
-fn tz_minutes(v : @types.Value, t : @types.SqlType) -> Int? {
+fn tz_minutes(v : @types.Value, t : @types.SqlType) -> Int32? {
   match v {
     String(s) => {
       // captured: ' +01:30 ' is invalid (captured-runs/offset-functions #052);
@@ -773,7 +773,7 @@ fn tz_minutes(v : @types.Value, t : @types.SqlType) -> Int? {
         return None
       }
       let sign = s.code_unit_at(0).to_int()
-      let digit = (i : Int) => {
+      let digit = (i : Int32) => {
         let c = s.code_unit_at(i).to_int()
         if c >= '0'.to_int() && c <= '9'.to_int() {
           Some(c - '0'.to_int())
@@ -897,7 +897,7 @@ fn datetrunc(
   v : Array[@types.Value],
   args : Array[@ir.Expr],
   e : @ir.Expr,
-  datefirst : Int,
+  datefirst : Int32,
   dates : @types.DateSettings,
 ) -> @types.Value raise @types.SqlError {
   let p = part_of(v[0])
@@ -905,7 +905,7 @@ fn datetrunc(
     return Null
   }
   let t = e.ty
-  let bad = (st : Int) => unsupported_part(p, "datetrunc", t, st)
+  let bad = (st : Int32) => unsupported_part(p, "datetrunc", t, st)
   let scale = match t {
     DateTime2(s) | DateTimeOffset(s) | Time(s) => s
     _ => 7
@@ -976,8 +976,8 @@ fn call_date(
   v : Array[@types.Value],
   args : Array[@ir.Expr],
   e : @ir.Expr,
-  datefirst~ : Int,
-  dates? : @types.DateSettings = @types.default_date_settings,
+  datefirst~ : Int32,
+  dates~ : @types.DateSettings = @types.default_date_settings,
 ) -> @types.Value? raise @types.SqlError {
   let r = match name {
     "DATEADD" => dateadd(v, args, e, dates)

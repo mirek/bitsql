@@ -24,7 +24,7 @@ fn is_string(t : @types.SqlType) -> Bool {
 /// Coercibility of a column reference: what the column's defining
 /// expression had when the column comes from a derived table, CTE or view
 /// (captured: captured/collation-precedence #000/#001), else implicit.
-type ColumnCoercibility = (Int, Int, @types.SqlType) -> Coercibility
+type ColumnCoercibility = (Int32, Int32, @types.SqlType) -> Coercibility
 
 ///|
 fn implicit_of(t : @types.SqlType) -> Coercibility {
@@ -43,8 +43,8 @@ fn coercibility(env : Env, e : @ir.Expr) -> Coercibility {
 ///|
 fn env_column(
   env : Env,
-  depth : Int,
-  i : Int,
+  depth : Int32,
+  i : Int32,
   t : @types.SqlType,
 ) -> Coercibility {
   let mut s = env
@@ -63,7 +63,7 @@ fn env_column(
 ///|
 /// Coercibility of output column `j` (of type `t`) of a plan. Base table
 /// columns are implicit; projections take their expression's.
-fn plan_column(plan : @ir.Plan, j : Int, t : @types.SqlType) -> Coercibility {
+fn plan_column(plan : @ir.Plan, j : Int32, t : @types.SqlType) -> Coercibility {
   if !is_string(t) {
     return Default
   }
@@ -348,7 +348,7 @@ fn set_op_collation(
   op : String,
   l : BoundQuery,
   r : BoundQuery,
-  j : Int,
+  j : Int32,
 ) -> @types.Collation? raise @types.SqlError {
   let lt = l.columns[j].ty
   let rt = r.columns[j].ty
@@ -382,7 +382,10 @@ fn set_op_collation(
 /// implicit one of its branches (None when no branch is a string or the
 /// branches have no common collation; 451 then comes from
 /// `check_result_collations`).
-fn union_all_collation(parts : Array[BoundQuery], j : Int) -> @types.Collation? {
+fn union_all_collation(
+  parts : Array[BoundQuery],
+  j : Int32,
+) -> @types.Collation? {
   let mut c = Default
   for p in parts {
     let t = p.columns[j].ty

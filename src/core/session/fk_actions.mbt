@@ -22,7 +22,7 @@
 type RowChange = (Int64, Array[@types.Value], Array[@types.Value]?)
 
 ///|
-fn Session::fk_db_name(self : Session, scope : Int) -> String {
+fn Session::fk_db_name(self : Session, scope : Int32) -> String {
   self.scope_database(scope)
 }
 
@@ -30,10 +30,10 @@ fn Session::fk_db_name(self : Session, scope : Int) -> String {
 /// 547 for a referencing row whose key has no parent row.
 fn Session::fk_child_error(
   self : Session,
-  scope : Int,
+  scope : Int32,
   verb : String,
   fk : @store.ForeignKey,
-  child_id : Int,
+  child_id : Int32,
   parent : @store.Table,
 ) -> @types.SqlError {
   let kind = if child_id == parent.id {
@@ -58,7 +58,7 @@ fn Session::fk_child_error(
 /// 547 for a referenced key removed while children still use it.
 fn Session::fk_parent_error(
   self : Session,
-  scope : Int,
+  scope : Int32,
   verb : String,
   fk : @store.ForeignKey,
   child : @store.Table,
@@ -85,7 +85,7 @@ fn Session::fk_parent_error(
 /// matches).
 fn fk_keys_equal(
   t : @store.Table,
-  cols : Array[Int],
+  cols : Array[Int32],
   a : Array[@types.Value],
   b : Array[@types.Value],
 ) -> Bool {
@@ -108,7 +108,7 @@ fn fk_keys_equal(
 /// key under the column collations, then position. Keys with a NULL are
 /// left out (they never match).
 priv struct KeyIndex {
-  keys : Array[(Array[@types.Value], Int)]
+  keys : Array[(Array[@types.Value], Int32)]
   collations : Array[@types.Collation?]
 }
 
@@ -150,7 +150,7 @@ fn key_compare(
   a : Array[@types.Value],
   b : Array[@types.Value],
   collations : Array[@types.Collation?],
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   for j in 0..<a.length() {
     let c = @types.compare(a[j], b[j], collation?=collations[j]).unwrap_or(0)
     if c != 0 {
@@ -162,7 +162,7 @@ fn key_compare(
 
 ///|
 /// The first position whose key `fk_keys_equal`s `key`, if any.
-fn KeyIndex::first(self : KeyIndex, key : Array[@types.Value]) -> Int? {
+fn KeyIndex::first(self : KeyIndex, key : Array[@types.Value]) -> Int32? {
   if key.iter().any(v => v is Null) {
     return None
   }
@@ -197,7 +197,7 @@ fn Session::fk_has_key(
   self : Session,
   db : @store.Db,
   t : @store.Table,
-  cols : Array[Int],
+  cols : Array[Int32],
   key : Array[@types.Value],
 ) -> Bool {
   if key.iter().any(v => v is Null) {
@@ -266,15 +266,15 @@ fn Session::fk_has_key(
 /// A sorted key index of one table state (`Session::fk_has_key`).
 priv struct KeyCache {
   data : @store.TableData
-  table : Int
-  columns : Array[Int]
-  mut uses : Int
+  table : Int32
+  columns : Array[Int32]
+  mut uses : Int32
   mut index : KeyIndex?
 }
 
 ///|
 /// Enabled foreign keys (of any table) referencing table `id`.
-fn fk_referencing(db : @store.Db, id : Int) -> Bool {
+fn fk_referencing(db : @store.Db, id : Int32) -> Bool {
   db
   .tables()
   .iter()
@@ -289,20 +289,20 @@ fn fk_referencing(db : @store.Db, id : Int) -> Bool {
 /// caller (`check_references`), row by row for OUTPUT.
 fn Session::cascade_actions(
   self : Session,
-  scope : Int,
-  root : Int,
+  scope : Int32,
+  root : Int32,
   db0 : @store.Db,
   changes : Array[RowChange],
   verb : String,
 ) -> (@store.Db, Array[CascadeNode]) raise {
   let mut db = db0
   // (table, its changed rows, its node in `nodes`; -1 for the statement)
-  let queue : Array[(Int, Array[RowChange], Int)] = [(root, changes, -1)]
+  let queue : Array[(Int32, Array[RowChange], Int32)] = [(root, changes, -1)]
   let nodes : Array[CascadeNode] = []
   // NO ACTION keys removed by cascaded changes: (fk, child id, key)
-  let no_action : Array[(@store.ForeignKey, Int, Array[@types.Value])] = []
+  let no_action : Array[(@store.ForeignKey, Int32, Array[@types.Value])] = []
   // rows given SET DEFAULT values: (fk, child id, rowid)
-  let defaults : Array[(@store.ForeignKey, Int, Int64)] = []
+  let defaults : Array[(@store.ForeignKey, Int32, Int64)] = []
   let mut qi = 0
   while qi < queue.length() {
     let (tid, chs, node) = queue[qi]
@@ -407,7 +407,7 @@ fn Session::cascade_actions(
             }
           }
           if action is SetDefault {
-            set_default.add(kv.0)
+            set_default.insert(kv.0)
           }
           child_changes.push((kv.0, kv.1, new_row))
         }
@@ -485,7 +485,7 @@ fn Session::check_references(
   before : Array[Array[@types.Value]],
   after : Array[Array[@types.Value]?],
   verb : String,
-  refs? : Array[(@store.Table, @store.ForeignKey)] = referencing_fks(
+  refs~ : Array[(@store.Table, @store.ForeignKey)] = referencing_fks(
     db,
     target.table.id,
   ),
@@ -536,7 +536,7 @@ fn Session::check_self_references(
   target : Target,
   db : @store.Db,
   row : Array[@types.Value],
-  touched : Array[Int]?,
+  touched : Array[Int32]?,
   verb : String,
 ) -> Unit raise {
   let t = target.table
@@ -562,7 +562,7 @@ fn Session::check_self_references(
 /// `columns` (UPDATE copies unassigned columns by reference): the key is
 /// unchanged without comparing values.
 fn untouched(
-  columns : Array[Int],
+  columns : Array[Int32],
   old : Array[@types.Value],
   new : Array[@types.Value],
 ) -> Bool {
@@ -579,7 +579,7 @@ fn untouched(
 /// `check_references`' order); callers checking row by row compute it once.
 fn referencing_fks(
   db : @store.Db,
-  id : Int,
+  id : Int32,
 ) -> Array[(@store.Table, @store.ForeignKey)] {
   let out = []
   for child in db.tables() {

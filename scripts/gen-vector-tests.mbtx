@@ -1,15 +1,18 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Generate native vector tests strictly from captured SQL Server results.
 //
 //   moon run scripts/gen-vector-tests.mbtx
 //
 // Writes src/core/types/vector_test.mbt; run `moon fmt` afterwards.
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
-}
 
 ///|
 const CORPUS = "harness/corpus/sql2025"
@@ -186,7 +189,7 @@ fn key(j : Json, name : String) -> Json raise {
 }
 
 ///|
-fn idx(j : Json, i : Int) -> Json raise {
+fn idx(j : Json, i : Int32) -> Json raise {
   guard j is Array(items) && items.get(i) is Some(v) else {
     fail("missing index \{i}")
   }
@@ -227,7 +230,7 @@ fn sql_steps(sql : String) -> Array[String] {
 }
 
 ///|
-fn check_same_length(a : Int, b : Int, what : String) -> Unit raise {
+fn check_same_length(a : Int32, b : Int32, what : String) -> Unit raise {
   if a != b {
     fail("\{what}: \{a} inputs but \{b} captured results")
   }
@@ -318,7 +321,7 @@ async fn distance_cases(
   out : Array[String],
   name : String,
   base : String,
-) -> Int {
+) -> Int32 {
   let cases = arr(
     key(read_json("\{CORPUS}/vector-\{name}.cases.json"), "cases"),
   )

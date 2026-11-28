@@ -1,15 +1,15 @@
 ///|
-fn cmp_int(a : Int, b : Int) -> Int {
+fn cmp_int(a : Int32, b : Int32) -> Int32 {
   a.compare(b)
 }
 
 ///|
-fn key(k : Int) -> @sched.Resource[Int] {
+fn key(k : Int32) -> @sched.Resource[Int32] {
   KeyRange(table=1, index=1, @sched.Interval::point(k))
 }
 
 ///|
-fn range(lo : Int, hi : Int) -> @sched.Resource[Int] {
+fn range(lo : Int32, hi : Int32) -> @sched.Resource[Int32] {
   KeyRange(table=1, index=1, { lo: Inclusive(lo), hi: Inclusive(hi), })
 }
 
@@ -24,9 +24,9 @@ test "compatibility matrix" {
 
 ///|
 test "interval overlap respects exclusive bounds" {
-  let a : @sched.Interval[Int] = { lo: Inclusive(1), hi: Exclusive(5), }
-  let b : @sched.Interval[Int] = { lo: Inclusive(5), hi: Unbounded, }
-  let c : @sched.Interval[Int] = { lo: Exclusive(4), hi: Inclusive(5), }
+  let a : @sched.Interval[Int32] = { lo: Inclusive(1), hi: Exclusive(5), }
+  let b : @sched.Interval[Int32] = { lo: Inclusive(5), hi: Unbounded, }
+  let c : @sched.Interval[Int32] = { lo: Exclusive(4), hi: Inclusive(5), }
   assert_false(a.overlaps(b, cmp_int))
   assert_true(b.overlaps(c, cmp_int))
   assert_true(a.overlaps(@sched.Interval::all(), cmp_int))
@@ -133,7 +133,7 @@ test "statement-duration locks release at statement end" {
 ///|
 test "row keys and point ranges are one resource" {
   let m = @sched.LockManager::new(cmp_int)
-  let row = (k : Int) => @sched.Resource::Key(table=1, index=1, k)
+  let row = (k : Int32) => @sched.Resource::Key(table=1, index=1, k)
   // UPDLOCK on a point range, then X on the row: a conversion in place
   assert_eq(m.request(1, key(5), U, Transaction), Granted)
   assert_eq(m.request(2, key(5), U, Transaction), Waiting(request=1))

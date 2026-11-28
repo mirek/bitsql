@@ -1,3 +1,15 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/bigint",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Flat profile from scripts/profile/sampler.c output (see scripts/profile.sh).
 //
@@ -11,16 +23,6 @@
 // Runs on the default wasm script target: addr2line is spawned through
 // moonbitlang/async (no shell). Inclusive ties are ordered by first
 // appearance on the stack; report.py used set() order, which varied per run.
-
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/shell",
-  "moonbitlang/core/argparse",
-  "moonbitlang/core/bigint",
-  "moonbitlang/core/env",
-  "moonbitlang/core/string",
-}
 
 ///|
 /// Must match sampler.c.
@@ -38,7 +40,7 @@ fn is_digit(c : Char) -> Bool {
 
 ///|
 /// Length of the `[A-Z]` run of `cs` starting at `i`.
-fn upper_run(cs : Array[Char], i : Int) -> Int {
+fn upper_run(cs : Array[Char], i : Int32) -> Int32 {
   let mut j = i
   while j < cs.length() && is_upper(cs[j]) {
     j += 1
@@ -68,7 +70,7 @@ fn is_runtime(f : String) -> Bool {
 
 ///|
 /// `cs[start:end]` with Python's clamping, as a String.
-fn slice(cs : Array[Char], start : Int, end : Int) -> String {
+fn slice(cs : Array[Char], start : Int32, end : Int32) -> String {
   let end = if end > cs.length() { cs.length() } else { end }
   if start >= end {
     ""
@@ -126,7 +128,7 @@ fn short(f : String) -> String {
 /// Python `collections.Counter` with `most_common`: insertion-ordered keys,
 /// sorted by count descending and stable on ties.
 struct Counter {
-  counts : Map[String, Int]
+  counts : Map[String, Int32]
 }
 
 ///|
@@ -140,7 +142,7 @@ fn Counter::add(self : Counter, key : String) -> Unit {
 }
 
 ///|
-fn Counter::most_common(self : Counter, n : Int) -> Array[(String, Int)] {
+fn Counter::most_common(self : Counter, n : Int32) -> Array[(String, Int32)] {
   let items = []
   for i, entry in self.counts.iter().collect() {
     items.push((i, entry.0, entry.1))
@@ -199,7 +201,7 @@ fn fixed1(d : Double) -> String {
 
 ///|
 /// Python `f'{100 * k / n:5.1f}'` (and `:.1f` with `width=0`).
-fn pct(k : Int, n : Int, width? : Int = 5) -> String {
+fn pct(k : Int32, n : Int32, width~ : Int32 = 5) -> String {
   fixed1((100 * k).to_double() / n.to_double()).pad_start(width, ' ')
 }
 
@@ -218,7 +220,7 @@ fn hex(v : Int64) -> String {
 fn parse_hex(text : StringView) -> UInt64 raise {
   let text = text.trim(chars=" \t\n\r\u{0B}\u{0C}")
   let text = if text.has_prefix("0x") || text.has_prefix("0X") {
-    text.view(start_offset=2)
+    text.clamped_view(start=2)
   } else {
     text
   }
@@ -228,9 +230,9 @@ fn parse_hex(text : StringView) -> UInt64 raise {
   let mut v = 0UL
   for c in text {
     let digit = match c {
-      '0'..='9' => c.to_int() - '0'.to_int()
-      'a'..='f' => c.to_int() - 'a'.to_int() + 10
-      'A'..='F' => c.to_int() - 'A'.to_int() + 10
+      '0'..<='9' => c.to_int() - '0'.to_int()
+      'a'..<='f' => c.to_int() - 'a'.to_int() + 10
+      'A'..<='F' => c.to_int() - 'A'.to_int() + 10
       _ => fail("invalid hex address in maps: \{text}")
     }
     v = (v << 4) | digit.to_uint64()
@@ -276,7 +278,7 @@ async fn main {
   }
   let raw = @fs.read_file(data).binary()
   let rec = 8 * (DEPTH + 1)
-  let word = (off : Int) => {
+  let word = (off : Int32) => {
     let mut w = 0UL
     for b in 0..<8 {
       w = w | (raw[off + b].to_uint64() << (8 * b))
@@ -303,7 +305,7 @@ async fn main {
   for s in samples {
     for x in s {
       if in_exe(x) {
-        seen.add(x)
+        seen.insert(x)
       }
     }
   }
@@ -369,7 +371,7 @@ async fn main {
     let once : Set[String] = Set([])
     for f in fs {
       if !once.contains(f) {
-        once.add(f)
+        once.insert(f)
         incl.add(f)
       }
     }

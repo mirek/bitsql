@@ -5,12 +5,13 @@
 /// native `String` indexing of MoonBit, and also TDS's UCS-2 units), `end`
 /// exclusive. `line` and `col` are 1-based and describe `start`; lines are
 /// counted by `\n` only, which is what `ERROR_LINE()` reports.
+#derive(Eq, Debug)
 pub(all) struct Span {
-  start : Int
-  end : Int
-  line : Int
-  col : Int
-} derive(Eq, Debug)
+  start : Int32
+  end : Int32
+  line : Int32
+  col : Int32
+}
 
 ///|
 /// Span covering `self` through `other` (line/col of `self`).
@@ -26,25 +27,26 @@ pub let empty_span : Span = { start: 0, end: 0, line: 1, col: 1, }
 /// A batch-level compile error with SQL Server's number, severity, state and
 /// message text (e.g. 102 / 15 / 1 / "Incorrect syntax near 'x'.").
 /// `span.line` is the line SQL Server reports.
+#derive(Debug)
 pub(all) suberror SyntaxError {
   SyntaxError(
-    number~ : Int,
-    severity~ : Int,
-    state~ : Int,
+    number~ : Int32,
+    severity~ : Int32,
+    state~ : Int32,
     message~ : String,
-    span~ : Span
+    span~ : Span,
   )
-} derive(Debug)
+}
 
 ///|
-pub fn SyntaxError::severity(self : SyntaxError) -> Int {
+pub fn SyntaxError::severity(self : SyntaxError) -> Int32 {
   match self {
     SyntaxError(severity~, ..) => severity
   }
 }
 
 ///|
-pub fn SyntaxError::number(self : SyntaxError) -> Int {
+pub fn SyntaxError::number(self : SyntaxError) -> Int32 {
   match self {
     SyntaxError(number~, ..) => number
   }
@@ -58,14 +60,14 @@ pub fn SyntaxError::message(self : SyntaxError) -> String {
 }
 
 ///|
-pub fn SyntaxError::state(self : SyntaxError) -> Int {
+pub fn SyntaxError::state(self : SyntaxError) -> Int32 {
   match self {
     SyntaxError(state~, ..) => state
   }
 }
 
 ///|
-pub fn SyntaxError::line(self : SyntaxError) -> Int {
+pub fn SyntaxError::line(self : SyntaxError) -> Int32 {
   match self {
     SyntaxError(span~, ..) => span.line
   }

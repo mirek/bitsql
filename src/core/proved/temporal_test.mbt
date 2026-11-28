@@ -3,12 +3,12 @@
 // so these loops check every value, which also covers the round trips.
 
 ///|
-fn leap(y : Int) -> Bool {
+fn leap(y : Int32) -> Bool {
   (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
 }
 
 ///|
-fn month_days(y : Int, m : Int) -> Int {
+fn month_days(y : Int32, m : Int32) -> Int32 {
   match m {
     2 => if leap(y) { 29 } else { 28 }
     4 | 6 | 9 | 11 => 30

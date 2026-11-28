@@ -1,3 +1,15 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+}
+----
+
 ///|
 // Refresh the vendored MoonBit reference docs under docs/moonbit/.
 //
@@ -25,16 +37,6 @@
 // Text handling mirrors Python's `read_text` (universal newlines),
 // `str.splitlines` and `str.strip` exactly, so the output is byte-identical to
 // the Python script this replaced.
-
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/shell",
-  "moonbitlang/async@0.22.4/stdio",
-  "moonbitlang/core/argparse",
-  "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/env",
-}
 
 ///|
 const DOCS_REPO = "https://github.com/moonbitlang/moonbit-docs.git"
@@ -66,7 +68,8 @@ let toolchain_pages : Array[String] = [
 /// in the BMP, so code-unit offsets found with it are code-point safe.
 fn is_space(u : UInt16) -> Bool {
   match u.to_int() {
-    0x09..=0x0d | 0x1c..=0x20 | 0x85 | 0xa0 | 0x1680 | 0x2000..=0x200a => true
+    0x09..<=0x0d | 0x1c..<=0x20 | 0x85 | 0xa0 | 0x1680 | 0x2000..<=0x200a =>
+      true
     0x2028 | 0x2029 | 0x202f | 0x205f | 0x3000 => true
     _ => false
   }
@@ -74,7 +77,7 @@ fn is_space(u : UInt16) -> Bool {
 
 ///|
 /// `s.lstrip()`: the offset of the first non-space unit.
-fn space_prefix(s : String) -> Int {
+fn space_prefix(s : String) -> Int32 {
   for i = 0; i < s.length(); i = i + 1 {
     if !is_space(s.at(i)) {
       break i
@@ -128,9 +131,9 @@ fn splitlines(s : String) -> Array[String] {
 
 ///|
 /// `lines[lo:hi]` with Python's negative-index and clamping rules.
-fn py_slice(lines : Array[String], lo : Int, hi : Int) -> Array[String] {
+fn py_slice(lines : Array[String], lo : Int32, hi : Int32) -> Array[String] {
   let n = lines.length()
-  let norm = (i : Int) => {
+  let norm = (i : Int32) => {
     if i < 0 {
       if i + n < 0 {
         0
@@ -155,7 +158,7 @@ fn py_slice(lines : Array[String], lo : Int, hi : Int) -> Array[String] {
 ///|
 /// `int(s)` for ASCII decimal text: surrounding whitespace, an optional sign
 /// and single underscores between digits are accepted.
-fn py_int(s : String) -> Int raise {
+fn py_int(s : String) -> Int32 raise {
   let t = strip(s)
   let (neg, digits) = match t.strip_prefix("-") {
     Some(rest) => (true, rest.to_owned())
@@ -165,7 +168,7 @@ fn py_int(s : String) -> Int raise {
   let mut prev_digit = false
   for c in digits {
     match c {
-      '0'..='9' => {
+      '0'..<='9' => {
         value = value * 10 + (c.to_int() - '0'.to_int())
         prev_digit = true
       }
@@ -185,7 +188,7 @@ fn py_int(s : String) -> Int raise {
 
 ///|
 /// Python's `str` ordering (by code point, then length).
-fn py_compare(a : String, b : String) -> Int {
+fn py_compare(a : String, b : String) -> Int32 {
   let a = a.to_array()
   let b = b.to_array()
   for i = 0; i < a.length() && i < b.length(); i = i + 1 {
@@ -199,7 +202,7 @@ fn py_compare(a : String, b : String) -> Int {
 
 ///|
 /// `PurePosixPath` ordering: component lists compared element-wise.
-fn parts_compare(a : Array[String], b : Array[String]) -> Int {
+fn parts_compare(a : Array[String], b : Array[String]) -> Int32 {
   for i = 0; i < a.length() && i < b.length(); i = i + 1 {
     let c = py_compare(a[i], b[i])
     if c != 0 {
@@ -368,7 +371,7 @@ async fn clone(url : String, dest : String, branch? : String) -> String {
 ///|
 /// A fence line ``^(\s*)(`{3,})\{literalinclude\}\s+(\S+)\s*$``:
 /// returns `(indent, fence, path)`.
-fn match_fence(line : String) -> (String, String, String)? {
+fn match_fence(line : String, directive : String) -> (String, String, String)? {
   let indent_end = space_prefix(line)
   let mut i = indent_end
   while i < line.length() && line.at(i).to_int() == '`'.to_int() {
@@ -379,7 +382,7 @@ fn match_fence(line : String) -> (String, String, String)? {
   }
   let fence_end = i
   let rest = line.unsafe_substring(start=fence_end, end=line.length())
-  guard rest.strip_prefix("{literalinclude}") is Some(tail) else { return None }
+  guard rest.strip_prefix(directive) is Some(tail) else { return None }
   let tail = tail.to_owned()
   let path = strip(tail)
   if space_prefix(tail) == 0 || path == "" {
@@ -401,7 +404,7 @@ fn match_fence(line : String) -> (String, String, String)? {
 
 ///|
 fn dedent(lines : Array[String]) -> Array[String] {
-  let mut n : Int? = None
+  let mut n : Int32? = None
   for l in lines {
     if strip(l) != "" {
       let w = space_prefix(l)
@@ -422,7 +425,7 @@ fn dedent(lines : Array[String]) -> Array[String] {
 }
 
 ///|
-fn first_index(lines : Array[String], needle : String) -> Int? {
+fn first_index(lines : Array[String], needle : String) -> Int32? {
   for i, l in lines {
     if l.contains(needle) {
       return Some(i)
@@ -476,7 +479,13 @@ async fn resolve_includes(
   let src = splitlines(md)
   let mut i = 0
   while i < src.length() {
-    guard match_fence(src[i]) is Some((indent, fence, path)) else {
+    let markdown = match_fence(src[i], "{include}")
+    let directive = if markdown is Some(_) {
+      markdown
+    } else {
+      match_fence(src[i], "{literalinclude}")
+    }
+    guard directive is Some((indent, fence, path)) else {
       out.push(src[i])
       i += 1
       continue
@@ -503,6 +512,16 @@ async fn resolve_includes(
     let lang = opts.get("language").unwrap_or("")
     if !@fs.exists(target) {
       out.push("\{indent}<!-- unresolved include: \{path} -->")
+      continue
+    }
+    if markdown is Some(_) {
+      let included = resolve_includes(read_text(target), docs_root, target)
+      let offset = py_int(opts.get("heading-offset").unwrap_or("0"))
+      for line in splitlines(included) {
+        let heading = line.has_prefix("#") &&
+          line.trim_start(chars="#").has_prefix(" ")
+        out.push(if heading { "#".repeat(offset) + line } else { line })
+      }
       continue
     }
     let body = slice_include(read_text(target), opts)
@@ -598,9 +617,9 @@ async fn sync_agent_guide(tmp : String, out : String) -> String {
 /// (regex `Latest:\s*(\S+)`).
 async fn latest_async_version() -> String {
   let out = run("moon", ["view", "moonbitlang/async"])
-  let mut rest = out.view()
+  let mut rest = out[:]
   while rest.find("Latest:") is Some(at) {
-    rest = rest.view(start_offset=at + "Latest:".length())
+    rest = rest.clamped_view(start=at + "Latest:".length())
     let s = rest.to_owned()
     let start = space_prefix(s)
     let mut end = start

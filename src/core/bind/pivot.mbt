@@ -16,7 +16,7 @@ fn pivot_column(
   plan : @ir.Plan,
   cols : Array[ColumnRef],
   parts : Array[@ast.Ident],
-) -> Int raise @types.SqlError {
+) -> Int32 raise @types.SqlError {
   let e = bind_expr(env.with_source(cols, plan), {
     kind: Column(parts),
     span: parts[0].span,

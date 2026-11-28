@@ -1,5 +1,5 @@
 ///|
-fn units(xs : Array[Int]) -> String {
+fn units(xs : Array[Int32]) -> String {
   let sb = StringBuilder()
   for x in xs {
     sb.write_char(x.unsafe_to_char())
@@ -299,7 +299,7 @@ fn bin_of(
   v : @types.Value,
   from : @types.SqlType,
   to : @types.SqlType,
-  style? : Int,
+  style? : Int32,
 ) -> String {
   try @types.cast(v, from, to, style?) catch {
     e => "\{e.number()}/\{e.state()} \{e.message()}"

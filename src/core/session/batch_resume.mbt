@@ -3,11 +3,11 @@
 /// remain committed and their response items remain part of this request.
 priv struct BatchResume {
   remaining : Array[@ast.Stmt]
-  waits_seen : Int
-  configuration_reads_seen : Int
-  embeddings_seen : Int
-  clock_seen : Int
-  temp_db_refs : Array[(Int, Int, String)]
+  waits_seen : Int32
+  configuration_reads_seen : Int32
+  embeddings_seen : Int32
+  clock_seen : Int32
+  temp_db_refs : Array[(Int32, Int32, String)]
 }
 
 ///|
@@ -65,15 +65,15 @@ fn Frame::restore(self : Frame, saved : Frame) -> Unit {
   restore_map(self.decl_sites, saved.decl_sites)
   self.cursor_params.clear()
   for k in saved.cursor_params {
-    self.cursor_params.add(k)
+    self.cursor_params.insert(k)
   }
   self.read_only_tvps.clear()
   for k in saved.read_only_tvps {
-    self.read_only_tvps.add(k)
+    self.read_only_tvps.insert(k)
   }
   self.owned.clear()
   for k in saved.owned {
-    self.owned.add(k)
+    self.owned.insert(k)
   }
   self.line_mark = saved.line_mark
   self.module_settings = saved.module_settings

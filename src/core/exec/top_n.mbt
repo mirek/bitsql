@@ -14,14 +14,14 @@
 fn top_n_values(
   values : Array[Array[@types.Value]],
   rows : Array[Row],
-  n : Int,
+  n : Int32,
   keys : Array[@ir.SortKey],
 ) -> Array[Row] raise @types.SqlError {
   if n <= 0 {
     return []
   }
-  let heap : Array[Int] = []
-  let greater = (i : Int, j : Int) => {
+  let heap : Array[Int32] = []
+  let greater = (i : Int32, j : Int32) => {
     let c = compare_keys(values[i], values[j], keys)
     c > 0 || (c == 0 && i > j)
   }

@@ -101,7 +101,7 @@ pub fn QueryProfile::wrap(self : QueryProfile, ctx : Ctx) -> Ctx {
 /// contexts are not wrapped; the report explicitly identifies partial coverage.
 pub fn QueryProfile::counters(self : QueryProfile) -> Json {
   {
-    "physical_events": self.events.to_json(),
+    "physical_events": @stdjson.to_json(self.events),
     "physical_events_truncated": self.events_truncated,
     "source_calls": self.source_calls.to_string(),
     "source_rows": self.source_rows.to_string(),
@@ -125,8 +125,8 @@ pub fn QueryProfile::counters(self : QueryProfile) -> Json {
 fn QueryProfile::record(
   self : QueryProfile,
   algorithm : String,
-  left : Int,
-  right : Int,
+  left : Int32,
+  right : Int32,
 ) -> Unit {
   if self.events.length() >= 128 {
     self.events_truncated = true
@@ -136,12 +136,12 @@ fn QueryProfile::record(
     "algorithm": algorithm,
     "input_rows": left,
     "right_rows": if algorithm.has_suffix("_join") {
-      right.to_json()
+      @stdjson.to_json(right)
     } else {
       Json::null()
     },
     "limit_rows": if algorithm.has_prefix("top_") {
-      right.to_json()
+      @stdjson.to_json(right)
     } else {
       Json::null()
     },

@@ -1,15 +1,15 @@
 ///|
 priv struct QueryStoreContext {
   id : Int64
-  options : Int
-  language : Int
-  format : Int
-  datefirst : Int
+  options : Int32
+  language : Int32
+  format : Int32
+  datefirst : Int32
 }
 
 ///|
 /// Oracle context-settings: NOCOUNT/XACT_ABORT do not change plan identity.
-fn Session::query_store_context(self : Session) -> (Int, Int, Int, Int) {
+fn Session::query_store_context(self : Session) -> (Int32, Int32, Int32, Int32) {
   let bits = self.query_store_option_bits()
   let format = match self.rt.dates.format {
     Mdy => 1
@@ -25,7 +25,7 @@ fn Session::query_store_context(self : Session) -> (Int, Int, Int, Int) {
 ///|
 /// The set_options bits of `query_store_context` (memoized per
 /// `flags_version`).
-fn Session::query_store_option_bits(self : Session) -> Int {
+fn Session::query_store_option_bits(self : Session) -> Int32 {
   if self.option_bits_memo is Some((version, bits)) &&
     version == self.flags_version {
     return bits

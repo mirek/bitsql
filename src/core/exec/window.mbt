@@ -6,7 +6,7 @@ fn run_window(
   rows : Array[Row],
   calls : Array[@ir.WindowCall],
 ) -> Array[Row] raise @types.SqlError {
-  let orders : Array[Array[Int]] = []
+  let orders : Array[Array[Int32]] = []
   let columns : Array[Array[@types.Value]] = []
   for call in calls {
     let (values, order) = window_values_ordered(ctx, rows, call)
@@ -18,14 +18,14 @@ fn run_window(
   // SELECT a, ROW_NUMBER() OVER(ORDER BY a) without ORDER BY returns a in
   // order; order-token-expanded #032 ties keep that order). With several
   // window specifications the last one decides (unverified).
-  let mut last : Int? = None
+  let mut last : Int32? = None
   for i, call in calls {
     if !(call.func is (PercentileCont | PercentileDisc)) &&
       (!call.partition.is_empty() || !call.order.is_empty()) {
       last = Some(i)
     }
   }
-  let make_row = (i : Int) => {
+  let make_row = (i : Int32) => {
     let r = rows[i]
     let row = Array(capacity=r.length() + columns.length())
     for v in r {
@@ -48,7 +48,7 @@ fn run_window(
 fn same_prefix(
   a : Array[@types.Value],
   b : Array[@types.Value],
-  n : Int,
+  n : Int32,
   collations : Array[@types.Collation?],
 ) -> Bool raise @types.SqlError {
   for i in 0..<n {
@@ -81,7 +81,7 @@ fn window_values_ordered(
   ctx : Ctx,
   rows : Array[Row],
   call : @ir.WindowCall,
-) -> (Array[@types.Value], Array[Int]) raise @types.SqlError {
+) -> (Array[@types.Value], Array[Int32]) raise @types.SqlError {
   let result = Array::make(rows.length(), @types.Value::Null)
   // the percentile is evaluated once per call, also for no rows (captured:
   // RAND() in it advances the generator once, 
@@ -132,7 +132,7 @@ fn window_values_ordered(
     row_numbers(sorted_all, np, call.partition_collations, result)
     return (result, sorted_all.map(kv => kv.1))
   }
-  let parts : Array[(Int, Int)] = []
+  let parts : Array[(Int32, Int32)] = []
   let mut start = 0
   for j in 1..<=sorted_all.length() {
     if j == sorted_all.length() ||
@@ -344,11 +344,11 @@ fn window_values_ordered(
 fn frame_bounds(
   ctx : Ctx,
   call : @ir.WindowCall,
-  j : Int,
-  n : Int,
-  peer_start : Array[Int],
-  peer_end : Array[Int],
-) -> (Int, Int) raise @types.SqlError {
+  j : Int32,
+  n : Int32,
+  peer_start : Array[Int32],
+  peer_end : Array[Int32],
+) -> (Int32, Int32) raise @types.SqlError {
   let offset = (e : @ir.Expr) => {
     match eval(ctx, e).as_int64() {
       Some(o) if o >= 0L => o.to_int()
@@ -372,7 +372,7 @@ fn frame_bounds(
         Preceding(e) => j - offset(e) + 1
         UnboundedPreceding => 0
       }
-      let clamp = (x : Int) => if x < 0 { 0 } else if x > n { n } else { x }
+      let clamp = (x : Int32) => if x < 0 { 0 } else if x > n { n } else { x }
       (clamp(start), clamp(end))
     }
   }
@@ -389,8 +389,8 @@ fn running_aggregate(
   ctx : Ctx,
   call : @ir.WindowCall,
   part_rows : Array[Row],
-  peer_start : Array[Int],
-  peer_end : Array[Int],
+  peer_start : Array[Int32],
+  peer_end : Array[Int32],
 ) -> Array[@types.Value]? raise @types.SqlError {
   guard call.func is Agg(f, distinct=false) && f is (Count | CountBig | Sum) else {
     return None
@@ -572,8 +572,8 @@ fn stream_next_value_window(
 /// Keep the same adjacent partition comparisons as the general window path.
 /// Rank writes are local and cannot raise; no partial values escape on error.
 fn row_numbers(
-  sorted : Array[(Array[@types.Value], Int)],
-  np : Int,
+  sorted : Array[(Array[@types.Value], Int32)],
+  np : Int32,
   collations : Array[@types.Collation?],
   result : Array[@types.Value],
 ) -> Unit raise @types.SqlError {
@@ -593,16 +593,16 @@ fn row_numbers(
 fn row_numbers_normalized(
   values : Array[Array[@types.Value]],
   keys : Array[@ir.SortKey],
-  np : Int,
+  np : Int32,
   result : Array[@types.Value],
-  columns? : Array[Int]? = None,
-) -> Array[Int]? {
+  columns~ : Array[Int32]? = None,
+) -> Array[Int32]? {
   for i in 0..<np {
     if ansi_key(keys[i]) {
       return None
     }
   }
-  let ends : Array[Int] = []
+  let ends : Array[Int32] = []
   guard normalized_keys(values, keys, prefix=Some((np, ends)), columns~)
     is Some(ks) else {
     return None
@@ -633,7 +633,7 @@ fn row_numbers_normalized(
 }
 
 ///|
-fn window_key_columns(keys : Array[@ir.SortKey]) -> Array[Int]? {
+fn window_key_columns(keys : Array[@ir.SortKey]) -> Array[Int32]? {
   let columns = []
   for key in keys {
     match key.expr.kind {
@@ -652,7 +652,7 @@ let row_number_small_values : FixedArray[@types.Value] = FixedArray::makei(64, i
 })
 
 ///|
-fn row_number_value(index : Int) -> @types.Value {
+fn row_number_value(index : Int32) -> @types.Value {
   if index >= 0 && index < row_number_small_values.length() {
     row_number_small_values[index]
   } else {

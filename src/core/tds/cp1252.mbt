@@ -1,6 +1,6 @@
 ///|
 /// Unicode code points of CP1252 bytes 0x80..0x9F (0 = undefined).
-let cp1252_high : FixedArray[Int] = [
+let cp1252_high : FixedArray[Int32] = [
   0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
   0x2039, 0x0152, 0, 0x017D, 0, 0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013,
   0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178,
@@ -11,7 +11,7 @@ let cp1252_high : FixedArray[Int] = [
 /// does for varchar without a best-fit mapping. (Best-fit mapping is a
 /// known gap: see captured-runs/windows-1252-best-fit captures.)
 pub fn cp1252_encode(s : String) -> Bytes {
-  let out = Buffer(size_hint=s.length())
+  let out = Buffer(capacity=s.length())
   for c in s {
     let cp = c.to_int()
     if cp < 0x80 || (cp >= 0xA0 && cp <= 0xFF) {
@@ -36,7 +36,7 @@ pub fn cp1252_encode(s : String) -> Bytes {
 
 ///|
 pub fn cp1252_decode(b : BytesView) -> String {
-  let sb = StringBuilder(size_hint=b.length())
+  let sb = StringBuilder(capacity=b.length())
   for byte in b {
     let v = byte.to_int()
     let cp = if v >= 0x80 && v < 0xA0 && cp1252_high[v - 0x80] != 0 {

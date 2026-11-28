@@ -18,6 +18,7 @@
 
 ///|
 /// How a collation orders strings.
+#derive(Debug, Eq)
 pub(all) enum CollationKind {
   /// Linguistic (Windows / SQL) comparison with case/accent/kana/width flags.
   Linguistic
@@ -25,10 +26,11 @@ pub(all) enum CollationKind {
   Bin
   /// `_BIN2`: UTF-16 code unit order.
   Bin2
-} derive(Debug, Eq)
+}
 
 ///|
 /// A collation: name plus the comparison properties bitsql implements.
+#derive(Debug, Eq)
 pub(all) struct Collation {
   /// Canonical name as SQL Server reports it.
   name : String
@@ -38,13 +40,13 @@ pub(all) struct Collation {
   kana_sensitive : Bool
   width_sensitive : Bool
   /// Sort table version: 0 (SQL_* and unversioned Windows collations) or 100.
-  version : Int
+  version : Int32
   /// `SQL_` legacy collation (affects non-Unicode comparison).
   sql_collation : Bool
   /// Code page of char/varchar data: 1252, 1254, or 65001 for `_UTF8`
   /// collations.
-  code_page : Int
-} derive(Debug, Eq)
+  code_page : Int32
+}
 
 ///|
 /// `SQL_Latin1_General_CP1_CI_AS`, SQL Server's default server collation.
@@ -261,7 +263,7 @@ pub fn Collation::turkish(self : Collation) -> Bool {
 }
 
 ///|
-pub fn Collation::lcid(self : Collation) -> Int {
+pub fn Collation::lcid(self : Collation) -> Int32 {
   if self.turkish() {
     1055
   } else {

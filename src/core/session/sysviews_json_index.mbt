@@ -45,7 +45,7 @@ fn json_internal_column(
   name : String,
   ty : @types.SqlType,
   nullable : Bool,
-  ordinal : Int,
+  ordinal : Int32,
 ) -> @store.Column {
   {
     column_id: ordinal,

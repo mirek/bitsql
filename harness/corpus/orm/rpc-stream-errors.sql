@@ -1,10 +1,7 @@
--- RPC requests SQL Server rejects while decoding, keeping the connection.
--- knex binds every Buffer with tedious `length: 'max'` (a string), and
--- tedious 20.3.3 then writes the PLP value without its terminator: 4002
--- (state 2 when the message ends at a chunk length, 4 inside chunk data).
--- An empty Buffer bound without a length declares max length 0: 8016, the
--- state names the type. Both roll back an open transaction. The emulator
--- used to drop the connection (knex/typeorm "socket hang up").
+-- SQL Server accepts the max-length Buffer requests sent by tedious 20.4.3.
+-- With tedious 20.3.3 these same bindings produced error 4002 and rolled
+-- back the transaction. Zero-length variable-width metadata still produces
+-- error 8016. Check the session and transaction state after each request.
 -- @step batch
 SELECT 1 AS before_;
 -- @step rpc

@@ -1,0 +1,120 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitlang/core/compress/flate"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn deflate_all(BytesView, strategy? : Strategy, dictionary? : BytesView, fast_store? : Bool) -> Bytes
+
+pub fn deflate_bound(Int32, strategy? : Strategy) -> Int32
+
+#label_migration(max_output_bytes, alias=max_output, msg="Use max_output_bytes= instead")
+pub fn inflate_exact(BytesView, dictionary? : BytesView, max_output_bytes? : Int32, cancelled? : () -> Bool, two_pass? : Bool) -> Bytes raise InflateError
+
+#label_migration(max_output_bytes, alias=max_output, msg="Use max_output_bytes= instead")
+pub fn inflate_prefix(BytesView, dictionary? : BytesView, max_output_bytes? : Int32, cancelled? : () -> Bool, two_pass? : Bool) -> Decompressed raise InflateError
+
+// Errors
+#derive(@debug.Debug)
+pub suberror InflateError {
+  InflateError(InflateErrorKind, String)
+}
+pub fn InflateError::to_string(Self) -> String
+pub impl Show for InflateError
+
+// Types and methods
+type Compressor
+pub fn Compressor::Compressor(strategy? : Strategy, dictionary? : BytesView, fast_store? : Bool) -> Self
+pub fn Compressor::compress(Self, BytesView) -> Bytes
+pub fn Compressor::compress_into(Self, BytesView, MutArrayView[Byte]) -> Int32?
+
+#derive(Eq, @debug.Debug)
+pub struct DecompressResult {
+  consumed : Int32
+  produced : Int32
+}
+pub fn DecompressResult::equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub struct Decompressed {
+  data : Bytes
+  consumed : Int32
+}
+pub fn Decompressed::equal(Self, Self) -> Bool
+
+type Decompressor
+pub fn Decompressor::Decompressor(dictionary? : BytesView) -> Self
+#label_migration(max_output_bytes, alias=max_output, msg="Use max_output_bytes= instead")
+pub fn Decompressor::decompress(Self, BytesView, mode? : InputMode, max_output_bytes? : Int32, cancelled? : () -> Bool) -> Decompressed raise InflateError
+pub fn Decompressor::decompress_into(Self, BytesView, MutArrayView[Byte], mode? : InputMode, cancelled? : () -> Bool) -> DecompressResult raise InflateError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DeflateAction {
+  Continue
+  SyncFlush
+  Finish
+}
+pub fn DeflateAction::equal(Self, Self) -> Bool
+
+type IncrementalDecoder
+pub fn IncrementalDecoder::IncrementalDecoder(dictionary? : BytesView) -> Self
+pub fn IncrementalDecoder::is_finished(Self) -> Bool
+pub fn IncrementalDecoder::reset(Self, dictionary? : BytesView) -> Unit
+pub fn IncrementalDecoder::step(Self, BytesView, MutArrayView[Byte]) -> StepResult raise InflateError
+
+type IncrementalEncoder
+pub fn IncrementalEncoder::IncrementalEncoder(level? : Int32, dictionary? : BytesView, fast_store? : Bool) -> Self
+pub fn IncrementalEncoder::is_finished(Self) -> Bool
+pub fn IncrementalEncoder::reset(Self, dictionary? : BytesView) -> Unit
+pub fn IncrementalEncoder::step(Self, BytesView, MutArrayView[Byte], action? : DeflateAction) -> StepResult
+
+#non_exhaustive
+#derive(Eq, @debug.Debug)
+pub(all) enum InflateErrorKind {
+  Truncated
+  Corrupt
+  TrailingData
+  OutputLimitExceeded(limit~ : UInt64, observed~ : UInt64)
+  Cancelled
+  InvalidArgument
+}
+pub fn InflateErrorKind::equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InputMode {
+  Exact
+  Prefix
+}
+pub fn InputMode::equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Done
+  NeedMoreInput
+  NeedMoreOutput
+}
+pub fn Status::equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StepResult {
+  status : Status
+  consumed : Int32
+  produced : Int32
+}
+pub fn StepResult::equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Strategy {
+  Standard(level~ : Int32)
+  Split(level~ : Int32)
+  Optimal(iterations~ : Int32)
+}
+pub fn Strategy::equal(Self, Self) -> Bool
+pub fn Strategy::optimal(iterations? : Int32) -> Self
+pub fn Strategy::split(level? : Int32) -> Self
+
+// Type aliases
+
+// Traits

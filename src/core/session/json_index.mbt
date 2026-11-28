@@ -222,9 +222,9 @@ fn Session::exec_create_json_index(
 ///|
 fn Session::seek_json(
   self : Session,
-  scope : Int,
-  id : Int,
-  column : Int,
+  scope : Int32,
+  id : Int32,
+  column : Int32,
   path : String,
 ) -> Array[(Int64, Array[@types.Value])]? {
   if scope == 2 {

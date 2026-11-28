@@ -2,8 +2,8 @@
 fn cmp(
   a : @types.Value,
   b : @types.Value,
-  collation? : @types.Collation = @types.default_collation,
-  ansi? : Bool = false,
+  collation~ : @types.Collation = @types.default_collation,
+  ansi~ : Bool = false,
 ) -> String {
   try @types.compare(a, b, collation~, ansi~) catch {
     e => "\{e.number()} \{e.message()}"

@@ -9,13 +9,13 @@
 priv struct IntTable {
   mut keys : FixedArray[Int64]
   /// value + 1 per slot; 0 marks an empty slot
-  mut vals : FixedArray[Int]
-  mut size : Int
-  mut shift : Int
+  mut vals : FixedArray[Int32]
+  mut size : Int32
+  mut shift : Int32
 }
 
 ///|
-fn IntTable::new(expected : Int) -> IntTable {
+fn IntTable::new(expected : Int32) -> IntTable {
   let mut cap = 16
   let mut shift = 60
   while cap < expected * 2 {
@@ -31,13 +31,13 @@ fn IntTable::new(expected : Int) -> IntTable {
 }
 
 ///|
-fn IntTable::slot(self : IntTable, key : Int64) -> Int {
+fn IntTable::slot(self : IntTable, key : Int64) -> Int32 {
   ((key.reinterpret_as_uint64() * 0x9E3779B97F4A7C15UL) >> self.shift).to_int()
 }
 
 ///|
 /// The value under `key`, or -1.
-fn IntTable::get(self : IntTable, key : Int64) -> Int {
+fn IntTable::get(self : IntTable, key : Int64) -> Int32 {
   let mask = self.vals.length() - 1
   let mut i = self.slot(key)
   while self.vals[i] != 0 {
@@ -51,7 +51,7 @@ fn IntTable::get(self : IntTable, key : Int64) -> Int {
 
 ///|
 /// Stores `value` (>= 0) under `key`, replacing any previous value.
-fn IntTable::set(self : IntTable, key : Int64, value : Int) -> Unit {
+fn IntTable::set(self : IntTable, key : Int64, value : Int32) -> Unit {
   if (self.size + 1) * 2 > self.vals.length() {
     self.grow()
   }

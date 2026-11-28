@@ -27,7 +27,7 @@ fn is_json_expr(env : Env, e : @ir.Expr) -> Bool {
 }
 
 ///|
-fn json_expr_in(e : @ir.Expr, col : (Int, Int) -> Bool) -> Bool {
+fn json_expr_in(e : @ir.Expr, col : (Int32, Int32) -> Bool) -> Bool {
   // the json type is JSON text (captured json4/type-functions)
   if e.ty is Json {
     return true
@@ -44,7 +44,7 @@ fn json_expr_in(e : @ir.Expr, col : (Int, Int) -> Bool) -> Bool {
 
 ///|
 /// Whether output column `j` of a plan carries JSON text.
-fn json_plan_column(plan : @ir.Plan, j : Int) -> Bool {
+fn json_plan_column(plan : @ir.Plan, j : Int32) -> Bool {
   match plan {
     Concat(p) => json_plan_column(p, 0)
     ForJson(_, _, without_array_wrapper~, ..) => !without_array_wrapper
@@ -127,8 +127,8 @@ fn json_auto_sources(
 fn json_auto_levels(
   env : Env,
   q : @ast.Query,
-  ncols : Int,
-) -> (Array[Int], Array[Bool], Array[String]) raise @types.SqlError {
+  ncols : Int32,
+) -> (Array[Int32], Array[Bool], Array[String]) raise @types.SqlError {
   guard q.body is Select(s) else { return ([], [], []) }
   let sources = []
   for r in s.from {

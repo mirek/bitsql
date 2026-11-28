@@ -1,16 +1,17 @@
 ///|
 /// Decoded LOGIN7 (MS-TDS 2.2.6.4). Password is descrambled.
+#derive(Debug)
 pub(all) struct Login7 {
   tds_version : Int64
-  packet_size : Int
+  packet_size : Int32
   client_prog_ver : Int64
   client_pid : Int64
   connection_id : Int64
-  option_flags1 : Int
-  option_flags2 : Int
-  type_flags : Int
-  option_flags3 : Int
-  client_time_zone : Int
+  option_flags1 : Int32
+  option_flags2 : Int32
+  type_flags : Int32
+  option_flags3 : Int32
+  client_time_zone : Int32
   client_lcid : Int64
   host_name : String
   user_name : String
@@ -21,11 +22,11 @@ pub(all) struct Login7 {
   language : String
   database : String
   /// FeatureExt entries (feature id, data); empty when not present.
-  features : Array[(Int, Bytes)]
-} derive(Debug)
+  features : Array[(Int32, Bytes)]
+}
 
 ///|
-fn descramble(b : Int) -> Int {
+fn descramble(b : Int32) -> Int32 {
   let x = b ^ 0xA5
   ((x >> 4) | (x << 4)) & 0xFF
 }
@@ -68,7 +69,7 @@ pub fn decode_login7(payload : BytesView) -> Login7 raise TdsError {
     let cnt = r.u16le()
     pairs.push((off, cnt))
   }
-  fn chars(i : Int) -> String raise TdsError {
+  fn chars(i : Int32) -> String raise TdsError {
     let (off, cnt) = pairs[i]
     if off + cnt * 2 > payload.length() {
       raise Malformed("LOGIN7 field \{i} out of bounds")

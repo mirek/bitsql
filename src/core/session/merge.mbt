@@ -181,7 +181,7 @@ fn Session::exec_merge(self : Session, m : @ast.Merge) -> Unit raise {
   })
   let env = env0.with_columns(target_cols + source_cols)
   // Mutator diagnostics must bind even when no source/target row matches.
-  let mutators : Map[Int, @ir.Expr] = Map([])
+  let mutators : Map[Int32, @ir.Expr] = Map([])
   for w in m.whens {
     guard w.action is MergeUpdate(sets) else { continue }
     for sc in sets {
@@ -360,7 +360,7 @@ fn Session::exec_merge(self : Session, m : @ast.Merge) -> Unit raise {
       }
       continue
     }
-    matched_target.add(rowid)
+    matched_target.insert(rowid)
     for si in matches[ti] {
       let s = source_rows[si]
       match pick(x => x is Matched, trow + s) {
@@ -468,7 +468,7 @@ fn Session::exec_merge(self : Session, m : @ast.Merge) -> Unit raise {
   let deleted_rows : Set[Int64] = Set([])
   for o in ops {
     if o is MDelete(rowid, _, _) {
-      deleted_rows.add(rowid)
+      deleted_rows.insert(rowid)
     }
   }
   let mut db = self.db_of(target.scope)
@@ -870,7 +870,7 @@ fn Session::merge_push(
 
 ///|
 /// Columns any WHEN ... UPDATE SET clause assigns (UPDATE(col) in triggers).
-fn merge_set_columns(m : @ast.Merge, t : @store.Table) -> Array[Int] {
+fn merge_set_columns(m : @ast.Merge, t : @store.Table) -> Array[Int32] {
   let updated = []
   for w in m.whens {
     guard w.action is MergeUpdate(sets) else { continue }

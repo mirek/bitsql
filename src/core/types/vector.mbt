@@ -1,13 +1,14 @@
 ///|
 /// Native float32 components; display text is not a lossless storage format.
 /// SQL contracts: harness/corpus/sql2025/vector-{functions,contracts,json}.
+#derive(Debug, Eq)
 pub struct VectorData {
   priv components : Array[Double]
   priv base_type : VectorBase
-} derive(Debug, Eq)
+}
 
 ///|
-pub fn VectorData::dimensions(self : VectorData) -> Int {
+pub fn VectorData::dimensions(self : VectorData) -> Int32 {
   self.components.length()
 }
 
@@ -17,7 +18,7 @@ pub fn VectorData::to_text(self : VectorData) -> String {
 }
 
 ///|
-fn vector_json_error(state : Int, reason : String) -> SqlError {
+fn vector_json_error(state : Int32, reason : String) -> SqlError {
   sql_error(13670, "Input JSON is not a valid Vector : '\{reason}'.", state~)
 }
 
@@ -93,7 +94,7 @@ fn JsonTypeParser::vector_reject(
         },
       )
     }
-    45 | 48..=57 => raise vector_json_error(1, "Malformed JSON")
+    45 | 48..<=57 => raise vector_json_error(1, "Malformed JSON")
     _ => raise self.fail_at(self.pos)
   }
 }
@@ -167,8 +168,8 @@ fn JsonTypeParser::vector_number(
 ///|
 pub fn vector_parse(
   text : String,
-  dimensions : Int,
-  base? : VectorBase = Float32,
+  dimensions : Int32,
+  base~ : VectorBase = Float32,
 ) -> VectorData raise SqlError {
   parse_vector(text, dimensions, base, false)
 }
@@ -176,7 +177,7 @@ pub fn vector_parse(
 ///|
 fn vector_from_json(
   data : JsonData,
-  dimensions : Int,
+  dimensions : Int32,
   base : VectorBase,
 ) -> VectorData raise SqlError {
   parse_vector(data.checked_text(), dimensions, base, true)
@@ -185,7 +186,7 @@ fn vector_from_json(
 ///|
 fn parse_vector(
   text : String,
-  dimensions : Int,
+  dimensions : Int32,
   base : VectorBase,
   native : Bool,
 ) -> VectorData raise SqlError {

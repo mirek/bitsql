@@ -1,8 +1,8 @@
 ///|
-let cp1254_encoding_rows : Ref[Array[(Int, Int)]?] = Ref(None)
+let cp1254_encoding_rows : Ref[Array[(Int32, Int32)]?] = Ref(None)
 
 ///|
-fn cp1254_encoding() -> Array[(Int, Int)] {
+fn cp1254_encoding() -> Array[(Int32, Int32)] {
   if cp1254_encoding_rows.val is Some(rows) {
     return rows
   }
@@ -12,7 +12,7 @@ fn cp1254_encoding() -> Array[(Int, Int)] {
 }
 
 ///|
-pub fn cp1254_byte(unit : Int) -> Int {
+pub fn cp1254_byte(unit : Int32) -> Int32 {
   let encoding = cp1254_encoding()
   let mut lo = 0
   let mut hi = encoding.length()
@@ -32,7 +32,7 @@ pub fn cp1254_byte(unit : Int) -> Int {
 }
 
 ///|
-pub fn cp1254_unit(byte : Int) -> Int {
+pub fn cp1254_unit(byte : Int32) -> Int32 {
   if byte >= 0 && byte < 256 {
     cp1254_decoding[byte]
   } else {

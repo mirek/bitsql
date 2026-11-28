@@ -4,7 +4,7 @@
 /// cost one comparison per merge (sorted input is O(n)). Used instead of
 /// `Array::sort_by`, whose quicksort is unstable and falls back to heap
 /// sort on periodic keys.
-fn[T] stable_sort_by(xs : Array[T], cmp : (T, T) -> Int) -> Unit {
+fn[T] stable_sort_by(xs : Array[T], cmp : (T, T) -> Int32) -> Unit {
   let n = xs.length()
   if n < 2 {
     return
@@ -18,9 +18,9 @@ fn[T] stable_sort_by(xs : Array[T], cmp : (T, T) -> Int) -> Unit {
 fn[T] merge_sort(
   xs : Array[T],
   buf : Array[T],
-  lo : Int,
-  hi : Int,
-  cmp : (T, T) -> Int,
+  lo : Int32,
+  hi : Int32,
+  cmp : (T, T) -> Int32,
 ) -> Unit {
   if hi - lo <= 16 {
     // insertion sort: stable, fast on short runs

@@ -35,7 +35,7 @@ fn stream_table_fn(
         }
     }
   }
-  let text = (i : Int) => {
+  let text = (i : Int32) => {
     match eval(ctx, args[i]) {
       Null => None
       v =>

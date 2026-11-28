@@ -2,7 +2,11 @@
 // Do not hand-edit expectations.
 
 ///|
-fn count_matches(text : String, pattern : String, flags : String) -> Int raise {
+fn count_matches(
+  text : String,
+  pattern : String,
+  flags : String,
+) -> Int32 raise {
   let p = @regex.compile(pattern, flags)
   let bytes = @utf8.encode(text)
   let mut at = 0

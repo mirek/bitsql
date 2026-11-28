@@ -4,11 +4,11 @@
 /// state 1 for nvarchar(n) and literals, 2 for nvarchar(max)/varchar(max);
 /// 13623/13624 the other way round; 13624 for several values 3 / 4).
 priv struct States {
-  doc : Int
-  missing : Int
-  scalar : Int
-  container : Int
-  many : Int
+  doc : Int32
+  missing : Int32
+  scalar : Int32
+  container : Int32
+  many : Int32
 }
 
 ///|
@@ -74,8 +74,8 @@ fn multi_hit(
 pub fn json_value(
   doc : String,
   path : String,
-  lob? : Bool = false,
-  json_type? : Bool = false,
+  lob~ : Bool = false,
+  json_type~ : Bool = false,
 ) -> String? raise JsonError {
   if json_type {
     let row = json_value_typed(doc, path)
@@ -132,10 +132,10 @@ pub fn json_value(
 /// JSON_QUERY(doc [, path]): the original object/array fragment, or None.
 pub fn json_query(
   doc : String,
-  path? : String = "$",
-  lob? : Bool = false,
-  json_type? : Bool = false,
-  array_wrapper? : Bool = false,
+  path~ : String = "$",
+  lob~ : Bool = false,
+  json_type~ : Bool = false,
+  array_wrapper~ : Bool = false,
 ) -> String? raise JsonError {
   if array_wrapper {
     return json_query_array(doc, path, lob, json_type)
@@ -198,8 +198,8 @@ pub fn json_query(
 pub fn json_path_exists(
   doc : String,
   path : String,
-  native? : Bool = false,
-) -> Int raise JsonError {
+  native~ : Bool = false,
+) -> Int32 raise JsonError {
   if native {
     return if contains_values(doc, path) is Some(_) { 1 } else { 0 }
   }
@@ -241,8 +241,8 @@ pub fn json_path_exists(
 pub fn json_value_kind(
   doc : String,
   path : String,
-  native? : Bool = false,
-) -> Int? raise JsonError {
+  native~ : Bool = false,
+) -> Int32? raise JsonError {
   if native {
     return native_openjson_row(doc, path, true).map(r => r.ty)
   }
@@ -254,18 +254,22 @@ pub fn json_value_kind(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IsJsonType {
   Default // object or array
   Value
   Array
   Object
   Scalar // string or number
-} derive(Debug, Eq)
+}
 
 ///|
 /// ISJSON(doc [, type]): 1 or 0. Raises 13606 for a value nested deeper than
 /// 128 containers (SQL Server raises rather than returning 0).
-pub fn isjson(doc : String, ty? : IsJsonType = Default) -> Int raise JsonError {
+pub fn isjson(
+  doc : String,
+  ty~ : IsJsonType = Default,
+) -> Int32 raise JsonError {
   let s : Scanner = { text: doc, pos: 0, doc_state: 1, }
   s.ws()
   let kind = s.skip_value(0) catch {
@@ -292,11 +296,12 @@ pub fn isjson(doc : String, ty? : IsJsonType = Default) -> Int raise JsonError {
 
 ///|
 /// One row of OPENJSON's default schema.
+#derive(Debug, Eq)
 pub(all) struct OpenJsonRow {
   key : String // nvarchar(4000)
   value : String? // nvarchar(max)
-  ty : Int // 0 null .. 5 object
-} derive(Debug, Eq)
+  ty : Int32 // 0 null .. 5 object
+}
 
 ///|
 /// OPENJSON(doc [, path]) with the default schema. Validates the whole
@@ -304,8 +309,8 @@ pub(all) struct OpenJsonRow {
 /// yields no rows.
 pub fn openjson(
   doc : String,
-  path? : String = "$",
-  json_type? : Bool = false,
+  path~ : String = "$",
+  json_type~ : Bool = false,
 ) -> Array[OpenJsonRow] raise JsonError {
   if json_type {
     return match openjson_fragment(doc, path) {

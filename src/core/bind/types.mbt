@@ -1,13 +1,14 @@
 ///|
 /// Where a type name appears: omitted character lengths default to 1 in
 /// declarations and to 30 in CAST/CONVERT (mssqlite-todo/character-cast-width).
+#derive(Debug, Eq)
 pub(all) enum TypeContext {
   Declaration
   Conversion
-} derive(Debug, Eq)
+}
 
 ///|
-fn num_arg(t : @ast.TypeName, i : Int) -> Int? raise @types.SqlError {
+fn num_arg(t : @ast.TypeName, i : Int32) -> Int32? raise @types.SqlError {
   match t.args.get(i) {
     Some(Num(s)) => {
       let mut v = 0
@@ -28,7 +29,7 @@ fn num_arg(t : @ast.TypeName, i : Int) -> Int? raise @types.SqlError {
 }
 
 ///|
-fn arg_is_max(t : @ast.TypeName, i : Int) -> Bool {
+fn arg_is_max(t : @ast.TypeName, i : Int32) -> Bool {
   t.args.get(i) is Some(Max)
 }
 
@@ -38,7 +39,7 @@ pub fn resolve_type(
   t : @ast.TypeName,
   ctx : TypeContext,
   collation : @types.Collation,
-  preview? : Bool = false,
+  preview~ : Bool = false,
 ) -> @types.SqlType raise @types.SqlError {
   let name = t.name.to_lower()
   let default_len = if ctx == Conversion { 30 } else { 1 }

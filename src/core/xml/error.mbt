@@ -1,13 +1,19 @@
 ///|
 /// An XML error: a SQL Server error (number, state, message; severity 16)
 /// or an XML/XQuery feature the emulator does not implement.
+#derive(Debug, Eq)
 pub(all) suberror XmlError {
-  Sql(Int, Int, String)
+  Sql(Int32, Int32, String)
   Unsupported(String)
-} derive(Debug, Eq)
+}
 
 ///|
-fn parse_error(number : Int, s : String, at : Int, text : String) -> XmlError {
+fn parse_error(
+  number : Int32,
+  s : String,
+  at : Int32,
+  text : String,
+) -> XmlError {
   // "line L, character C": C counts UTF-16 units from the line start,
   // 1-based (captured: xml/type)
   let mut line = 1

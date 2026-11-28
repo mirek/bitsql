@@ -59,7 +59,7 @@ fn fold_str(s : String, ci : Bool) -> String {
 
 ///|
 /// 1-based position of `needle` in `hay` at or after `start`, 0 if absent.
-fn index_of(hay : String, needle : String, start : Int, ci : Bool) -> Int {
+fn index_of(hay : String, needle : String, start : Int32, ci : Bool) -> Int32 {
   if needle.length() == 0 {
     return 0
   }

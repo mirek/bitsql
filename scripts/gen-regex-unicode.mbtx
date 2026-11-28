@@ -1,3 +1,11 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/string",
+}
+----
+
 ///|
 // Translate pinned RE2 Unicode 15.0 reference data, preserving its license.
 //
@@ -5,12 +13,6 @@
 // harness/corpus/sql2025/regex-properties.sql; these tables are not test oracles.
 //
 //   moon run scripts/gen-regex-unicode.mbtx    (from the repo root; then moon fmt)
-
-import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/core/string",
-}
 
 ///|
 const VENDOR = "docs/reference/vendor/re2"
@@ -32,7 +34,7 @@ async fn read_ascii(path : String) -> String {
 suberror NoMatch
 
 ///|
-fn unit(s : String, i : Int) -> Int {
+fn unit(s : String, i : Int32) -> Int32 {
   if i < s.length() {
     s.at(i).to_int()
   } else {
@@ -42,7 +44,7 @@ fn unit(s : String, i : Int) -> Int {
 
 ///|
 /// The literal `p` at `i`: the position after it.
-fn lit(s : String, i : Int, p : String) -> Int raise NoMatch {
+fn lit(s : String, i : Int32, p : String) -> Int32 raise NoMatch {
   for k in 0..<p.length() {
     if unit(s, i + k) != p.at(k).to_int() {
       raise NoMatch
@@ -53,7 +55,11 @@ fn lit(s : String, i : Int, p : String) -> Int raise NoMatch {
 
 ///|
 /// A non-empty greedy run of units accepted by `ok` at `i`.
-fn run(s : String, i : Int, ok : (Int) -> Bool) -> (String, Int) raise NoMatch {
+fn run(
+  s : String,
+  i : Int32,
+  ok : (Int32) -> Bool,
+) -> (String, Int32) raise NoMatch {
   let mut j = i
   while ok(unit(s, j)) {
     j += 1
@@ -65,12 +71,12 @@ fn run(s : String, i : Int, ok : (Int) -> Bool) -> (String, Int) raise NoMatch {
 }
 
 ///|
-fn is_digit(u : Int) -> Bool {
+fn is_digit(u : Int32) -> Bool {
   u >= '0'.to_int() && u <= '9'.to_int()
 }
 
 ///|
-fn is_word(u : Int) -> Bool {
+fn is_word(u : Int32) -> Bool {
   is_digit(u) ||
   (u >= 'a'.to_int() && u <= 'z'.to_int()) ||
   (u >= 'A'.to_int() && u <= 'Z'.to_int()) ||
@@ -81,7 +87,7 @@ fn is_word(u : Int) -> Bool {
 /// Python `re.findall` with a matcher returning the groups and the end.
 fn findall(
   s : String,
-  try_at : (String, Int) -> (Array[String], Int) raise NoMatch,
+  try_at : (String, Int32) -> (Array[String], Int32) raise NoMatch,
 ) -> Array[Array[String]] {
   let out = []
   let mut i = 0
@@ -100,20 +106,18 @@ fn findall(
 
 ///|
 /// `static const URange(?:16|32) (\w+)\[\] = \{(.*?)\};` with re.S.
-fn range_table(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
+fn range_table(s : String, i : Int32) -> (Array[String], Int32) raise NoMatch {
   let i = lit(s, i, "static const URange")
   let i = lit(s, i, "16") catch { NoMatch => lit(s, i, "32") }
   let (name, i) = run(s, lit(s, i, " "), is_word)
   let start = lit(s, i, "[] = {")
-  guard s.view(start_offset=start).find("};") is Some(len) else {
-    raise NoMatch
-  }
+  guard s.clamped_view(start~).find("};") is Some(len) else { raise NoMatch }
   ([name, s.unsafe_substring(start~, end=start + len)], start + len + 2)
 }
 
 ///|
 /// `\{ (\d+), (\d+) \}`
-fn range_pair(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
+fn range_pair(s : String, i : Int32) -> (Array[String], Int32) raise NoMatch {
   let (a, i) = run(s, lit(s, i, "{ "), is_digit)
   let (b, i) = run(s, lit(s, i, ", "), is_digit)
   ([a, b], lit(s, i, " }"))
@@ -121,7 +125,7 @@ fn range_pair(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
 
 ///|
 /// `\{ "([^"]+)", \+1, (\w+), \d+, (\w+), \d+ \}`
-fn group_entry(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
+fn group_entry(s : String, i : Int32) -> (Array[String], Int32) raise NoMatch {
   let (name, i) = run(s, lit(s, i, "{ \""), u => u >= 0 && u != '"'.to_int())
   let (r16, i) = run(s, lit(s, i, "\", +1, "), is_word)
   let (_, i) = run(s, lit(s, i, ", "), is_digit)
@@ -132,7 +136,7 @@ fn group_entry(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
 
 ///|
 /// `\{ (\d+), (\d+), ([\w-]+) \}`
-fn fold_entry(s : String, i : Int) -> (Array[String], Int) raise NoMatch {
+fn fold_entry(s : String, i : Int32) -> (Array[String], Int32) raise NoMatch {
   let (a, i) = run(s, lit(s, i, "{ "), is_digit)
   let (b, i) = run(s, lit(s, i, ", "), is_digit)
   let (d, i) = run(s, lit(s, i, ", "), u => is_word(u) || u == '-'.to_int())
@@ -147,7 +151,7 @@ fn py_int(digits : String) -> String raise {
 
 ///|
 /// Python `text.split(sep)[index]`.
-fn split_part(text : String, sep : String, index : Int) -> String raise {
+fn split_part(text : String, sep : String, index : Int32) -> String raise {
   let parts = text.split(sep).collect()
   guard parts.get(index) is Some(part) else {
     fail("separator \{sep} not found")

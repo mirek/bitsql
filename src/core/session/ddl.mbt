@@ -56,7 +56,7 @@ fn Session::name_suffix(self : Session) -> String {
 /// DEFAULT / CHECK / FOREIGN KEY system names end with the constraint's
 /// object id in hex (captured: `DF__p__v__4BAC3F29` has object_id
 /// 0x4BAC3F29).
-fn hex_id(id : Int) -> String {
+fn hex_id(id : Int32) -> String {
   let s = id.to_string(radix=16).to_upper()
   if s.length() >= 8 {
     s
@@ -66,7 +66,7 @@ fn hex_id(id : Int) -> String {
 }
 
 ///|
-fn short(name : String, n : Int) -> String {
+fn short(name : String, n : Int32) -> String {
   if name.length() > n {
     name.unsafe_substring(start=0, end=n)
   } else {
@@ -79,7 +79,7 @@ fn short(name : String, n : Int) -> String {
 fn Session::constraint_error(
   self : Session,
   cause : @types.SqlError,
-  state? : Int,
+  state? : Int32,
 ) -> @types.SqlError {
   self.pending.push(cause)
   // captured (catalog/*, captured-gaps/gaps-constraints, gaps-keys): state 1
@@ -117,25 +117,25 @@ fn Session::constraint_error(
 ///|
 /// A table definition under construction (CREATE TABLE, ALTER TABLE ADD).
 priv struct Builder {
-  id : Int
+  id : Int32
   schema : String
   /// Table name as used in generated constraint names ("" for variables).
   display : String
-  scope : Int
+  scope : Int32
   /// Table name as written in the statement (messages such as 2705).
   written : String
   columns : Array[@store.Column]
   indexes : Array[@store.Index]
   checks : Array[@store.Check]
   fks : Array[@store.ForeignKey]
-  mut max_column_id : Int
+  mut max_column_id : Int32
   /// Lowercased constraint names created by this statement.
   names : Set[String]
   /// CREATE TABLE (not ALTER TABLE ADD): the table is not in the catalog
   /// yet.
   creating : Bool
   /// Indexes that existed before the statement (ALTER TABLE ADD).
-  base_indexes : Int
+  base_indexes : Int32
   /// Regular columns declared later in the same statement: computed
   /// columns bind against every column of the table, whatever the
   /// declaration order (captured: corpus catalog/computed-forward-refs).
@@ -156,7 +156,7 @@ priv struct Builder {
 ///|
 fn Builder::of_table(
   t : @store.Table,
-  scope : Int,
+  scope : Int32,
   written : String,
 ) -> Builder {
   {
@@ -185,7 +185,7 @@ fn Builder::of_table(
 }
 
 ///|
-fn Builder::col_index(self : Builder, name : String) -> Int {
+fn Builder::col_index(self : Builder, name : String) -> Int32 {
   let k = name.to_lower()
   for i, c in self.columns {
     if c.name.to_lower() == k {
@@ -343,7 +343,7 @@ fn Session::claim_name(
       ),
     )
   }
-  b.names.add(k)
+  b.names.insert(k)
 }
 
 ///|
@@ -451,10 +451,10 @@ fn Session::new_check(
 fn column_type_check(
   t : @ast.TypeName,
   column : String,
-  ordinal : Int,
+  ordinal : Int32,
 ) -> Unit raise @types.SqlError {
   guard t.schema is None else { return }
-  let num = (k : Int) => {
+  let num = (k : Int32) => {
     match t.args.get(k) {
       Some(Num(n)) =>
         try @string.parse_int(n) catch {
@@ -473,7 +473,7 @@ fn column_type_check(
       severity=15,
     )
   }
-  let too_big = (p : Int, max : Int) => {
+  let too_big = (p : Int32, max : Int32) => {
     @types.sql_error(
       2750,
       "Column or parameter #\{ordinal}: Specified column precision \{p} is greater than the maximum precision of \{max}.",
@@ -529,7 +529,7 @@ fn Session::add_column(
   db : @store.Db,
   pk_cols : Set[String],
   with_check : Bool,
-  position? : Int,
+  position? : Int32,
 ) -> Unit raise {
   let position = position.unwrap_or(b.columns.length() + 1)
   // names compare under the database collation ([Ä] and [ä] collide under
@@ -573,7 +573,7 @@ fn Session::add_column(
       }
     None => self.scope_collation(b.scope)
   }
-  let mut alias_type : Int? = None
+  let mut alias_type : Int32? = None
   let mut alias_nullable : Bool? = None
   let mut concat_nullable : Bool? = None
   let (ty, computed) = match (c.type_, c.computed) {
@@ -824,7 +824,7 @@ fn Session::add_key(
   db : @store.Db,
   cname : @ast.Ident?,
   primary : Bool,
-  cols : Array[(Int, Bool)],
+  cols : Array[(Int32, Bool)],
   clustered : Bool?,
 ) -> Unit raise {
   if primary && b.indexes.iter().any(i => i.primary) {
@@ -866,7 +866,7 @@ fn Session::add_key(
     Some(false) => false
     None => primary && !has_clustered && !b.inline_clustered
   }
-  let seen : Array[Int] = []
+  let seen : Array[Int32] = []
   for c in cols {
     let col = b.columns[c.0]
     if seen.contains(c.0) {
@@ -932,7 +932,7 @@ fn Session::add_key(
 }
 
 ///|
-fn next_index_id(indexes : Array[@store.Index]) -> Int {
+fn next_index_id(indexes : Array[@store.Index]) -> Int32 {
   // the lowest free nonclustered id: a dropped index's id is reused
   // (captured: captured-runs index-catalog #017)
   let mut k = 2
@@ -948,7 +948,7 @@ fn Session::foreign_key(
   b : Builder,
   db : @store.Db,
   name : @ast.Ident?,
-  cols : Array[Int],
+  cols : Array[Int32],
   r : @ast.ForeignRef,
   not_trusted : Bool,
 ) -> @store.ForeignKey raise {
@@ -1297,14 +1297,14 @@ fn Session::finish(self : Session, b : Builder, name : String) -> @store.Table {
 /// Builds a table definition from CREATE TABLE / DECLARE @t TABLE syntax.
 fn Session::table_from_body(
   self : Session,
-  id : Int,
+  id : Int32,
   schema : String,
   name : String,
   body : @ast.TableBody,
   db : @store.Db,
-  scope : Int,
-  as_written? : String? = None,
-  stmt_name? : String? = None,
+  scope : Int32,
+  as_written~ : String? = None,
+  stmt_name~ : String? = None,
 ) -> @store.Table raise {
   let b : Builder = {
     id,
@@ -1348,14 +1348,14 @@ fn Session::table_from_body(
   for c in body.columns {
     for k in c.constraints {
       if k.kind is ColPrimaryKey(..) {
-        pk_cols.add(c.name.name.to_lower())
+        pk_cols.insert(c.name.name.to_lower())
       }
     }
   }
   for k in body.constraints {
     if k.kind is PrimaryKey(cols, ..) {
       for ic in cols {
-        pk_cols.add(ic.name.name.to_lower())
+        pk_cols.insert(ic.name.name.to_lower())
       }
     }
   }
@@ -1517,7 +1517,7 @@ fn Session::exec_declare_table(
   self : Session,
   name : String,
   body : @ast.TableBody,
-  site : Int,
+  site : Int32,
 ) -> Unit raise {
   let key = name.to_lower()
   // DECLARE is compile-time: run again (a loop) it keeps the table and its
@@ -1803,7 +1803,7 @@ fn system_name(
   kind : String,
   table : String,
   column : String?,
-  id : Int,
+  id : Int32,
 ) -> String {
   match column {
     None => "\{kind}__\{short(table, 16)}__\{hex_id(id)}"
@@ -1832,21 +1832,22 @@ fn system_name(
 /// one starting operation, or reaching the start table, is a conflict.
 fn cascade_conflict(
   db : @store.Db,
-  child : Int,
+  child : Int32,
   child_fks : Array[@store.ForeignKey],
-  parent : Int,
+  parent : Int32,
   on_delete : @store.RefAction,
   on_update : @store.RefAction,
 ) -> Bool {
   // edges: parent id -> (child id, delete action, update action)
-  let edges : Map[Int, Array[(Int, @store.RefAction, @store.RefAction)]] = Map([])
-  let add = (p : Int, c : Int, d : @store.RefAction, u : @store.RefAction) => {
+  let edges : Map[Int32, Array[(Int32, @store.RefAction, @store.RefAction)]] = Map([],
+  )
+  let add = (p : Int32, c : Int32, d : @store.RefAction, u : @store.RefAction) => {
     match edges.get(p) {
       Some(xs) => xs.push((c, d, u))
       None => edges[p] = [(c, d, u)]
     }
   }
-  let nodes : Array[Int] = [child, parent]
+  let nodes : Array[Int32] = [child, parent]
   for t in db.tables() {
     if !nodes.contains(t.id) {
       nodes.push(t.id)
@@ -1864,9 +1865,9 @@ fn cascade_conflict(
   add(parent, child, on_delete, on_update)
   for start in nodes {
     for deleting in [true, false] {
-      let reached : Set[Int] = Set([])
+      let reached : Set[Int32] = Set([])
       // (table, reached by a delete)
-      let stack : Array[(Int, Bool)] = [(start, deleting)]
+      let stack : Array[(Int32, Bool)] = [(start, deleting)]
       let mut steps = 0
       while stack.pop() is Some((t, del)) {
         steps += 1
@@ -1891,7 +1892,7 @@ fn cascade_conflict(
           if c == start || reached.contains(c) {
             return true
           }
-          reached.add(c)
+          reached.insert(c)
           stack.push((c, nd))
         }
       }
@@ -1919,7 +1920,7 @@ fn expr_has_subquery(e : @ast.Expr) -> Bool {
 fn expr_column_names(e : @ast.Expr) -> Array[String] {
   let out : Array[String] = []
   // datepart arguments (DATEADD(day, ...)) parse as column names
-  let dateparts : Array[Int] = []
+  let dateparts : Array[Int32] = []
   walk_expr(e, x => {
     if x.kind is Call(c) &&
       c.args.length() > 0 &&
