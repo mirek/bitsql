@@ -620,3 +620,9 @@ project: the breadth of transaction and error semantics in phases 5–6.
   with three skips. The published npm package also passed a fresh install,
   server startup and shutdown. The README and website use the new amd64
   measurements from linux.local.
+- [ ] Match SQL Server's null-elimination warnings for correlated MAX under
+  compound predicates. With the same ordered result sets, bitsql emits 8153
+  on lines 2–5 where SQL Server emits none
+  (`predicate-check/d6b80618f646cc20`) or only warns on lines 3–5
+  (`predicate-check/0f00b03b0d40e91f`). Reproduced on SQL Server 17.0.5065.9
+  with `npm run check:predicates` (seeds 347 and 348).

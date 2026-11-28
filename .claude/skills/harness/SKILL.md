@@ -576,3 +576,22 @@ release; another host can add its architecture after its native checks pass.
   copy the tested binary to a fixed separate path and set BITSQL_BIN. Report
   probes use a dedicated native SQL Server 2022 container, never the shared
   default oracle's lifecycle.
+
+### Seeded predicate comparisons (2026-11-28)
+
+Run `cd harness && npm run check:predicates -- --seed 347 --cases 128`
+on a native oracle host, or configure an external oracle as above. Each
+distinct predicate runs twice over nullable integers and a self left join,
+with and without a secondary index. The generator includes correlated
+subqueries. SQL Server must return the same multiset for the unfiltered query
+as for the true, false and unknown partitions combined. Its filtered count
+must match a sum of per-row CASE flags. Project the flags in a derived table
+before summing, since T-SQL rejects a subquery directly inside SUM.
+
+The runner compares all ordered result sets and normal harness captures on
+bitsql. On the first difference it repeats both runs in fresh databases,
+saves a reproducible SQL Server expectation under `corpus/predicate-check/`
+and exits nonzero. Replay the printed case with `npm run diff -- <selector>`.
+Use `--results-only` to continue a search past known warning/token differences.
+It compares SQL errors, result metadata and ordered rows, and still verifies
+the session reuse probe. Any saved expectation retains the full oracle capture.
