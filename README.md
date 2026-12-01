@@ -31,7 +31,7 @@ specs exposed two bugs, both fixed: a packet that could crash the server and a
 docker run --rm -p 1433:1433 mirek/bitsql --auto-create-databases
 ```
 
-Docker tags `0.1.34`, `0.1` and `latest` include native Linux amd64 and arm64 images.
+Docker tags `0.1.35`, `0.1` and `latest` include native Linux amd64 and arm64 images.
 `SELECT @@VERSION` returns `mirek/bitsql@X.Y.Z`, so you can tell which release
 you're connected to, and the image has `org.opencontainers.image.version` and
 `revision` labels.

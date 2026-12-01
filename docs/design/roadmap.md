@@ -626,3 +626,7 @@ project: the breadth of transaction and error semantics in phases 5–6.
   (`predicate-check/d6b80618f646cc20`) or only warns on lines 3–5
   (`predicate-check/0f00b03b0d40e91f`). Reproduced on SQL Server 17.0.5065.9
   with `npm run check:predicates` (seeds 347 and 348).
+- [x] Match SQL Server when scripting CHECK constraints that call ISJSON
+  (2026-12-01). The catalog prints VALUE, ARRAY, OBJECT and SCALAR as
+  uppercase keywords while preserving brackets around column names.
+  SQL Server 17.0.5005.3 capture: `catalog/isjson-check-definition.sql`.

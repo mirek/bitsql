@@ -369,6 +369,12 @@ fn def_expr(e : @ast.Expr) -> String {
       let lower = n.to_lower()
       if c.name.parts.length() == 1 {
         match lower {
+          "isjson" if c.args is [doc, { kind: Column([option]), .. }] =>
+            return "isjson(" +
+              def_expr(strip_parens(doc)) +
+              "," +
+              option.name.to_upper() +
+              ")"
           "json_value returning" if c.args
             is [doc, path, { kind: Cast(_, ty, ..), .. }] => {
             let suffix = if ty.args.is_empty() {
